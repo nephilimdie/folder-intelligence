@@ -107,7 +107,7 @@ class FinderRequest(BaseModel):
     name: str
     mode: Literal["tag", "aliases"] | None = Field(None, description="default: the one chosen in the settings")
     save_as_search: str | None = Field(None, description="query to save, so new matching files are added later")
-    root: str | None = None
+    root: str | None = Field(None, description="folder of the search; empty = everywhere")
 
 
 class SaveSearchRequest(BaseModel):
@@ -641,8 +641,8 @@ def create_app(
     async def results_finder(req: FinderRequest) -> dict[str, Any]:
         """Mette i file nel Finder: etichetta o cartella di alias (nessun file spostato)."""
         res = await run_blocking(results.to_finder, req.paths, req.name, req.mode, False)
-        if req.save_as_search and req.root:
-            rs = results.ResultSet(query=req.save_as_search, root=req.root, hits=[])
+        if req.save_as_search:
+            rs = results.ResultSet(query=req.save_as_search, root=req.root or "", hits=[])
             results.save_search(rs, results.safe_name(req.name), destination=res["mode"], paths=req.paths)
         return res
 

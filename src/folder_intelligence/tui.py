@@ -268,7 +268,8 @@ class ChatTUI:
 
         # a chat aperta ma ferma, il lavoro del servizio lo fa la chat stessa (tiene lei l'indice)
         self.idle_indexer = IdleIndexer(assistant, busy=lambda: bool(self.jobs.active() or self.confirms),
-                                        on_change=self._on_idle_change)
+                                        on_change=self._on_idle_change,
+                                        on_message=lambda msg: self.write(msg, "info"))
         self.input.buffer.on_text_changed += lambda _b: self.idle_indexer.touch()
         self._bg_cache: tuple[float, FormattedText] | None = None
         self.bg_window = Window(FormattedTextControl(self._render_background), wrap_lines=False,
@@ -595,6 +596,10 @@ class ChatTUI:
         self.app.layout.focus(self.input)
         self._invalidate()
 
+    def type_into_chat(self, text: str) -> None:
+        """Lettere scritte mentre è selezionato un box: vanno nella chat, dove stavi scrivendo."""
+        self.focus_input_with(self.input.text + text)
+
     def close_settings(self) -> None:
         self.settings_open = False
         self.settings_page.adding = False
@@ -655,6 +660,9 @@ class ChatTUI:
                 out.append(("class:muted", f"  {work['file']}"[:width] + "\n"))
         elif work.get("phase") == "scan":
             out.append(("class:today", _("● al lavoro: controllo le cartelle") + "\n"))
+        elif work.get("phase") == "people":
+            out.append(("class:today", _("● al lavoro: persone e animali nelle foto ({n})",
+                                         n=work.get("remaining", 0)) + "\n"))
         elif work.get("phase") == "vectors":
             out.append(("class:today", _("● al lavoro: ricerca per significato ({n} file)",
                                          n=work.get("remaining", 0)) + "\n"))
@@ -716,9 +724,10 @@ class ChatTUI:
             return [(_("trascina"), _("seleziona il testo")), ("⌘C", _("copia")), ("Ctrl+T", _("fine selezione"))]
         if self.results_area.focused_box():
             return [(_("Invio/2 click"), _("apri il file")), (_("spazio"), _("anteprima Quick Look")),
-                    ("f", _("mostra nel Finder")), ("c", _("copia il percorso")), ("?", _("chiedi su questo file")),
-                    ("e", _("etichetta nel Finder")), ("s", _("salva la ricerca")), ("/", _("filtra scrivendo")),
-                    ("Tab", _("box successivo")), ("x", _("chiudi il box")), ("Esc", _("torna alla chat"))]
+                    ("Ctrl+F", _("mostra nel Finder")), ("Ctrl+P", _("copia il percorso")),
+                    ("Ctrl+D", _("chiedi su questo file")), ("Tab", _("box successivo")),
+                    ("Ctrl+W", _("chiudi il box")), ("Esc", _("torna alla chat")),
+                    (_("scrivi"), _("il testo va nella chat"))]
         if self.assistant.last_results is not None:
             return [("F4", _("vai ai risultati (o click)")), (_("solo i pdf"), _("filtra l'ultima ricerca")),
                     (_("ordina per data"), _("riordina")),

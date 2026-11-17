@@ -35,7 +35,8 @@ def test_index_a_folder_then_search_without_saying_where(tmp_path):
     asyncio.run(flow())
 
 
-def test_search_falls_back_to_other_indexed_folders(tmp_path):
+def test_search_looks_everywhere_not_only_in_the_working_folder(tmp_path):
+    """Dalla cartella di lavoro (Downloads) la ricerca guarda in tutte le cartelle indicizzate."""
     docs, downloads = make_docs(tmp_path)
     a = Assistant(downloads, memory=create_memory("inmemory"), use_ai=False)
 
@@ -43,8 +44,10 @@ def test_search_falls_back_to_other_indexed_folders(tmp_path):
         await a.handle(f"indicizza la cartella {docs}")
         await a.handle(f"vai in {downloads}")
         out = await a.handle("cerca contratto di locazione")
-        assert "altre cartelle indicizzate" in out and "contratto.txt" in out and "(sì/no)" not in out
-        assert out.data["elsewhere"] is True
+        assert "contratto.txt" in out and "(sì/no)" not in out  # nessuna domanda: i risultati ci sono
+        assert a.last_results.root == ""  # "ovunque"
+        out = await a.handle(f"cerca contratto di locazione in {downloads}")
+        assert "contratto.txt" not in out  # cartella nominata: solo lì
 
     asyncio.run(flow())
 

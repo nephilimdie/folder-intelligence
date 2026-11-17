@@ -98,10 +98,12 @@ riapre, "elimina promemoria 2" la toglie. Salvata cifrata (`agenda.enc`); API: `
 I **risultati delle ricerche** vanno in **box nella colonna di destra**, sotto Attività e Agenda, senza
 coprire la chat: ogni ricerca aggiunge un box e i precedenti restano (gli ultimi 5). Il box attivo è espanso
 (prima i 3 più pertinenti, poi per cartella, con l'anteprima del passaggio trovato), gli altri mostrano le
-prime righe. **F4** passa dalla chat ai box, **Tab/⇧Tab** cambiano box, **Esc** torna alla chat, **x** chiude
-un box. **Mouse**: click su un box o un file per selezionarlo, doppio click per aprirlo, rotellina per scorrere. In basso a destra il box **💡 Comandi utili** mostra i tasti e le frasi utili in quel momento. Dentro un box: Invio apre il file, spazio lo mostra in **Quick Look**, `f` lo mostra nel Finder, `c`
-copia il percorso, `?` fa una domanda su quel file, `e` mette i risultati nel Finder, `s` salva la ricerca,
-`/` scrive un filtro (i filtri a parole agiscono sul box selezionato). **Raffinare parlando**: "solo i pdf", "del 2024", "togli quelli in Downloads",
+prime righe. **F4** passa dalla chat ai box, **Tab/⇧Tab** cambiano box, **Esc** torna alla chat, **Ctrl+W** chiude
+un box. **Mouse**: click su un box o un file per selezionarlo, doppio click per aprirlo, rotellina per scorrere. In basso a destra il box **💡 Comandi utili** mostra i tasti e le frasi utili in quel momento. Dentro un box: Invio apre il file, spazio lo mostra in **Quick Look**, **Ctrl+F** lo mostra nel Finder,
+**Ctrl+P** copia il percorso, **Ctrl+D** fa una domanda su quel file. Le lettere non sono mai comandi: quello che
+scrivi va nella chat (i filtri a parole agiscono sul box selezionato). Risultati nel Finder, ricerche salvate,
+riconoscimento dei volti e nomi delle persone partono solo se li chiedi tu con parole tue: il router AI non
+può mai aggiungerli a un piano. **Raffinare parlando**: "solo i pdf", "del 2024", "togli quelli in Downloads",
 "ordina per data", "mostrali tutti". **Risultati nel Finder**: "metti i risultati nel Finder" / "etichetta
 questi risultati come Bollette" aggiunge un'**etichetta del Finder** (nessun file spostato; default) oppure
 crea una **cartella di alias** (si sceglie nelle impostazioni, cartella `~/Risultati`). Così la ricerca viene
@@ -122,6 +124,30 @@ valuta, emittente, numero. Le foto vanno al modello visivo generale. I campi ren
 Markdown nella fase di comprensione. I modelli si scelgono in Impostazioni → *Modelli e lettura*; cambiare il
 modello di ricerca ricalcola i vettori in background (la ricerca per parole continua a funzionare). I modelli
 che llama.cpp non sa caricare (es. Qwen3.5) vanno a Ollama da soli.
+
+**Persone e animali nelle foto.** Ogni foto riceve etichette della scena, numero di persone e animali
+(Apple Vision, circa 0,05 s a foto, senza modelli di linguaggio): funzionano "foto con almeno 2 persone",
+"foto di animali", "foto del mio cane", e le parole della scena diventano cercabili ("spiaggia", "montagna"). Le foto senza testo **non** vengono descritte dal modello visivo per default: capire una foto richiede ~0,45 s invece di ~15 s (Impostazioni → *Descrivi le foto con l'AI* per riattivarlo); documenti fotografati, scontrini e schermate passano ancora dal modello.
+Il **riconoscimento dei volti** si attiva solo se lo chiedi ("attiva il riconoscimento dei volti", o le
+Impostazioni): OpenCV YuNet + SFace (open source, ~40 MB, scaricati al primo uso e verificati con SHA-256)
+trovano la stessa persona in più foto; gli animali si raggruppano con le impronte di Apple (sperimentale).
+L'app non dà nomi da sola: chiede "chi è il gruppo 4?", rispondi "il gruppo 4 è Marco Rossi" e il nome viene
+cercato nei **Contatti** del Mac (macOS chiede il permesso). Poi: "foto di Marco", "foto con Marco e Giulia",
+"mostrami il gruppo 2" (volti in Quick Look). Impronte e nomi restano nell'indice cifrato; "cancella i dati
+dei volti" li elimina tutti.
+
+**Le richieste le interpreta il modello.** Ogni frase va al router AI (qwen2.5:14b di default) insieme al
+contesto della conversazione: la ricerca attiva con i primi risultati, gli altri box, l'ultima risposta, una
+domanda sì/no in sospeso, il tuo nome. Così i seguiti ("un documento che sia recente?", "è un pdf?", "solo
+quelle sopra 100 €") continuano la ricerca attiva e un argomento nuovo ("e la patente?") ne apre un'altra; se il
+modello sceglie un filtro ma la frase non ne contiene, diventa una ricerca nuova. Le parole chiave servono solo
+per sì/no/esci/aiuto e come riserva quando l'AI non c'è. Le azioni sui tuoi file o dati (etichette, ricerche
+salvate, volti, nomi) proposte dal modello chiedono sempre prima: "Metto l'etichetta del Finder «X» su 6 file…
+Procedo? (sì/no)". Misurato su frasi vere con contesto: 18/18, e 9/10 su frasi mai viste (qwen2.5:14b, ~1,5 s a
+frase; qwen3.5:9b 8/10, ~1,9 s).
+
+**Dove cerca**: la ricerca guarda **ovunque** per default (tutte le cartelle indicizzate + Spotlight nella
+home, non dentro ~/Library); se nomini una cartella ("… in Documenti") cerca solo lì. "Mi chiamo …" viene ricordato come proprietario dei file: il tuo nome non fa da filtro nelle ricerche (è in quasi tutti i tuoi documenti). Le domande di seguito come "è un'immagine o un pdf?" filtrano gli ultimi risultati.
 
 **Banco di prova**: `folder-intelligence --bench-init ~/Campioni` scrive `bench.json` con i file della
 cartella; aggiungi le risposte giuste (kind, date, amount, issuer, words), poi `folder-intelligence --bench

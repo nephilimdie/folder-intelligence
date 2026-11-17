@@ -18,7 +18,8 @@ TYPE_GROUPS = {
     "email": {".eml", ".emlx", ".msg"},
 }
 TYPE_WORDS = {
-    "pdf": ("pdf",), "images": ("immagin", "foto", "image", "photo", "picture", "screenshot"),
+    "pdf": ("pdf", "scansion", "scan"),
+    "images": ("immagin", "foto", "image", "photo", "picture", "screenshot", "scansion", "scan"),
     "documents": ("document", "testi", "word", "text"), "sheets": ("fogli", "excel", "spreadsheet", "tabell"),
     "slides": ("presentazion", "slide", "keynote", "powerpoint"), "video": ("video", "filmat"),
     "audio": ("audio", "musica", "registrazion", "music"), "email": ("email", "mail", "messagg"),

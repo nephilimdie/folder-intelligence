@@ -66,38 +66,29 @@ class ResultBox:
                 subprocess.Popen(["qlmanage", "-p", hit.path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 self.message = _("Anteprima di {name}.", name=hit.name)
 
-        @kb.add("f")
+        # solo combinazioni con Ctrl: le lettere che scrivi vanno sempre nella chat, mai comandi
+        @kb.add("c-f")
         def _finder(e) -> None:
             self.run(["open", "-R"], _("Mostro {name} nel Finder."))
 
-        @kb.add("c")
+        @kb.add("c-p")
         def _copy(e) -> None:
             hit = self.current()
             if hit:
                 subprocess.run(["pbcopy"], input=hit.path.encode(), check=False)
                 self.message = _("📋 Percorso copiato.")
 
-        @kb.add("?")
+        @kb.add("c-d")
         def _ask(e) -> None:
             hit = self.current()
             if hit:
                 self.area.tui.focus_input_with(f"su «{hit.name}»: ")
 
-        @kb.add("e")
-        def _export(e) -> None:
-            self.area.activate(self)
-            self.area.tui.run_text(_("metti i risultati nel Finder"))
-
-        @kb.add("s")
-        def _save(e) -> None:
-            self.area.activate(self)
-            self.area.tui.focus_input_with(_("salva questa ricerca come "))
-
-        @kb.add("/")
-        def _filter(e) -> None:
-            self.area.activate(self)
-            self.area.tui.focus_input_with("")
-            self.message = _("Scrivi un filtro: 'solo i pdf', 'del 2024'…")
+        @kb.add("<any>")
+        def _type(e) -> None:
+            if e.data and e.data.isprintable():  # stai scrivendo: il testo va nella chat
+                self.area.activate(self)
+                self.area.tui.type_into_chat(e.data)
 
         @kb.add("tab")
         def _next(e) -> None:
@@ -111,8 +102,7 @@ class ResultBox:
         def _back(e) -> None:
             self.area.tui.focus_chat()
 
-        @kb.add("x")
-        @kb.add("delete")
+        @kb.add("c-w")
         def _close(e) -> None:
             self.area.close(self)
 

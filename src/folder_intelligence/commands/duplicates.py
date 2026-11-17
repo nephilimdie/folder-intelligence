@@ -4,6 +4,7 @@ import time
 from ..i18n import N_, _
 from ..intents import Intent
 from ..models import format_size
+from .. import results
 from .base import Command, CommandResult, Request
 
 DUP_WORDS = ("duplicat", "doppion", "copie", "uguali", "ripetut", "duplicate", "dupes", "copies", "identical")
@@ -56,8 +57,15 @@ class DuplicatesCommand(Command):
             lines.append("\n" + _("… e altri {n} gruppi (usa 'esporta report' per l'elenco completo).",
                                   n=len(scan.duplicates) - 10))
         lines.append(ctx.skipped_note(scan).strip() or "")
+        # le copie (non i file da tenere) diventano risultati: etichette, filtri e Finder valgono su di loro
+        copies = [str(f.path) for g in scan.duplicates for f in g.extras]
+        rs = results.ResultSet.from_paths(_("copie duplicate"), copies, ctx.intelligence.index, "duplicati", limit=None)
+        ctx.last_results = rs
+        data["results"] = rs.to_dict()
         lines.append("\n" + _("Come vuoi procedere? 'cancella i duplicati' (vanno nel Cestino), "
-                               "'organizza i file' o 'esporta il report'."))
+                               "'organizza i file' o 'esporta il report'. Le {n} copie sono anche nel box a destra: "
+                               "puoi etichettarle, es. 'etichetta questi risultati come da-verificare'.",
+                               n=len(copies)))
         return CommandResult("\n".join(line for line in lines if line is not None), data)
 
 

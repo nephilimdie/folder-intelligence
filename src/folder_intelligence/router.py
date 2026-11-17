@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from .commands.base import PARAM_DOCS
-from .i18n import _, language_name
+from .i18n import _
 from .intents import Intent
 
 if TYPE_CHECKING:
@@ -89,39 +89,9 @@ class Router:
         return "\n".join(f"{g}:\n" + "\n".join(lines) for g, lines in groups.items())
 
     def system_prompt(self) -> str:
-        language = language_name()
-        return (
-            "You are the router of an assistant that manages the files on the user's Mac. Turn the "
-            "request (in any language) into a plan of commands to run in order. Available commands:\n"
-            f"{self.catalog()}\n\n"
-            "Rules:\n"
-            f"- use ONLY the listed commands; at most {MAX_STEPS} steps; no useless steps: commands scan "
-            "the folder on their own, so do NOT add 'scan' or 'largest' unless the user asks for them;\n"
-            "- several steps only if the user asks for several things, in the order they ask;\n"
-            "- 'path' is the folder to work on as the user wrote it (e.g. ~/Documents, Downloads, "
-            "Desktop, Scrivania), otherwise null (= current folder);\n"
-            "- 'args' contains only the arguments listed for that command, with valid values; if you "
-            "don't know a value, leave it out; text arguments (query, text) stay in the user's language;\n"
-            "- commands that MODIFY FILES only if the user explicitly asks for that action;\n"
-            "- if NO command does what the user asks, do NOT pick a similar command: steps = [] and in "
-            "'reply' explain in one sentence that you can't do it and what you can do instead;\n"
-            "- general-knowledge questions or greetings (not about the user's files): steps = [] and "
-            "answer yourself in 'reply';\n"
-            "- when there are steps, leave 'reply' empty;\n"
-            f"- write 'reply' in {language}.\n\n"
-            "Examples:\n"
-            '"how much space do the duplicates in Downloads take, then give me a json report" → '
-            '{"steps": [{"command": "duplicates", "path": "Downloads"}, '
-            '{"command": "export", "path": "Downloads", "args": {"format": "json"}}], "reply": ""}\n'
-            '"quanto spazio occupano i doppioni in Scaricati e poi fammi un report json" → (same plan)\n'
-            '"rename all photos with their date" → {"steps": [], "reply": "<in ' + language + ': I can\'t '
-            'rename files yet, but I can find similar photos, duplicates or organize them by type.>"}\n'
-            '"annulla l\'ultima cosa che hai fatto" → {"steps": [{"command": "undo"}], "reply": ""}\n'
-            '"cosa dice il contratto di affitto?" → {"steps": [{"command": "ask", "args": '
-            '{"query": "cosa dice il contratto di affitto?"}}], "reply": ""}\n\n'
-            'Answer ONLY with JSON: {"steps": [{"command": "...", "path": null, "target": null, '
-            '"args": {}}], "reply": ""}'
-        )
+        from .router_prompt import system_prompt
+
+        return system_prompt(self.catalog(), MAX_STEPS)
 
     def schema(self) -> dict[str, Any]:
         names = [c.name for c in self.registry.commands if c.name not in NOT_FOR_AI]
@@ -139,21 +109,6 @@ class Router:
             },
             "required": ["steps"],
         }
-
-    @staticmethod
-    def context_lines(ctx: Any) -> str:
-        if ctx is None:
-            return ""
-        lines = [f"Current folder: {getattr(ctx, 'directory', '')}"]
-        try:
-            indexed = ctx.intelligence.index.stats(ctx.directory)["documents"]
-            lines.append(f"Documents already indexed in the current folder: {indexed}")
-        except Exception:
-            pass
-        recent = [m for m in getattr(ctx, "history", [])[-4:] if m.get("role") == "user"]
-        if recent:
-            lines.append("Previous requests: " + " | ".join(m["content"][:120] for m in recent))
-        return "\n".join(lines)
 
     # ------------------------------------------------------------------ route
     async def route(self, text: str, ctx: Any = None) -> RoutePlan:
@@ -190,7 +145,9 @@ class Router:
             return False
 
     async def _ask_ai(self, text: str, ctx: Any) -> dict[str, Any]:
-        prompt = (self.context_lines(ctx) + "\n\nRequest: " + text).strip()
+        from .router_context import conversation_context
+
+        prompt = (conversation_context(ctx) + "\n\nRequest: " + text).strip()
         return await self.ai.generate_json(prompt, system=self.system_prompt(), schema=self.schema(),
                                            model=self.model)
 
@@ -208,6 +165,7 @@ class Router:
             if cmd is None or name in NOT_FOR_AI:
                 notes.append(_("comando sconosciuto ignorato: {name}", name=name or "?"))
                 continue
+            ask_first = cmd.explicit_only and rules.type != name  # proposto dall'AI: prima si chiede
             args_in = raw.get("args") if isinstance(raw.get("args"), dict) else {}
             args = {k: v for k, v in args_in.items() if k in cmd.params and v not in (None, "", "null")}
             args = clean_args(args, notes)
@@ -222,6 +180,8 @@ class Router:
                 (rules.target if rules.type == name else None)
             if target is not None and path is not None and target == path:
                 target = None
+            if ask_first:
+                args["_confirm"] = True
             steps.append(Intent(name, path=path, target=target, args=args))
 
         # "indicizza Documents e poi trova i simili": i passi senza cartella usano quella precedente

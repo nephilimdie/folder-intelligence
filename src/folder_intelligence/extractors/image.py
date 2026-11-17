@@ -22,13 +22,14 @@ class ImageExtractor(Extractor):
         img = await self._prepare(path, ctx)
         try:
             reading = await ctx.visual.read(img) if ctx.visual else VisualReading()
+            photo = await ctx.photos.analyze(img) if ctx.photos and await ctx.photos.available() else None
         finally:
             if img != path:
                 img.unlink(missing_ok=True)
         meta.update(reading.metadata())
         engine = f"{self.name}+{reading.engine}" if reading.engine else self.name
         return Extraction(text=reading.text[: ctx.max_chars], description=reading.description, metadata=meta,
-                          engine=engine)
+                          engine=engine, photo=photo)
 
     @staticmethod
     async def _size(path: Path) -> dict:

@@ -47,7 +47,8 @@ class Filters:
             hits = [h for h in hits if h.amount is not None and h.amount >= self.min_amount]
         if self.max_amount is not None:
             hits = [h for h in hits if h.amount is not None and h.amount <= self.max_amount]
-        key = {"date": lambda h: -h.when.timestamp(), "name": lambda h: h.name.lower(),
+        key = {"date": lambda h: -h.when.timestamp(), "date_asc": lambda h: h.when.timestamp(),
+               "name": lambda h: h.name.lower(),
                "size": lambda h: -h.size}.get(self.sort)
         return sorted(hits, key=key) if key else list(hits)
 
@@ -68,5 +69,5 @@ class Filters:
         elif self.max_amount is not None:
             parts.append("≤ " + _money(self.max_amount))
         if self.sort != "relevance":
-            parts.append(_("per {s}", s=_(SORT_LABELS[self.sort])))
+            parts.append(_("per {s}", s=_(SORT_LABELS.get(self.sort, SORT_LABELS["date"]))))
         return " · ".join(parts)

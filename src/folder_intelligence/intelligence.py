@@ -131,19 +131,26 @@ class DocumentIntelligence:
         self.embedding = EmbeddingProfile.for_model(embed_model)
         if embed_model:
             EmbeddingStore(self.index).use_model(embed_model)
+        # persone e animali nelle foto (volti solo se attivato nelle impostazioni)
+        from .people import PeopleService
+
+        self.people = PeopleService(self.index)
 
     def configure_reading(self, ocr, document_model: str, summary_model: str | None) -> None:
         """Motore OCR, modello per i documenti fotografati e modello per i riassunti."""
         self.ocr = ocr
         self.document_model = document_model
         self.index_model: str | None = summary_model or None
+        from . import settings
+
+        self.describe_photos = settings.load().describe_photos
 
     # --------------------------------------------------------------- estrazione
     async def extract(self, path: Path, vision: bool | None = None) -> Extraction:
         use_vision = self.use_vision if vision is None else (vision and self.use_vision)
-        visual = VisualReader(self.ocr, self.ai, self.document_model, use_vision)
+        visual = VisualReader(self.ocr, self.ai, self.document_model, use_vision, self.describe_photos)
         ctx = ExtractContext(ai=self.ai, use_vision=use_vision, tmpdir=self._tmp, visual=visual,
-                             deep=vision is not False)
+                             deep=vision is not False, photos=self.people.analyzer)
         last_error = ""
         for ex in self.extractors:
             if not ex.supports(path) or not await ex.available(ctx):
@@ -170,6 +177,8 @@ class DocumentIntelligence:
                 "tags": [], "date": None, "amount": None, "source": "rules"}
         if not (self.ai and await self.ai.is_available()) or (not ex.text.strip() and not ex.description):
             return base
+        if ex.photo is not None and not ex.description and len(ex.text.strip()) < 80:
+            return base  # foto con poche scritte: titolo e tag vengono da scena, persone e volti
         useful_meta = {k: v for k, v in meta.items() if k in (
             "Kind", "WhereFroms", "ContentCreationDate", "Authors", "Title", "NumberOfPages",
             "DurationSeconds", "AcquisitionModel", "Latitude", "Longitude")}
@@ -252,6 +261,8 @@ class DocumentIntelligence:
             except Exception:
                 embedding = None
         self.index.upsert(doc, embedding)
+        if ex.photo is not None:  # scena, persone e volti della foto (repository cifrato nell'indice)
+            self.people.repository.save_photo(str(path), ex.photo.facts, ex.photo.faces, ex.photo.faces_checked)
         return self.index.get(path)  # type: ignore[return-value]
 
     def _quick_info(self, path: Path, ex: Extraction) -> dict[str, Any]:
@@ -450,8 +461,11 @@ class DocumentIntelligence:
                 pass
 
         spot_query = " ".join(query_terms(text_query)) if precise else query
-        spot = await shell.mdfind(spot_query, root, 50) if spot_query else []
-        add([str(p) for p in spot if p.is_file()], N_("spotlight"), 0.8)
+        # senza cartella: Spotlight in tutta la home, ma non nei dati interni delle app (~/Library, nascosti)
+        spot = await shell.mdfind(spot_query, root or Path.home(), 80) if spot_query else []
+        private = (str(Path.home() / "Library") + "/", "/.")
+        add([str(p) for p in spot if p.is_file() and (root or not any(x in str(p) for x in private))],
+            N_("spotlight"), 0.8)
 
         if names:
             terms = query_terms(text_query)

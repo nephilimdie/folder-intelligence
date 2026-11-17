@@ -216,6 +216,11 @@ class Assistant:
         self.scans.clear()
 
     @property
+    def people(self):
+        """Persone e animali nelle foto (servizio di dominio)."""
+        return self.intelligence.people
+
+    @property
     def last_results(self):
         """Ultima ricerca (results.ResultSet): filtri a parole, Finder, salvataggio."""
         return self.shared.get("last_results")
@@ -248,6 +253,11 @@ class Assistant:
         """Interpreta ed esegue una frase: il router (AI + regole) produce un piano di 1-4
         comandi, eseguiti in ordine. Restituisce testo (+ `.data` strutturati)."""
         self.cancel.clear()
+        from . import owner
+
+        text, name = owner.split_intro(text)  # "…, mi chiamo X": X è chi usa l'app, non da cercare
+        if name:
+            owner.remember(name)
         plan = await self.router.route(text, self)
         first = plan.steps[0].type if plan.steps else "chat"
         # una domanda sì/no vale solo per la risposta immediatamente successiva
@@ -316,6 +326,10 @@ class Assistant:
 
     async def run_intent(self, intent: Intent) -> CommandResult:
         """Esegue un comando già interpretato (usato anche dalle API), con errori gestiti."""
+        from . import step_confirmation
+
+        if step_confirmation.needs_confirmation(intent):  # azione proposta dall'AI: prima il tuo sì
+            return step_confirmation.ask(self, intent)
         self.cancel.clear()
         try:
             reply = await self.dispatch(intent)

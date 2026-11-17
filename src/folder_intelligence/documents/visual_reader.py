@@ -22,11 +22,13 @@ if TYPE_CHECKING:
 
 class VisualReader:
     def __init__(self, ocr: OcrStrategy | None, ai: "AIEngine | None", document_model: str = "",
-                 use_vision: bool = True) -> None:
+                 use_vision: bool = True, describe_photos: bool = True) -> None:
         self.ocr = ocr
         self.ai = ai
         self.document_model = document_model
         self.use_vision = use_vision
+        # foto senza testo: bastano scena, persone e volti (people/, 0,05 s); il modello AI è lento
+        self.describe_photos = describe_photos
         self._document_model_ok: bool | None = None
 
     async def read(self, image: Path, describe: bool = True) -> VisualReading:
@@ -35,6 +37,8 @@ class VisualReader:
         text = ocr.text if ocr.useful else ""
         kind = ImageKind.from_ocr(text)
         engine = ocr.engine.value if text else ""
+        if kind is ImageKind.PHOTO and not self.describe_photos:
+            describe = False
         if not (describe and self.use_vision and self.ai and await self.ai.can_see()):
             return VisualReading(text, "", kind, DocumentFields(), engine)
         try:

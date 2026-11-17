@@ -1,0 +1,152 @@
+"""Repository dei volti e delle persone, nelle tabelle dell'indice (quindi cifrati su disco).
+
+I volti sono legati al documento (`docs.id`), così restano giusti anche se la foto viene spostata;
+quelli di foto cancellate spariscono dalle ricerche (join con `docs`).
+"""
+
+from __future__ import annotations
+
+import json
+from typing import TYPE_CHECKING, Any
+
+from ..index import pack, unpack
+from .detected_face import DetectedFace
+from .face_group import FaceGroup
+from .person import Person
+from .photo_facts import PhotoFacts
+from .subject_kind import SubjectKind
+
+if TYPE_CHECKING:
+    from ..index import Index
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS faces(id INTEGER PRIMARY KEY, doc INTEGER NOT NULL, kind TEXT, box TEXT,
+                                 embedding BLOB, cluster INTEGER, person INTEGER);
+CREATE INDEX IF NOT EXISTS faces_doc ON faces(doc);
+CREATE INDEX IF NOT EXISTS faces_cluster ON faces(cluster);
+CREATE TABLE IF NOT EXISTS people(id INTEGER PRIMARY KEY, name TEXT UNIQUE COLLATE NOCASE, kind TEXT,
+                                  contact TEXT);
+"""
+IMAGE_EXT = (".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".tif", ".tiff")
+
+
+class FaceRepository:
+    def __init__(self, index: "Index") -> None:
+        self.index = index
+        with self.index.conn() as c:
+            c.executescript(_SCHEMA)
+
+    # ------------------------------------------------------------ scrittura
+    def save_photo(self, path: str, facts: PhotoFacts, faces: list[DetectedFace] | tuple,
+                   faces_checked: bool = False) -> None:
+        """Fatti della foto nei metadati (e parole cercabili nei tag) + volti al posto dei precedenti."""
+        with self.index.conn() as c:
+            row = c.execute("SELECT id, metadata, tags FROM docs WHERE path = ?", (path,)).fetchone()
+            if row is None:
+                return
+            meta, tags = json.loads(row["metadata"] or "{}"), json.loads(row["tags"] or "[]")
+            meta["photo"] = {**facts.to_dict(), "faces_checked": faces_checked}
+            tags = list(dict.fromkeys([*tags, *facts.search_terms()]))[:30]
+            c.execute("UPDATE docs SET metadata = ?, tags = ? WHERE id = ?",
+                      (json.dumps(meta, ensure_ascii=False), json.dumps(tags, ensure_ascii=False), row["id"]))
+            c.execute("DELETE FROM faces WHERE doc = ?", (row["id"],))
+            c.executemany("INSERT INTO faces(doc, kind, box, embedding) VALUES (?, ?, ?, ?)",
+                          [(row["id"], f.kind.value, json.dumps(f.box.to_list()),
+                            pack(list(f.embedding)) if f.embedding else None) for f in faces])
+
+    def set_clusters(self, assignments: dict[int, int]) -> None:
+        with self.index.conn() as c:
+            c.executemany("UPDATE faces SET cluster = ? WHERE id = ?", [(g, f) for f, g in assignments.items()])
+            # i volti nuovi di un gruppo che ha già un nome prendono quel nome
+            c.execute("UPDATE faces SET person = (SELECT person FROM faces f2 WHERE f2.cluster = faces.cluster "
+                      "AND f2.person IS NOT NULL LIMIT 1) WHERE person IS NULL AND cluster IS NOT NULL")
+
+    def name_group(self, group: int, name: str, kind: SubjectKind, contact: str | None = None) -> Person:
+        with self.index.conn() as c:
+            c.execute("INSERT INTO people(name, kind, contact) VALUES (?, ?, ?) ON CONFLICT(name) DO UPDATE SET "
+                      "contact = COALESCE(excluded.contact, people.contact)", (name, kind.value, contact))
+            pid = c.execute("SELECT id FROM people WHERE name = ?", (name,)).fetchone()["id"]
+            c.execute("UPDATE faces SET person = ? WHERE cluster = ?", (pid, group))
+        return Person(pid, name, kind, contact)
+
+    def forget_all(self) -> int:
+        """Cancella volti, impronte e nomi (i fatti della scena, non biometrici, restano)."""
+        with self.index.conn() as c:
+            n = c.execute("SELECT COUNT(*) n FROM faces").fetchone()["n"]
+            c.execute("DELETE FROM faces")
+            c.execute("DELETE FROM people")
+        return int(n)
+
+    # ------------------------------------------------------------ lettura
+    def vectors(self, kinds: tuple[SubjectKind, ...]) -> list[tuple[int, Any, int | None]]:
+        """(id volto, impronta, gruppo) dei volti con impronta, delle foto ancora presenti."""
+        marks = ", ".join("?" for _ in kinds)
+        with self.index.conn() as c:
+            rows = c.execute(f"SELECT f.id, f.embedding, f.cluster FROM faces f JOIN docs d ON d.id = f.doc "
+                             f"WHERE f.embedding IS NOT NULL AND f.kind IN ({marks}) ORDER BY f.id",
+                             [k.value for k in kinds]).fetchall()
+        return [(r["id"], unpack(r["embedding"]), r["cluster"]) for r in rows]
+
+    def next_group_id(self) -> int:
+        with self.index.conn() as c:
+            return int(c.execute("SELECT COALESCE(MAX(cluster), 0) + 1 n FROM faces").fetchone()["n"])
+
+    def groups(self, unnamed_only: bool = False, limit: int = 20) -> list[FaceGroup]:
+        where = "WHERE f.cluster IS NOT NULL" + (" AND f.person IS NULL" if unnamed_only else "")
+        with self.index.conn() as c:
+            rows = c.execute(f"SELECT f.cluster, f.kind, COUNT(DISTINCT f.doc) photos, p.name FROM faces f "
+                             f"JOIN docs d ON d.id = f.doc LEFT JOIN people p ON p.id = f.person {where} "
+                             f"GROUP BY f.cluster ORDER BY photos DESC LIMIT ?", (limit,)).fetchall()
+        return [FaceGroup(r["cluster"], SubjectKind(r["kind"]), r["photos"], r["name"]) for r in rows]
+
+    def group(self, group: int) -> FaceGroup | None:
+        return next((g for g in self.groups(limit=100_000) if g.id == group), None)
+
+    def people(self) -> list[Person]:
+        with self.index.conn() as c:
+            rows = c.execute("SELECT p.id, p.name, p.kind, p.contact, COUNT(DISTINCT f.doc) photos FROM people p "
+                             "LEFT JOIN faces f ON f.person = p.id GROUP BY p.id ORDER BY photos DESC").fetchall()
+        return [Person(r["id"], r["name"], SubjectKind(r["kind"]), r["contact"], r["photos"]) for r in rows]
+
+    def samples(self, group: int, limit: int = 4) -> list[tuple[str, list[float]]]:
+        """(foto, rettangolo) dei volti più grandi del gruppo: per mostrarti chi è."""
+        with self.index.conn() as c:
+            rows = c.execute("SELECT d.path, f.box FROM faces f JOIN docs d ON d.id = f.doc WHERE f.cluster = ? "
+                             "ORDER BY json_extract(f.box, '$[2]') DESC LIMIT ?", (group, limit)).fetchall()
+        return [(r["path"], json.loads(r["box"])) for r in rows]
+
+    def photos_of(self, person_ids: list[int] | None = None, group: int | None = None) -> list[str]:
+        """Foto in cui ci sono TUTTE le persone indicate (o il gruppo)."""
+        if group is not None:
+            sql, args = "SELECT DISTINCT d.path FROM faces f JOIN docs d ON d.id = f.doc WHERE f.cluster = ?", [group]
+        else:
+            ids = person_ids or []
+            marks = ", ".join("?" for _ in ids)
+            sql = (f"SELECT d.path FROM faces f JOIN docs d ON d.id = f.doc WHERE f.person IN ({marks}) "
+                   f"GROUP BY d.id HAVING COUNT(DISTINCT f.person) = ?")
+            args = [*ids, len(ids)]
+        with self.index.conn() as c:
+            return [r["path"] for r in c.execute(sql + " ORDER BY d.mtime DESC", args).fetchall()]
+
+    def photos_with(self, min_people: int | None = None, animals: tuple[str, ...] = ()) -> list[str]:
+        """Foto per conteggio di persone e/o con animali (dai fatti della scena)."""
+        clauses, args = ["json_extract(metadata, '$.photo') IS NOT NULL"], []
+        if min_people is not None:
+            clauses.append("json_extract(metadata, '$.photo.people') >= ?")
+            args.append(min_people)
+        if animals:  # animali riconosciuti (cane, gatto) o nella scena (uccello, cavallo…)
+            clauses.append("(" + " OR ".join("json_extract(metadata, '$.photo') LIKE ?" for _ in animals) + ")")
+            args += [f'%"{a}"%' for a in animals]
+        with self.index.conn() as c:
+            rows = c.execute(f"SELECT path FROM docs WHERE {' AND '.join(clauses)} ORDER BY mtime DESC", args)
+            return [r["path"] for r in rows.fetchall()]
+
+    def photos_to_analyze(self, limit: int, with_faces: bool = False) -> list[str]:
+        """Immagini già indicizzate ma non ancora analizzate (scena; e volti, se attivato)."""
+        likes = " OR ".join("lower(path) LIKE ?" for _ in IMAGE_EXT)
+        todo = "json_extract(metadata, '$.photo') IS NULL" + (
+            " OR COALESCE(json_extract(metadata, '$.photo.faces_checked'), 0) = 0" if with_faces else "")
+        with self.index.conn() as c:
+            rows = c.execute(f"SELECT path FROM docs WHERE ({todo}) AND ({likes}) ORDER BY mtime DESC LIMIT ?",
+                             [*(f"%{e}" for e in IMAGE_EXT), limit]).fetchall()
+        return [r["path"] for r in rows]

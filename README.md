@@ -98,9 +98,11 @@ reopens it, "delete reminder 2" removes it. Stored encrypted (`agenda.enc`); API
 the chat: every search adds a box and the previous ones stay (the last 5). The active box is expanded
 (the 3 most relevant first, then grouped by folder, with a preview of the matching passage), the others
 show their first lines. **F4** moves from the chat into the boxes, **Tab/⇧Tab** switch box, **Esc**
-goes back to the chat, **x** closes a box. **Mouse**: click a box or a file to select it, double-click opens it, the wheel scrolls. A **💡 Useful commands** box in the bottom right shows the keys and phrases that make sense right now. Inside a box: Enter opens the file, space shows it in
-**Quick Look**, `f` reveals it in Finder, `c` copies the path, `?` asks about that file, `e` puts the
-results in Finder, `s` saves the search, `/` types a filter (word filters act on the selected box). **Refine by talking**: "only the pdfs", "from 2024", "exclude those in Downloads",
+goes back to the chat, **Ctrl+W** closes a box. **Mouse**: click a box or a file to select it, double-click opens it, the wheel scrolls. A **💡 Useful commands** box in the bottom right shows the keys and phrases that make sense right now. Inside a box: Enter opens the file, space shows it in
+**Quick Look**, **Ctrl+F** reveals it in Finder, **Ctrl+P** copies the path, **Ctrl+D** asks about that
+file. Letters never act as commands: whatever you type goes to the chat (word filters act on the selected
+box). Putting results in Finder, saving searches, face recognition and naming people only happen when
+you ask with your own words: the AI router can never add them to a plan. **Refine by talking**: "only the pdfs", "from 2024", "exclude those in Downloads",
 "sort by date", "show all". **Put the results in Finder**: "put the results in Finder" / "tag these
 results as Bills" adds a **Finder tag** (no file moved; default) or creates a **folder of aliases**
 (choose in the settings, folder `~/Risultati`). That also saves the search: new matching files are added
@@ -120,6 +122,29 @@ with `docling` installed (`pip install .[tables]`) PDFs with tables are converte
 the understanding pass. Models are chosen in Settings → *Models and reading*; changing the search model
 recomputes the vectors in the background (word search keeps working). Models that llama.cpp cannot load
 (e.g. Qwen3.5) are sent to Ollama automatically.
+
+**People and animals in photos.** Every photo gets scene labels, the number of people and the animals
+(Apple Vision, about 0.05 s per photo, no language model), so "photos with at least 2 people", "photos of
+animals", "photos of my dog" work, and scene words become searchable ("beach", "mountain"). Plain photos (no text) are **not** described by the vision model by default: understanding a photo takes ~0.45 s instead of ~15 s (Settings → *Describe photos with AI* turns it back on); photographed documents, receipts and screenshots still go to the model. **Face
+recognition** is opt-in ("turn on face recognition", or Settings): OpenCV YuNet + SFace (open source,
+~40 MB, downloaded on first use and verified by SHA-256) find the same person in several photos; pets are
+grouped with Apple feature prints (experimental). The app never names anyone by itself: it asks "who is
+group 4?", you answer "group 4 is Marco Rossi" and the name is matched to your Mac **Contacts** (macOS asks
+for permission). Then: "photos of Marco", "photos with Marco and Giulia", "show me group 2" (faces in Quick
+Look). Face prints and names stay in the encrypted index; "delete face data" removes them all.
+
+**The model interprets every request.** Each sentence goes to the AI router (qwen2.5:14b by default) with
+the conversation context: the active search and its first results, the other result boxes, the last
+answer, a pending yes/no question, your name. So follow-ups ("one that is recent?", "is it a pdf?", "only
+those above 100 €") continue the active search, and a new subject ("and the passport?") starts a new one;
+if the model picks a filter but the sentence contains none, it becomes a new search. Keywords are only
+used for yes/no/exit/help and as a fallback when the AI is not available. Actions on your files or data
+(Finder tags, saved searches, face recognition, names) proposed by the model always ask first: "I'll put
+the Finder tag «X» on 6 files… Go ahead? (yes/no)". Measured on real sentences with context: 18/18, and
+9/10 on unseen sentences (qwen2.5:14b, ~1.5 s per sentence; qwen3.5:9b 8/10, ~1.9 s).
+
+**Search scope**: search looks **everywhere** by default (all indexed folders + Spotlight in your home,
+not inside ~/Library); naming a folder ("… in Documents") limits it. "My name is …" is remembered as the owner of the files: your own name is not used as a search filter (it appears in most of your documents). Follow-ups such as "is it an image or a pdf?" filter the last results.
 
 **Test bench**: `folder-intelligence --bench-init ~/Samples` writes `bench.json` with the files of the
 folder; add the right answers (kind, date, amount, issuer, words), then `folder-intelligence --bench

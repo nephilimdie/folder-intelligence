@@ -19,7 +19,7 @@ class SearchCommand(Command):
     params = ("query",)
 
     def match(self, req: Request):
-        m = req.search(r"\b(?:cerca|trova|trovami|dove (?:e|sono|si trova|ho messo)|mostrami|file che parlano di|"
+        m = req.search(r"\b(?:cerca|trova|trovami|cercami|(?:mi\s+)?(?:cerchi|trovi)|dove (?:e|sono|si trova|ho messo)|mostrami|file che parlano di|"
                        r"search(?: for)?|find(?: me)?|look for|where (?:is|are|did i put)|show me|files about)"
                        r"\s+(?:i |il |lo |la |le |gli |l'|the |my |a |an )?(?:files?\s+)?(.+)")
         if not m or req.has("duplicat"):
@@ -29,19 +29,17 @@ class SearchCommand(Command):
         return {"query": query}
 
     async def run(self, ctx, intent: Intent) -> str:
-        query = str(intent.args.get("query", "")).strip()
+        from ..owner import without_owner
+
+        query = without_owner(str(intent.args.get("query", "")).strip())
         if not query:
             return _("Cosa devo cercare? Es. 'cerca fattura' o 'cerca le foto del mare'.")
+        # cartella nominata ("cerca … in Documenti") → solo lì; altrimenti ovunque: tutte le cartelle
+        # indicizzate + Spotlight nella home (la cartella di lavoro non fa da confine)
+        explicit = intent.path is not None
         scan = await ctx.get_scan(intent.path)
-        hits = await ctx.intelligence.search(query, scan.root, MAX_HITS, names=[f.path for f in scan.files])
-        elsewhere = False
-        if not hits and ctx.intelligence.index.stats()["documents"]:
-            # niente qui: proviamo in tutte le cartelle già indicizzate (es. Documents indicizzata,
-            # ma la cartella di lavoro è ancora Downloads)
-            hits = [h for h in await ctx.intelligence.search(query, None, MAX_HITS)
-                    if not h.path.startswith(str(scan.root) + "/")]
-            elsewhere = bool(hits)
-
+        hits = await ctx.intelligence.search(query, scan.root if explicit else None, MAX_HITS,
+                                             names=[f.path for f in scan.files])
         # filtro rapido anche per estensione/categoria ("cerca pdf", "cerca immagini")
         terms = normalize(query).split()
         ext_terms = {f".{t.lstrip('.')}" for t in terms}
@@ -49,7 +47,7 @@ class SearchCommand(Command):
         seen = {h.path for h in hits}
         quick = [f for f in quick if str(f.path) not in seen]
 
-        if not hits and not quick and not elsewhere:
+        if not hits and not quick:
             q = await ctx.require_index(scan, lambda: self.run(ctx, intent),
                                         _("cercare dentro documenti, PDF e immagini"))
             if q:
@@ -68,14 +66,11 @@ class SearchCommand(Command):
              "snippet": h.snippet, **{k: (h.doc or {}).get(k) for k in ("title", "description", "category", "tags")}}
             for h in hits], "by_type": [str(f.path) for f in quick]}
         lines = [_("Risultati per '{query}':", query=query)]
-        if elsewhere:
-            lines = [_("Niente in {root}; ho trovato questo nelle altre cartelle indicizzate:", root=scan.root)]
-        data["elsewhere"] = elsewhere
         for i, h in enumerate(hits[:15], 1):
             d = h.doc or {}
             label = d.get("title") or d.get("name") or h.path.rsplit("/", 1)[-1]
             lines.append(f"\n[{i}] {label}")
-            lines.append(f"    {self.rel(h.path, scan.root)}" + (f"  · {format_size(d['size'])}" if d.get("size") else ""))
+            lines.append(f"    {self.rel(h.path, scan.root if explicit else Path.home())}" + (f"  · {format_size(d['size'])}" if d.get("size") else ""))
             if d.get("description"):
                 lines.append(f"    {d['description'][:160]}")
             elif h.snippet:
@@ -83,16 +78,13 @@ class SearchCommand(Command):
             lines.append(_("    trovato per: {sources}", sources=", ".join(_(s) for s in dict.fromkeys(h.sources))))
         for f in quick[: max(0, 25 - len(hits))]:
             lines.append(f"  {format_size(f.size_bytes):>9}  {self.rel(f.path, scan.root)}")
-        if not elsewhere and not ctx.intelligence.index.stats(scan.root)["documents"]:
-            q = await ctx.require_index(scan, lambda: self.run(ctx, intent),
-                                        _("cercare anche dentro documenti e immagini"))
-            if q:
-                lines.append("\n" + q)
+        if not ctx.intelligence.index.stats(scan.root)["documents"]:
+            # niente domanda (i risultati ci sono già): solo un suggerimento
+            lines.append("\n" + _("Il contenuto dei file di {root} non è ancora stato letto: scrivi 'indicizza la "
+                                   "cartella' per cercare anche dentro di loro.", root=scan.root))
         # i risultati diventano un oggetto della sessione: riquadro, filtri a parole, Finder, salvataggio
         if hits:
-            rs = results.ResultSet.from_search(query, None if elsewhere else scan.root, hits, ctx.intelligence.index)
-            if elsewhere:
-                rs.root = str(Path.home())
+            rs = results.ResultSet.from_search(query, scan.root if explicit else None, hits, ctx.intelligence.index)
             ctx.last_results = rs
             results.remember_query(query, rs.root, len(rs.hits))
             data["results"] = rs.to_dict()

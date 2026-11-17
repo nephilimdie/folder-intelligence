@@ -249,3 +249,21 @@ def test_idle_work_stops_when_you_type(tmp_path, monkeypatch):
 
     done = asyncio.run(flow())
     assert done < 8 and len(a.intelligence.pending_enrichment()) == 8 - done
+
+
+def test_watched_scan_stops_when_the_chat_wants_the_index(tmp_path, monkeypatch):
+    import threading
+
+    folder = tmp_path / "Foto"
+    folder.mkdir()
+    for i in range(5):
+        (folder / f"n{i}.txt").write_text(f"nota {i}")
+    settings.add_folder(folder)
+    monkeypatch.setattr(background, "can_work", lambda: (True, ""))
+    from folder_intelligence.intelligence import DocumentIntelligence
+
+    di = DocumentIntelligence(None, index=Index())
+    stop = threading.Event()
+    stop.set()  # la chat ha già chiesto l'indice
+    assert asyncio.run(background._refresh_watched(di, stop)) == 0 and di.index.stats()["documents"] == 0
+    assert asyncio.run(background._refresh_watched(di, threading.Event())) == 5

@@ -549,6 +549,8 @@ def background_command(args: argparse.Namespace) -> int:
 
     if args.background:
         try:
+            # launchctl ferma il servizio con SIGTERM: si esce "puliti", così atexit salva l'indice cifrato
+            signal.signal(signal.SIGTERM, lambda *_args: sys.exit(0))
             return asyncio.run(background.run_service())
         except KeyboardInterrupt:
             return 0

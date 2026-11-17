@@ -26,8 +26,11 @@ POWER_CHECK_SECONDS = 60
 
 class IdleIndexer:
     def __init__(self, assistant: Any, busy: Callable[[], bool], on_change: Callable[[], None] = lambda: None,
-                 idle_seconds: float = CHAT_IDLE_SECONDS) -> None:
+                 idle_seconds: float = CHAT_IDLE_SECONDS,
+                 on_message: Callable[[str], None] = lambda _msg: None) -> None:
         self.assistant = assistant
+        self.on_message = on_message          # domande in chat (es. "chi è il gruppo 4?")
+        self._asked: set[int] = set()
         self.busy = busy                      # True se la chat sta facendo qualcosa (attività, conferme)
         self.on_change = on_change
         self.idle_seconds = idle_seconds
@@ -125,7 +128,8 @@ class IdleIndexer:
             # 2) comprensione con l'AI dei file in attesa, un piccolo blocco alla volta
             pending = [p for p in di.pending_enrichment(limit=BATCH) if p.exists()]
             if not pending:
-                return await self._reembed(di, cancel)
+                photos = await self._people(di, cancel)
+                return photos if photos else await self._reembed(di, cancel)
             remaining = len(di.pending_enrichment())
 
             def progress(_phase, n, total, name=""):
@@ -147,6 +151,28 @@ class IdleIndexer:
             return done
         finally:
             self.cancel = None
+
+    async def _people(self, di, cancel: threading.Event) -> int:
+        """3) scena, persone e volti delle foto già indicizzate; poi chiede chi sono i gruppi nuovi."""
+        people = di.people
+        pending = people.pending()
+        if not pending:
+            return 0
+        self._set(phase="people", remaining=pending)
+        done = await people.analyze_pending(limit=40, cancel=cancel)
+        self._ask_names(people)
+        return done
+
+    def _ask_names(self, people) -> None:
+        from .i18n import _
+
+        new = next((g for g in people.groups_to_name(limit=5) if g.id not in self._asked), None)
+        if new is None:
+            return
+        self._asked.add(new.id)
+        what = _("lo stesso animale") if new.kind.is_pet else _("la stessa persona")
+        self.on_message(_("🙂 Ho trovato {what} in {n} foto (gruppo {id}). Chi è? Scrivi 'mostrami il gruppo {id}' "
+                          "per vederlo, poi 'il gruppo {id} è …'.", what=what, n=new.photos, id=new.id))
 
     async def _reembed(self, di, cancel: threading.Event) -> int:
         """3) vettori mancanti (es. dopo un cambio del modello di ricerca), un blocco alla volta."""

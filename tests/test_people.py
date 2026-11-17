@@ -1,0 +1,135 @@
+"""Persone e animali nelle foto: repository cifrato, gruppi, nomi dai Contatti, ricerche, comandi."""
+
+import asyncio
+import math
+
+from folder_intelligence import settings
+from folder_intelligence.assistant import Assistant
+from folder_intelligence.index import Index
+from folder_intelligence.memory import create_memory
+from folder_intelligence.people import (DetectedFace, FaceBox, PeopleService, PhotoAnalyzer, PhotoFacts, PhotoReading,
+                                        SubjectKind, name_cache)
+from folder_intelligence.people.contacts_directory import ContactsDirectory
+from folder_intelligence.people.face_clusterer import FaceClusterer
+
+
+def vec(angle):
+    """Impronte finte: volti della stessa persona hanno angoli vicini."""
+    return (math.cos(angle), math.sin(angle), 0.0)
+
+
+MARCO, GIULIA = 0.0, 1.5
+PHOTOS = {"mare.jpg": [MARCO, GIULIA], "cena.jpg": [MARCO + 0.05, GIULIA - 0.05], "solo.jpg": [MARCO + 0.1],
+          "gita.jpg": [GIULIA + 0.02], "festa.jpg": [MARCO, GIULIA + 0.04, MARCO - 0.02]}
+
+
+class FakeAnalyzer(PhotoAnalyzer):
+    with_faces = True
+
+    async def available(self):
+        return True
+
+    async def analyze(self, image):
+        faces = tuple(DetectedFace(SubjectKind.PERSON, FaceBox(0.1, 0.1, 0.2, 0.2), vec(a))
+                      for a in PHOTOS.get(image.name, []))
+        animals = ("dog",) if image.name == "cane.jpg" else ()
+        facts = PhotoFacts(people=len(faces), faces=len(faces), animals=animals, labels=("beach",))
+        return PhotoReading(facts, faces, faces_checked=True)
+
+
+class FakeContacts(ContactsDirectory):
+    def contacts(self):
+        return [("Marco Rossi", "id-marco"), ("Giulia Bianchi", "id-giulia"), ("Marco Verdi", "id-mv")]
+
+
+def library(tmp_path):
+    index = Index(tmp_path / "i.enc")
+    for name in [*PHOTOS, "cane.jpg"]:
+        (tmp_path / name).write_bytes(b"x")
+        index.upsert({"path": str(tmp_path / name), "name": name, "ext": ".jpg", "tags": [], "metadata": {}})
+    return index, PeopleService(index, FakeAnalyzer(), FakeContacts())
+
+
+def test_photos_are_grouped_by_person_and_named_from_contacts(tmp_path):
+    name_cache.forget()
+    index, people = library(tmp_path)
+    assert people.pending() == 6
+    assert asyncio.run(people.analyze_pending()) == 6 and people.pending() == 0
+    groups = people.groups_to_name()
+    assert sorted(g.photos for g in groups) == [4, 4]  # Marco in 4 foto, Giulia in 4
+    marco = next(g for g in groups if str(tmp_path / "solo.jpg") in people.repository.photos_of(group=g.id))
+    giulia = next(g for g in groups if g.id != marco.id)
+    person, linked = people.name_group(marco.id, "Marco Rossi")
+    assert linked and person.contact == "id-marco"
+    person, linked = people.name_group(giulia.id, "giulia")  # nome parziale: un solo contatto lo contiene
+    assert person.name == "Giulia Bianchi" and linked
+    found, missing = people.find_people(["Marco", "Giulia", "Paolo"])
+    assert [p.name for p in found] == ["Marco Rossi", "Giulia Bianchi"] and missing == ["Paolo"]
+    together = {p.rsplit("/", 1)[1] for p in people.repository.photos_of([p.id for p in found])}
+    assert together == {"mare.jpg", "cena.jpg", "festa.jpg"}
+    assert {p.rsplit("/", 1)[1] for p in people.repository.photos_with(min_people=3)} == {"festa.jpg"}
+    assert [p.rsplit("/", 1)[1] for p in people.repository.photos_with(animals=("dog",))] == ["cane.jpg"]
+    assert "spiaggia" in index.get(tmp_path / "mare.jpg")["tags"]  # scena cercabile in italiano
+    assert name_cache.is_known("marco") and name_cache.is_known("giulia bianchi")
+
+
+def test_new_photos_join_named_groups_and_forget_deletes_everything(tmp_path):
+    index, people = library(tmp_path)
+    asyncio.run(people.analyze_pending())
+    group = people.groups_to_name()[0]
+    person, _linked = people.name_group(group.id, "Marco Rossi")
+    before = len(people.repository.photos_of([person.id]))
+    (tmp_path / "nuova.jpg").write_bytes(b"x")
+    first_photo = people.repository.photos_of([person.id])[0].rsplit("/", 1)[1]
+    PHOTOS["nuova.jpg"] = [PHOTOS[first_photo][0] + 0.03]  # stessa persona del gruppo con il nome
+    index.upsert({"path": str(tmp_path / "nuova.jpg"), "name": "nuova.jpg", "ext": ".jpg", "tags": [], "metadata": {}})
+    asyncio.run(people.analyze_pending())
+    assert len(people.repository.photos_of([person.id])) == before + 1  # riconosciuta da sola
+    assert people.forget_all() > 0 and people.people() == [] and not name_cache.is_known("marco")
+    del PHOTOS["nuova.jpg"]
+
+
+def test_clusterer_keeps_different_people_apart(tmp_path):
+    index, people = library(tmp_path)
+    asyncio.run(people.analyze_pending())
+    assert FaceClusterer(people.repository).run() == 0  # già tutti assegnati
+    groups = {g for _f, _v, g in people.repository.vectors((SubjectKind.PERSON,))}
+    assert len(groups) == 2
+
+
+def test_contacts_matching():
+    contacts = FakeContacts()
+    assert contacts.match("marco rossi") == ("Marco Rossi", "id-marco")
+    assert contacts.match("Marco") is None  # due Marco: ambiguo, si usa il nome scritto
+    assert contacts.match("Giulia Bianchii") == ("Giulia Bianchi", "id-giulia")
+    assert contacts.match("") is None
+
+
+def test_chat_flow(tmp_path, monkeypatch):
+    name_cache.forget()
+    a = Assistant(tmp_path, memory=create_memory("inmemory"), use_ai=False)
+    index, people = library(tmp_path)
+    monkeypatch.setattr(a.intelligence, "people", people)
+    monkeypatch.setattr(a.intelligence, "index", index)
+    people.analyzer.with_faces = False
+
+    async def flow():
+        out = await a.handle("chi c'è nelle mie foto?")
+        assert "(sì/no)" in out and not settings.load().faces_enabled  # prima spiega e chiede
+        await a.handle("sì")
+        assert settings.load().faces_enabled and people.enabled
+        await people.analyze_pending()
+        out = await a.handle("persone nelle foto")
+        gid = out.data["groups"][0]["id"]
+        out = await a.handle(f"il gruppo {gid} è Marco Rossi")
+        assert "Marco Rossi" in out and "contatto" in out  # collegato ai Contatti
+        out = await a.handle("foto di Marco")
+        assert out.data["open_results"] and len(a.last_results.hits) == 4
+        out = await a.handle("foto con almeno 3 persone")
+        assert [h.name for h in a.last_results.hits] == ["festa.jpg"]
+        out = await a.handle("cancella i dati dei volti")
+        assert "(sì/no)" in out
+        await a.handle("sì")
+        assert people.people() == []
+
+    asyncio.run(flow())

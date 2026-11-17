@@ -15,11 +15,8 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
-import plistlib
 import re
 import subprocess
-import sys
 import threading
 import time
 from datetime import datetime
@@ -29,7 +26,6 @@ from . import crypto
 from .audit import app_home
 from .locks import IndexLock, app_wants_index
 
-LABEL = "com.folderintelligence.background"
 PURPOSE = "background"
 CHECK_SECONDS = 60
 BATCH = 8
@@ -185,13 +181,16 @@ async def run_service(once: bool = False, ai=None) -> int:
             await asyncio.sleep(CHECK_SECONDS)
             continue
         paused_reason = None
+        # un solo segnale di stop per tutto il blocco: la chat chiede l'indice o torni al Mac
+        stop = threading.Event()
+        threading.Thread(target=_watch, args=(stop,), daemon=True).start()
         try:
             ai = ai or create_ai()
             index = Index()  # ricaricato dal disco: contiene il lavoro della chat
             di = DocumentIntelligence(ai, index=index)
             # 1) cartelle scelte nelle impostazioni: file nuovi o modificati (anche dal Finder)
             #    diventano subito cercabili; i file cancellati escono dall'indice
-            new = await _refresh_watched(di)
+            new = await _refresh_watched(di, stop)
             if new:
                 _log(f"cartelle sorvegliate: {new} file nuovi o modificati resi cercabili")
                 _event("scanned", new)
@@ -206,10 +205,14 @@ async def run_service(once: bool = False, ai=None) -> int:
             # 3) comprensione con l'AI dei file in attesa
             pending = [p for p in di.pending_enrichment(limit=BATCH) if p.exists()]
             vectors = 0
+            if not pending:  # scena, persone e volti delle foto (i nomi li chiede la chat)
+                photos = await di.people.analyze_pending(limit=100, cancel=stop)
+                if photos:
+                    _log(f"foto: {photos} analizzate (scena, persone, volti)")
             if not pending:
                 from .vectors import EmbeddingStore, Reembedder
 
-                vectors = await Reembedder(EmbeddingStore(index), ai).run(limit=256)
+                vectors = await Reembedder(EmbeddingStore(index), ai).run(limit=256, cancel=stop)
                 if vectors:
                     _log(f"ricerca per significato: {vectors} vettori ricalcolati")
             if not pending:
@@ -217,9 +220,7 @@ async def run_service(once: bool = False, ai=None) -> int:
                 _live("idle")
                 index.flush(force=True)
             else:
-                cancel = threading.Event()
-                watcher = threading.Thread(target=_watch, args=(cancel,), daemon=True)
-                watcher.start()
+                cancel = stop
                 try:
                     def progress(_phase, done, total, name=""):
                         _live("enrich", force=False, done=done, total=total, file=str(name))
@@ -231,7 +232,6 @@ async def run_service(once: bool = False, ai=None) -> int:
                 except Cancelled:
                     done = len(pending) - len(di.pending_enrichment(limit=BATCH))
                 finally:
-                    cancel.set()
                     index.flush(force=True)
                 if done > 0:
                     _record(done)
@@ -240,25 +240,29 @@ async def run_service(once: bool = False, ai=None) -> int:
                 _log(f"completati {done} file, {len(di.pending_enrichment())} ancora in attesa")
             del di, index
         finally:
+            stop.set()  # ferma anche il controllo in parallelo
             lock.release()
         if once:
             return 0
         await asyncio.sleep(CHECK_SECONDS if pending or vectors else CHECK_SECONDS * 10)
 
 
-async def _refresh_watched(di) -> int:
+async def _refresh_watched(di, cancel: threading.Event | None = None) -> int:
     from . import settings
     from .scanner import scan_directory
-    from .threads import run_blocking
+    from .threads import Cancelled, run_blocking
 
     total = 0
     for folder in settings.load().watched_folders:
         root = Path(folder)
-        if not root.is_dir() or not can_work()[0]:
+        if not root.is_dir() or (cancel is not None and cancel.is_set()) or not can_work()[0]:
             continue
         _live("scan", folder=root.name)
         scan = await run_blocking(scan_directory, root)
-        stats = await di.analyze_many([f.path for f in scan.files], deep=False)
+        try:
+            stats = await di.analyze_many([f.path for f in scan.files], deep=False, cancel=cancel)
+        except Cancelled:
+            break  # quello già letto resta (si salva sotto); il resto al prossimo giro
         di.index.remove_missing(root)
         total += stats.analyzed
     if total:
@@ -276,57 +280,7 @@ def _watch(cancel: threading.Event) -> None:
         time.sleep(2)
 
 
-# ------------------------------------------------------------------ LaunchAgent
-def plist_path() -> Path:
-    return Path.home() / "Library" / "LaunchAgents" / f"{LABEL}.plist"
+# il LaunchAgent (installa, togli, stato) sta in launch_agent.py
+from .launch_agent import install, plist_content, plist_path, status, uninstall  # noqa: E402
 
-
-def plist_content() -> dict:
-    log = str(app_home() / "background.log")
-    env = {k: v for k, v in os.environ.items() if k.startswith("FI_") and k not in ("FI_MASTER_KEY",)}
-    return {
-        "Label": LABEL,
-        # taskpolicy -b: QoS "background" (core efficienti, I/O a bassa priorità)
-        "ProgramArguments": ["/usr/sbin/taskpolicy", "-b", sys.executable, "-m", "folder_intelligence",
-                             "--background"],
-        "RunAtLoad": True,
-        "KeepAlive": True,
-        "ProcessType": "Background",
-        "LowPriorityIO": True,
-        "Nice": 10,
-        "StandardOutPath": log,
-        "StandardErrorPath": log,
-        "EnvironmentVariables": env,
-    }
-
-
-def _launchctl(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["launchctl", *args], capture_output=True, text=True, timeout=20)
-
-
-def install() -> str:
-    path = plist_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    domain = f"gui/{os.getuid()}"
-    _launchctl("bootout", f"{domain}/{LABEL}")  # se già installato, si ricarica
-    with open(path, "wb") as f:
-        plistlib.dump(plist_content(), f)
-    r = _launchctl("bootstrap", domain, str(path))
-    if r.returncode != 0:
-        raise RuntimeError(r.stderr.strip() or f"launchctl exit {r.returncode}")
-    return str(path)
-
-
-def uninstall() -> bool:
-    _launchctl("bootout", f"gui/{os.getuid()}/{LABEL}")
-    if plist_path().exists():
-        plist_path().unlink()
-        return True
-    return False
-
-
-def status() -> dict:
-    r = _launchctl("print", f"gui/{os.getuid()}/{LABEL}")
-    st = _load_status()
-    return {"installed": plist_path().exists(), "running": r.returncode == 0 and "state = running" in r.stdout,
-            "loaded": r.returncode == 0, "total_completed": st.get("total", 0), "last_run": st.get("last_run")}
+__all__ = ["install", "plist_content", "plist_path", "status", "uninstall"]

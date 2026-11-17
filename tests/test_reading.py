@@ -142,3 +142,12 @@ def test_generic_issuer_is_not_a_name():
     assert DocumentFields.from_dict({"issuer": "shop"}).issuer is None
     assert DocumentFields.from_dict({"issuer": "Banca"}).issuer is None
     assert DocumentFields.from_dict({"issuer": "Banca Intesa Sanpaolo"}).issuer == "Banca Intesa Sanpaolo"
+
+
+def test_plain_photos_skip_the_slow_vision_model():
+    ai = FakeVisionAI(set())
+    photo = asyncio.run(VisualReader(FakeOcr(OcrEngineKind.APPLE, ""), ai, describe_photos=False).read(Path("p.jpg")))
+    assert photo.kind is ImageKind.PHOTO and not ai.calls  # bastano scena, persone e volti
+    doc_ocr = FakeOcr(OcrEngineKind.APPLE, "SUPERMERCATO ESSELUNGA Via Roma 12 Scontrino LATTE PANE TOTALE 6,68")
+    asyncio.run(VisualReader(doc_ocr, ai, describe_photos=False).read(Path("s.png")))
+    assert ai.calls == [(None, True)]  # i documenti fotografati sì

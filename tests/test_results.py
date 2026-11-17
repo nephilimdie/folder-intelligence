@@ -215,3 +215,50 @@ def test_empty_question_on_a_file_does_nothing(tmp_path):
 
     plan = asyncio.run(Router(registry(), NoAI(), mode="ai").route("su «ricevuta_hotel_roma.txt»: quanto ho pagato?"))
     assert plan.source == "shortcut" and [s.type for s in plan.steps] == ["ask"]
+
+
+def test_typing_in_a_selected_box_goes_to_the_chat_not_to_commands(tmp_path, monkeypatch):
+    """Scrivere "mi cerchi…" con un box selezionato non deve copiare, etichettare o salvare nulla."""
+    from folder_intelligence.tui import ChatTUI
+
+    root = make_tree(tmp_path)
+    a = chat(root)
+    asyncio.run(a.handle("indicizza la cartella"))
+    asyncio.run(a.handle("cerca ricevuta hotel"))
+    ui = ChatTUI(a, JobManager(), [])
+    ui.results_area.sync()
+    box = ui.results_area.boxes[0]
+    ran = []
+    monkeypatch.setattr(ui, "run_text", lambda text: ran.append(text))
+    monkeypatch.setattr(ui, "focus_input_with", lambda text: setattr(ui.input, "text", text))
+
+    class Event:
+        def __init__(self, data):
+            self.data = data
+
+    for ch in "micerchies?/xfc":  # la prima lettera porta il cursore nella chat: il resto si scrive lì
+        handlers = box.control.key_bindings.get_bindings_for_keys((ch,))
+        assert len(handlers) == 1 and handlers[0].handler.__name__ == "_type", ch  # nessun comando a lettera
+        handlers[0].handler(Event(ch))
+    assert ui.input.text == "micerchies?/xfc" and ran == []
+
+
+def test_tag_the_duplicate_copies_only(tmp_path, monkeypatch):
+    """'aggiungi un'etichetta copia-da-verificare ai file duplicati': solo le copie, col nome giusto."""
+    for name in ("a.txt", "a copia.txt", "b.txt"):
+        (tmp_path / name).write_text("stesso contenuto" if name != "b.txt" else "altro")
+    calls = []
+    monkeypatch.setattr(results, "to_finder", lambda paths, name, mode=None, open_finder=True: calls.append(
+        (paths, name)) or {"mode": "tag", "name": name, "added": len(paths), "tagged": len(paths), "failed": []})
+    a = chat(tmp_path)
+
+    async def flow():
+        await a.handle("cerca altro")  # ultimi risultati: un'altra ricerca
+        out = await a.handle("aggiungi un etichetta del finder copia-da-verificare ai file duplicati")
+        assert not calls and "trova i duplicati" in out  # non tocca i file sbagliati
+        await a.handle("trova i duplicati")
+        await a.handle("aggiungi un etichetta del finder copia-da-verificare ai file duplicati")
+        paths, name = calls[0]
+        assert name == "copia-da-verificare" and len(paths) == 1  # una sola copia, l'originale resta fuori
+
+    asyncio.run(flow())

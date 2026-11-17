@@ -50,9 +50,15 @@ def refine(filters: Filters, text: str) -> list[str]:
     if m and "exclude" not in changed:
         filters.only = [m.group(1).strip()]
         changed.append("only")
+    from ..search_followup import modifiers
+
+    wanted = modifiers(t)
+    if wanted:  # "che sia recente", "il più vecchio": per data, nel verso giusto
+        filters.sort = "date" if "recent" in wanted else "date_asc"
+        changed.append("sort")
     m = re.search(r"\b(?:ordina|ordinali|sort)\b.*\b(data|date|recent|nome|name|alfabet|dimension|size|grand|"
                   r"pertinen|relevan|importo|amount)", t)
-    if m:
+    if m and not wanted:
         filters.sort = _sort_key(m.group(1))
         changed.append("sort")
     return changed

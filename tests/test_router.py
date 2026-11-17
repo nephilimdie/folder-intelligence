@@ -133,3 +133,16 @@ def test_new_request_drops_paused_plan(sample_dir):
         assert not a.plan_rest and a.pending is None
 
     asyncio.run(flow())
+
+
+def test_finder_tags_and_saves_proposed_by_the_ai_need_confirmation():
+    """Etichette nel Finder, ricerche salvate, volti: solo se li chiedi tu con parole tue."""
+    ai = FakeAI({"steps": [{"command": "refine_results", "args": {"text": "solo pdf"}},
+                           {"command": "results_to_finder", "args": {"name": "x"}},
+                           {"command": "save_search", "args": {"name": "y"}}]})
+    plan = route(ai, "e invece quelli in pdf?")
+    # proposte dall'AI senza che tu le abbia chieste: restano nel piano ma chiedono conferma
+    assert [s.type for s in plan.steps] == ["refine_results", "results_to_finder", "save_search"]
+    assert [bool(s.args.get("_confirm")) for s in plan.steps] == [False, True, True]
+    asked = route(FakeAI({"steps": [{"command": "results_to_finder", "args": {}}]}), "metti i risultati nel Finder")
+    assert [s.type for s in asked.steps] == ["results_to_finder"] and not asked.steps[0].args.get("_confirm")

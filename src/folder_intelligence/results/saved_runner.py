@@ -15,8 +15,9 @@ from .search_repository import SearchRepository
 
 
 async def run_saved(entry: SavedSearch, intelligence) -> ResultSet:
-    hits = await intelligence.search(entry.query, Path(entry.root), MAX_HITS)
-    rs = ResultSet.from_search(entry.query, Path(entry.root), hits, intelligence.index)
+    root = Path(entry.root) if entry.root else None   # "" = ovunque
+    hits = await intelligence.search(entry.query, root, MAX_HITS)
+    rs = ResultSet.from_search(entry.query, root, hits, intelligence.index)
     known = set(asdict(Filters()))
     rs.filters = Filters(**{k: v for k, v in (entry.filters or {}).items() if k in known})
     return rs
@@ -26,7 +27,7 @@ async def refresh_saved(intelligence, repository: SearchRepository) -> int:
     """I file nuovi che rispondono a una ricerca salvata finiscono anche loro nel Finder."""
     added = 0
     for entry in repository.saved():
-        if not entry.auto or not entry.destination or not Path(entry.root).is_dir():
+        if not entry.auto or not entry.destination or (entry.root and not Path(entry.root).is_dir()):
             continue
         rs = await run_saved(entry, intelligence)
         new = [h.path for h in rs.visible() if h.path not in entry.paths]

@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from ..ai import AIEngine
     from ..documents import VisualReader
+    from ..people import PhotoAnalyzer
 
 
 @dataclass
@@ -18,6 +19,7 @@ class Extraction:
     description: str = ""          # descrizione visiva/semantica (modello visivo, servizio esterno)
     metadata: dict[str, Any] = field(default_factory=dict)
     engine: str = ""               # quale estrattore l'ha prodotta
+    photo: Any = None              # people.PhotoReading per le foto (scena, persone, volti)
 
     @property
     def empty(self) -> bool:
@@ -32,6 +34,7 @@ class ExtractContext:
     max_chars: int = 20_000        # testo massimo conservato per file
     visual: "VisualReader | None" = None   # OCR + modello visivo per immagini e pagine scansionate
     deep: bool = True                      # fase di comprensione (False = passo veloce)
+    photos: "PhotoAnalyzer | None" = None  # scena, persone, animali e volti delle foto
 
     async def vision_ok(self) -> bool:
         return bool(self.use_vision and self.ai and await self.ai.can_see())

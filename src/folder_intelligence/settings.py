@@ -49,6 +49,9 @@ class Settings:
     ocr_engine: str = "auto"               # auto = Apple Vision, riserva Tesseract
     ocr_model: str = "glm-ocr"             # modello OCR quando ocr_engine = "model"
     embed_model: str = "bge-m3"            # ricerca per significato (cambiarlo ricalcola i vettori)
+    faces_enabled: bool = False            # riconoscimento di volti e animali (dati biometrici: si attiva)
+    owner_name: str = ""                   # "mi chiamo …": il tuo nome non filtra le ricerche
+    describe_photos: bool = False          # descrizione AI anche delle foto senza testo (lenta: ~10 s a foto)
     calendar: str = "folderIntelligence"   # "off" per non creare eventi
     language: str = "auto"
     mcp_mode: str = "sealed"

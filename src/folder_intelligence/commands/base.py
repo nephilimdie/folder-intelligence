@@ -101,6 +101,7 @@ class Command(ABC):
     patterns: tuple[str, ...] = ()
     priority: int = 50
     destructive: bool = False
+    explicit_only: bool = False    # parte solo se lo chiedi con parole tue: l'AI non può metterlo in un piano
     hidden: bool = False
     params: tuple[str, ...] = ()   # argomenti accettati (documentati in GET /commands)
     param_docs: dict[str, str] = {}
@@ -119,6 +120,12 @@ class Command(ABC):
             if req.search(p):
                 return {}
         return None
+
+    def preview(self, ctx: "Assistant", intent: Intent) -> str:
+        """Cosa farà, in una frase concreta (per la domanda di conferma). Di default: la descrizione."""
+        from ..i18n import _
+
+        return _(self.description) if self.description else self.name
 
     @abstractmethod
     async def run(self, ctx: "Assistant", intent: Intent) -> str:

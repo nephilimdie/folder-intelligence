@@ -19,6 +19,21 @@ def _next(values: tuple, current: Any) -> Any:
     return values[(values.index(current) + 1) % len(values)] if current in values else values[0]
 
 
+def toggle_faces(page: "SettingsPage") -> None:
+    people = page.tui.assistant.people
+    people.enable(not people.enabled)
+    page.message = (_("Attivo: le foto vengono analizzate nelle pause, tutto resta sul Mac e cifrato. Per "
+                      "cancellare i dati: 'cancella i dati dei volti'.") if people.enabled
+                    else _("Spento: i nomi già dati restano finché non scrivi 'cancella i dati dei volti'."))
+
+
+def toggle_descriptions(page: "SettingsPage") -> None:
+    on = not settings.load().describe_photos
+    settings.update(describe_photos=on)
+    page.tui.assistant.intelligence.describe_photos = on
+    page.message = _("Salvato. Vale per le foto lette da ora in poi.")
+
+
 def model_rows(page: "SettingsPage") -> list[dict[str, Any]]:
     s = settings.load()
 
@@ -45,4 +60,9 @@ def model_rows(page: "SettingsPage") -> list[dict[str, Any]]:
         {"kind": "choice", "label": _("Modello per i documenti"), "value": s.document_model,
          "act": lambda: change(document_model=_next(settings.DOCUMENT_MODEL_CHOICES, s.document_model))},
         {"kind": "choice", "label": _("Ricerca per significato"), "value": s.embed_model, "act": change_embed},
+        {"kind": "choice", "label": _("Descrivi le foto con l'AI"),
+         "value": _("sì (lento, ~10 s a foto)") if s.describe_photos else _("no: scena, persone e volti (veloce)"),
+         "act": lambda: toggle_descriptions(page)},
+        {"kind": "choice", "label": _("Riconoscimento volti e animali"),
+         "value": _("● attivo") if s.faces_enabled else _("○ spento"), "act": lambda: toggle_faces(page)},
     ]
