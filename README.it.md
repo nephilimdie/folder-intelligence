@@ -149,8 +149,9 @@ frase; qwen3.5:9b 8/10, ~1,9 s).
 **Duplicati ovunque.** "trova i duplicati" confronta insieme Downloads, Scrivania, Documenti, iCloud Drive
 (file scaricati), le cartelle sorvegliate e la cartella di lavoro: un PDF salvato sia in Downloads sia in
 Documenti viene trovato, e si tiene la copia nel posto più ordinato. Se nomini una cartella cerca solo lì. I
-file con **stesso nome ma contenuto diverso** ("contratto.pdf", "contratto (1).pdf") compaiono come **versioni**
-con data e dimensione, mai proposti per il Cestino. App e `node_modules` sono esclusi. I file solo su iCloud (non
+documenti con **stesso nome ma contenuto diverso** nella stessa cartella ("contratto.pdf", "contratto (1).pdf")
+si vedono solo se li chiedi ("mostrami le versioni dei file"), mai proposti per il Cestino. Una cartella proposta
+dal router AI vale solo se l'hai nominata tu nella frase. App e `node_modules` sono esclusi. I file solo su iCloud (non
 scaricati) non si possono confrontare.
 
 **Rinomina intelligente**: "rinomina i file con nomi strani" rinomina i nomi che non dicono niente (IMG_1234,

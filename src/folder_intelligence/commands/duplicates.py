@@ -34,29 +34,6 @@ async def duplicates_scan(ctx, path):
     return await everywhere(ctx)
 
 
-def _versions_lines(scan, rel) -> list[str]:
-    """Stesso nome, contenuto diverso: si mostrano per decidere, non si propongono per il Cestino."""
-    from datetime import datetime
-
-    from ..versions import find_versions
-
-    digests = {f.path: g.sha256 for g in scan.duplicates for f in g.files}
-    groups = find_versions(scan.files, digests)
-    if not groups:
-        return []
-    lines = ["\n" + _("📑 {n} file con più versioni (stesso nome, contenuto diverso — non le tocco, decidi tu):",
-                      n=len(groups))]
-    for g in groups[:8]:
-        lines.append(f"  • {g.name}")
-        for k, f in enumerate(g.files[:4]):
-            when = datetime.fromtimestamp(f.modified).strftime("%d/%m/%Y")
-            mark = _("più recente") if k == 0 else ""
-            lines.append(f"      {when}  {format_size(f.size_bytes):>9}  {rel(f.path)}" + (f"  ← {mark}" if mark else ""))
-    if len(groups) > 8:
-        lines.append(_("  … e altri {n}", n=len(groups) - 8))
-    return lines
-
-
 def _note(g, f) -> str:
     return "  " + _("(hardlink/clone APFS: non occupa spazio in più)") if g.shares_storage(f) else ""
 
@@ -77,8 +54,7 @@ class DuplicatesCommand(Command):
                 "wasted_bytes": scan.wasted_bytes, "skipped": [e for e in scan.errors if "timeout" in e][:50],
                 "cloud_only_files": scan.cloud_only_count}
         if not scan.duplicates:
-            return CommandResult(_("Nessun file duplicato in {root}. ✅", root=where) + ctx.skipped_note(scan)
-                                 + "\n".join(_versions_lines(scan, lambda p: self.rel(p, scan.root))), data)
+            return CommandResult(_("Nessun file duplicato in {root}. ✅", root=where) + ctx.skipped_note(scan), data)
         lines = [_("Trovati {groups} gruppi di duplicati in {root} ({copies} copie, {size} recuperabili):",
                    groups=len(scan.duplicates), root=where, copies=scan.duplicate_file_count,
                    size=format_size(scan.wasted_bytes))]
@@ -93,7 +69,6 @@ class DuplicatesCommand(Command):
             lines.append("\n" + _("… e altri {n} gruppi (usa 'esporta report' per l'elenco completo).",
                                   n=len(scan.duplicates) - 10))
         lines.append(ctx.skipped_note(scan).strip() or "")
-        lines += _versions_lines(scan, lambda p: self.rel(p, scan.root))
         # le copie (non i file da tenere) diventano risultati: etichette, filtri e Finder valgono su di loro
         copies = [str(f.path) for g in scan.duplicates for f in g.extras]
         rs = results.ResultSet.from_paths(_("copie duplicate"), copies, ctx.intelligence.index, "duplicati", limit=None)

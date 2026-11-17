@@ -145,9 +145,10 @@ the Finder tag «X» on 6 files… Go ahead? (yes/no)". Measured on real sentenc
 
 **Duplicates everywhere.** "find duplicates" compares Downloads, Desktop, Documents, iCloud Drive (downloaded
 files), the watched folders and the working folder together, so a PDF saved both in Downloads and Documents
-is found; the copy in the tidier place is kept. Naming a folder limits it. Files with the **same name but
-different content** ("contract.pdf", "contract (1).pdf") are shown as **versions** with date and size, never
-proposed for the Trash. Apps and `node_modules` are skipped. iCloud-only files (not downloaded) can't be
+is found; the copy in the tidier place is kept. Naming a folder limits it. Documents with the **same name
+but different content** in the same folder ("contract.pdf", "contract (1).pdf") are listed only when you ask
+("show me the file versions"), never proposed for the Trash. A folder proposed by the AI router is used only
+if you named it in your sentence. Apps and `node_modules` are skipped. iCloud-only files (not downloaded) can't be
 compared.
 
 **Smart rename**: "rename the files with odd names" renames meaningless names (IMG_1234, DOC_19884, scan0001,

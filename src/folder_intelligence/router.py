@@ -63,6 +63,20 @@ def router_mode() -> str:
     return mode if mode in ("ai", "rules") else "ai"
 
 
+def _named_in(raw: Any, text: str) -> bool:
+    """True se la cartella proposta dal modello è nominata nella frase (anche "Scaricati" per Downloads)."""
+    from .intents import HOME_ALIASES, extract_paths, normalize
+
+    if not raw or str(raw).strip().lower() in ("null", "none", "", "."):
+        return False
+    if extract_paths(text):
+        return True
+    said = normalize(text)
+    name = normalize(str(raw).rstrip("/").rsplit("/", 1)[-1])
+    synonyms = {name} | {alias for alias, target in HOME_ALIASES.items() if target and normalize(target) == name}
+    return any(word and word in said for word in synonyms)
+
+
 class Router:
     def __init__(self, registry: "CommandRegistry", ai: Any = None, model: str | None = None,
                  mode: str | None = None) -> None:
@@ -135,7 +149,7 @@ class Router:
             plan = RoutePlan([rules], "rules")
             plan.notes.append(_("router AI non disponibile ({error}): uso le regole", error=e.__class__.__name__))
             return done(plan)
-        plan = self.validate(data, rules)
+        plan = self.validate(data, rules, text)
         return done(plan)
 
     async def _ai_ready(self) -> bool:
@@ -152,7 +166,7 @@ class Router:
                                            model=self.model)
 
     # ------------------------------------------------------------------ validazione
-    def validate(self, data: dict[str, Any], rules: Intent) -> RoutePlan:
+    def validate(self, data: dict[str, Any], rules: Intent, text: str = "") -> RoutePlan:
         raw_steps = data.get("steps") if isinstance(data, dict) else None
         reply = str(data.get("reply") or "").strip() if isinstance(data, dict) else ""
         notes: list[str] = []
@@ -176,7 +190,9 @@ class Router:
             # se le regole hanno riconosciuto lo stesso comando, i loro argomenti fanno da base
             if rules.type == name:
                 args = {**rules.args, **args}
-            path = self._path(raw.get("path")) or (rules.path if rules.type == name else None)
+            # una cartella vale solo se l'hai nominata tu: il modello la copia spesso dal contesto
+            ai_path = self._path(raw.get("path")) if _named_in(raw.get("path"), text) or not text else None
+            path = ai_path or (rules.path if rules.type == name else None)
             target = self._path(raw.get("target") or args.pop("target", None)) or \
                 (rules.target if rules.type == name else None)
             if target is not None and path is not None and target == path:
