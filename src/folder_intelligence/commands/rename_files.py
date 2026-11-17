@@ -9,6 +9,22 @@ from .base import Command, CommandResult, Request
 PREVIEW = 20
 
 
+def _untouched(skipped) -> list[str]:
+    """Cosa NON viene toccato e perché (solo i motivi che contano per chi decide)."""
+    from ..renaming import SkipReason
+
+    counts = {r: sum(1 for p in skipped if p.reason is r) for r in (SkipReason.NOT_UNDERSTOOD,
+                                                                  SkipReason.NOT_ENOUGH)}
+    lines = []
+    if counts[SkipReason.NOT_UNDERSTOOD]:
+        lines.append(_("Non tocco altri {n} file con nomi generici: non li ho ancora letti ('indicizza la cartella' "
+                       "e riprova).", n=counts[SkipReason.NOT_UNDERSTOOD]))
+    if counts[SkipReason.NOT_ENOUGH]:
+        lines.append(_("Non tocco {n} file di cui so troppo poco per un nome migliore (es. foto senza testo).",
+                       n=counts[SkipReason.NOT_ENOUGH]))
+    return ["\n" + "\n".join(lines)] if lines else []
+
+
 class RenameFilesCommand(Command):
     name = "rename"
     group = "organizzazione"
@@ -33,8 +49,21 @@ class RenameFilesCommand(Command):
     def preview(self, ctx, intent: Intent) -> str:
         return _("Rinomino i file in base al contenuto (ti mostro prima i nomi nuovi)")
 
+    @staticmethod
+    def _box(ctx, plan) -> None:
+        """I file da rinominare nel box a destra, ognuno con il nome nuovo come titolo."""
+        from pathlib import Path
+
+        from .. import results
+
+        rs = results.ResultSet.from_paths(_("da rinominare"), [m.src for m in plan.moves], ctx.intelligence.index,
+                                          "rinomina", limit=None)
+        for hit, move in zip(rs.hits, plan.moves):
+            hit.title = "→ " + Path(move.dst).name
+        ctx.last_results = rs
+
     async def run(self, ctx, intent: Intent) -> str:
-        from ..renaming import RenamePlanner, SkipReason
+        from ..renaming import RenamePlanner
 
         if intent.args.get("scope") == "results" and ctx.last_results is not None:
             paths, where = [h.path for h in ctx.last_results.visible()], f"«{ctx.last_results.query}»"
@@ -46,22 +75,20 @@ class RenameFilesCommand(Command):
         plan, skipped = RenamePlanner(ctx.intelligence.index).plan([Path(p) for p in paths],
                                                                    only_cryptic=not intent.args.get("all"))
         if not plan.moves:
-            unread = sum(1 for s in skipped if s.reason is SkipReason.NOT_UNDERSTOOD)
-            msg = _("Niente da rinominare in {where}.", where=where)
-            if unread:
-                msg += " " + _("{n} file non sono ancora stati letti: scrivi 'indicizza la cartella' e riprova.",
-                               n=unread)
-            elif not intent.args.get("all"):
-                msg += " " + _("I nomi sembrano già chiari; per rinominare comunque: 'rinomina tutti i file'.")
-            return msg
+            reasons = _untouched(skipped)
+            if not reasons and not intent.args.get("all"):
+                reasons = ["\n" + _("I nomi sembrano già chiari; per rinominare comunque: 'rinomina tutti i file'.")]
+            return _("Niente da rinominare in {where}.", where=where) + "".join(reasons)
         ctx.pending = plan
-        lines = [_("Rinominerei {n} file in {where} (restano nella loro cartella):", n=len(plan), where=where)]
+        lines = [_("Rinominerò SOLO questi {n} file in {where} (restano nella loro cartella):", n=len(plan),
+                   where=where)]
         lines += [f"  {Path(m.src).name}\n    → {Path(m.dst).name}" for m in plan.moves[:PREVIEW]]
         if len(plan) > PREVIEW:
-            lines.append(_("  … e altri {n} file", n=len(plan) - PREVIEW))
-        unread = sum(1 for s in skipped if s.reason is SkipReason.NOT_UNDERSTOOD)
-        if unread:
-            lines.append(_("({n} file saltati: contenuto non ancora letto.)", n=unread))
-        lines.append("\n" + _("Confermi? (sì/no) — potrai sempre annullare con 'annulla l'ultima operazione'."))
+            lines.append(_("  … e altri {n}: l'elenco completo (con i nomi nuovi) è nel box a destra.",
+                           n=len(plan) - PREVIEW))
+        lines += _untouched(skipped)
+        lines.append("\n" + _("Confermi la rinomina di questi {n} file? (sì/no) — potrai annullare con 'annulla "
+                               "l'ultima operazione'.", n=len(plan)))
+        self._box(ctx, plan)
         return CommandResult("\n".join(lines), {"plan": {"kind": "rename", "count": len(plan),
                              "moves": [{"src": m.src, "dst": m.dst} for m in plan.moves]}})

@@ -23,9 +23,13 @@ def test_names_come_from_the_understood_content():
     assert b.build(doc) == "2025-02-05 Bolletta luce gennaio Enel Energia.pdf"
     no_title = {**doc, "title": "DOC_1988430403"}  # passo veloce: il titolo è il vecchio nome
     assert b.build(no_title) == "2025-02-05 Bolletta Enel Energia.pdf"
-    photo = {"name": "IMG_1234.HEIC", "title": "IMG_1234", "mtime": 1723600000, "engine": "image",
-             "metadata": {"photo": {"labels": ["beach"], "people": 2}}}
-    assert b.build(photo).endswith(" Spiaggia.heic") and b.build(photo)[:4].isdigit()
+    # foto con sole etichette di scena: nessun nome ("Art", "Adulto" sarebbero peggio dell'originale)
+    photo = {"name": "IMG_20250630_155853.png", "title": "IMG_20250630_155853", "mtime": 1723600000,
+             "engine": "image", "metadata": {"photo": {"labels": ["art"], "people": 1}}}
+    assert b.build(photo) is None
+    shot = {"name": "IMG_20250630_155853.png", "title": "Ricevuta parcheggio aeroporto", "engine": "image+ai",
+            "metadata": {"date": "2025-07-04"}}
+    assert b.build(shot) == "2025-06-30 Ricevuta parcheggio aeroporto.png"  # data dal nome del file
     assert b.build({"name": "scan.pdf", "title": "scan", "engine": "pdf", "metadata": {}}) is None  # non letto
 
 
@@ -44,7 +48,8 @@ def test_rename_flow_with_preview_confirm_and_undo(tmp_path):
         index.upsert(doc)
         out = await a.handle("rinomina i file con nomi strani")
         assert "DOC_1988430403.txt" in out and "→ 2025-02-05 Bolletta luce gennaio Enel.txt" in out
-        assert "(sì/no)" in out
+        assert "SOLO questi 1 file" in out and "(sì/no)" in out
+        assert [h.title for h in a.last_results.hits] == ["→ 2025-02-05 Bolletta luce gennaio Enel.txt"]  # box
         assert "Contratto affitto" not in out  # nome già chiaro: non si tocca
         assert (tmp_path / "DOC_1988430403.txt").exists()  # niente prima del sì
         out = await a.handle("sì")
@@ -61,3 +66,14 @@ def test_unread_files_are_not_renamed(tmp_path):
     (tmp_path / "IMG_1234.txt").write_text("x")
     plan, skipped = RenamePlanner(Index(tmp_path / "i.enc")).plan([tmp_path / "IMG_1234.txt"])
     assert not plan.moves and skipped[0].reason is SkipReason.NOT_UNDERSTOOD
+
+
+def test_preview_says_what_is_not_touched(tmp_path):
+    from folder_intelligence.commands.rename_files import _untouched
+    from folder_intelligence.renaming import NameProposal, SkipReason
+
+    skipped = [NameProposal(tmp_path / "IMG_1.jpg", None, SkipReason.NOT_UNDERSTOOD),
+               NameProposal(tmp_path / "IMG_2.jpg", None, SkipReason.NOT_ENOUGH),
+               NameProposal(tmp_path / "Contratto.pdf", None, SkipReason.CLEAR_NAME)]
+    text = "".join(_untouched(skipped))
+    assert "Non tocco altri 1 file" in text and "so troppo poco" in text and "Contratto" not in text

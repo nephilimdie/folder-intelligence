@@ -89,6 +89,6 @@ class SearchCommand(Command):
             results.remember_query(query, rs.root, len(rs.hits))
             data["results"] = rs.to_dict()
             data["open_results"] = not ctx.pending  # se c'è una domanda in sospeso, prima quella
-            data["summary"] = _("🔎 {n} file per «{query}» → box {box} a destra (F4 per selezionarlo).",
+            data["summary"] = _("🔎 {n} file per «{query}» → Risultati {box} (F4 per selezionarlo).",
                                 n=len(rs.hits), query=query, box=len(ctx.shared.get("result_sets", [])))
         return CommandResult("\n".join(lines), data)

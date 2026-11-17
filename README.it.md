@@ -156,7 +156,7 @@ scaricati) non si possono confrontare.
 
 **Rinomina intelligente**: "rinomina i file con nomi strani" rinomina i nomi che non dicono niente (IMG_1234,
 DOC_19884, scan0001, "ChatGPT Image …") in base al contenuto capito: "2025-02-05 Bolletta luce gennaio Enel.pdf",
-per le foto "2025-08-14 Spiaggia.jpg". "rinomina questi risultati", "rinomina tutti i file in Downloads". I file
+solo se il contenuto è stato capito davvero (le foto senza testo restano come sono). "rinomina questi risultati", "rinomina tutti i file in Downloads". I file
 restano nella loro cartella; anteprima vecchio → nuovo, conferma e "annulla l'ultima operazione".
 
 **Dove cerca**: la ricerca guarda **ovunque** per default (tutte le cartelle indicizzate + Spotlight nella

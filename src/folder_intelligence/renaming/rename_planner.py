@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 from ..organizer import Move, Plan, unique_destination
 from .cryptic_name import is_cryptic
-from .name_builder import NameBuilder
+from .name_builder import NameBuilder, understood
 from .name_proposal import NameProposal
 from .skip_reason import SkipReason
 
@@ -27,9 +27,11 @@ class RenamePlanner:
         if only_cryptic and not is_cryptic(path.stem):
             return NameProposal(path, None, SkipReason.CLEAR_NAME)
         doc = self.index.get(path)
-        new = self.builder.build(doc) if doc else None
-        if new is None:
+        if not doc or not understood(doc):
             return NameProposal(path, None, SkipReason.NOT_UNDERSTOOD)
+        new = self.builder.build(doc)
+        if new is None:
+            return NameProposal(path, None, SkipReason.NOT_ENOUGH)
         if new.lower() == path.name.lower():
             return NameProposal(path, None, SkipReason.SAME_NAME)
         return NameProposal(path, new)

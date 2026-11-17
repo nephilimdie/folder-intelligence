@@ -152,8 +152,8 @@ if you named it in your sentence. Apps and `node_modules` are skipped. iCloud-on
 compared.
 
 **Smart rename**: "rename the files with odd names" renames meaningless names (IMG_1234, DOC_19884, scan0001,
-"ChatGPT Image …") from the understood content: "2025-02-05 Electricity bill January Enel.pdf", photos
-"2025-08-14 Beach.jpg". "rename these results", "rename all the files in Downloads". Files stay in their
+"ChatGPT Image …") from the understood content: "2025-02-05 Electricity bill January Enel.pdf", only when the
+content was really understood (photos without text keep their name). "rename these results", "rename all the files in Downloads". Files stay in their
 folder; preview old → new, confirmation, and "undo the last operation".
 
 **Search scope**: search looks **everywhere** by default (all indexed folders + Spotlight in your home,

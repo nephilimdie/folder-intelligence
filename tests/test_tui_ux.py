@@ -56,11 +56,14 @@ def test_short_path_and_status_fit(tmp_path, monkeypatch):
         monkeypatch.setattr(ui, "_columns", lambda c=cols: c)
         text = "".join(t for _s, t in ui._render_status())
         assert get_cwidth(text) <= cols, cols
-        assert "Ctrl+T" in text  # le scorciatoie restano sempre visibili
+        # stretto: scorciatoie nella barra; largo: stanno nel riquadro "Comandi utili", non due volte
+        tips = "".join(t for _s, t in ui._render_tips())
+        assert ("Ctrl+T" in text) == (cols < 100) and "Ctrl+T" in tips
 
 
-def test_status_hints_follow_context(tmp_path):
+def test_status_hints_follow_context(tmp_path, monkeypatch):
     ui = make_ui(tmp_path)
+    monkeypatch.setattr(ui, "_columns", lambda: 80)
     assert ui._status_hints()[0][0] == "Ctrl+T"
     ui.ask("Confermi?", [(True, "Sì"), (False, "No")], 1, lambda v: None)
     assert [k for k, _a in ui._status_hints()] == ["←/→", "Invio", "Esc"]

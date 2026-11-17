@@ -12,6 +12,7 @@ import asyncio
 import time
 from collections import deque
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from prompt_toolkit.application import Application
@@ -28,7 +29,8 @@ from prompt_toolkit.layout.dimension import Dimension as D
 from prompt_toolkit.layout.menus import CompletionsMenu
 from prompt_toolkit.mouse_events import MouseEventType
 from prompt_toolkit.styles import Style
-from prompt_toolkit.widgets import Frame, TextArea
+from .soft_frame import SoftFrame
+from prompt_toolkit.widgets import TextArea
 
 from . import completion
 from . import history as enc_history
@@ -68,6 +70,10 @@ STYLE = Style.from_dict({
     "done": "ansibrightblack",
     "frame.border": "ansibrightblack",
     "frame.label": "bold",
+    "frame.soft": "ansibrightblack",          # bordo dei riquadri: c'è, ma non parla
+    "frame.active": "bold ansicyan",          # riquadro selezionato: l'unico bordo in accento
+    "frame.title": "bold ansiwhite",
+    "frame.title.active": "bold ansicyan",
     "sel": "reverse bold ansicyan",
     "opt": "bold",
     "question": "bold",
@@ -261,8 +267,8 @@ class ChatTUI:
         self.agenda_window = Window(FormattedTextControl(self._render_agenda), wrap_lines=True,
                                     height=lambda: D.exact(self._content_height(self._render_agenda,
                                                                                 AGENDA_MAX_LINES + 3)))
-        self.panel = Frame(self.jobs_window, title=self._jobs_title)
-        self.agenda_panel = Frame(self.agenda_window, title=lambda: _("📅 Agenda ({n})", n=len(agenda.pending())))
+        self.panel = SoftFrame(self.jobs_window, title=self._jobs_title)
+        self.agenda_panel = SoftFrame(self.agenda_window, title=self._agenda_title)
         # andamento dell'indicizzazione automatica (servizio in background, cartelle sorvegliate)
         from .idle_indexer import IdleIndexer
 
@@ -274,11 +280,11 @@ class ChatTUI:
         self._bg_cache: tuple[float, FormattedText] | None = None
         self.bg_window = Window(FormattedTextControl(self._render_background), wrap_lines=False,
                                 height=lambda: D.exact(self._content_height(self._render_background, 10)))
-        self.bg_panel = Frame(self.bg_window, title=lambda: _("🌙 Indicizzazione automatica"))
+        self.bg_panel = SoftFrame(self.bg_window, title=lambda: _("Indicizzazione automatica"))
         # in basso a destra: i comandi utili adesso (cambiano con ciò che si sta facendo)
         self.tips_window = Window(FormattedTextControl(self._render_tips), wrap_lines=True,
                                   height=lambda: D.exact(self._content_height(self._render_tips, 12)))
-        self.tips_panel = Frame(self.tips_window, title=lambda: _("💡 Comandi utili"))
+        self.tips_panel = SoftFrame(self.tips_window, title=lambda: _("Comandi utili"))
 
         conversation = HSplit([self.output, self.scroll_hint])
         # la riga di input sparisce mentre c'è una conferma: un solo posto dove agire
@@ -288,9 +294,16 @@ class ChatTUI:
             ConditionalContainer(self.input, filter=~has_confirm),
         ])
 
+        # un riquadro vuoto non occupa spazio: compare quando ha qualcosa da dire
+        has_jobs = Condition(lambda: bool(self.jobs.active() or any(j.confirmation for j in self.jobs.list())))
+        has_agenda = Condition(lambda: bool(agenda.pending() or agenda.recently_done(2)))
+        has_watch = Condition(self._background_visible)
+
         def body():
             if self._columns() >= WIDE_MIN_COLUMNS:
-                side = HSplit([self.panel, self.agenda_panel, self.bg_panel,
+                side = HSplit([ConditionalContainer(self.panel, filter=has_jobs),
+                               ConditionalContainer(self.agenda_panel, filter=has_agenda),
+                               ConditionalContainer(self.bg_panel, filter=has_watch),
                                DynamicContainer(self.results_area.container), Window(),
                                self.tips_panel],
                               width=lambda: D.exact(self._side_width()))  # fissa: la chat non la stringe
@@ -300,9 +313,8 @@ class ChatTUI:
             show_agenda = Condition(lambda: bool(agenda.pending()))
             # stessi riquadri del layout largo: larghezza e altezza misurate sul contenuto reale
             return HSplit([conversation,
-                           ConditionalContainer(Frame(self.jobs_window, title=self._jobs_title), filter=show),
-                           ConditionalContainer(Frame(self.agenda_window,
-                                                      title=lambda: _("📅 Agenda ({n})", n=len(agenda.pending()))),
+                           ConditionalContainer(SoftFrame(self.jobs_window, title=self._jobs_title), filter=show),
+                           ConditionalContainer(SoftFrame(self.agenda_window, title=self._agenda_title),
                                                 filter=show_agenda),
                            DynamicContainer(self.results_area.container),
                            prompt_area])
@@ -409,7 +421,8 @@ class ChatTUI:
 
     # ================================================================ output
     def write(self, text: str, style: str = "") -> None:
-        new = str(text).split("\n")
+        # i percorsi della home si leggono come nel Finder: ~/Documents/… (meno righe spezzate)
+        new = str(text).replace(str(Path.home()) + "/", "~/").split("\n")
         for line in new:
             self.lines.append([(f"class:{style}" if style else "", line)])
         if self.scroll:
@@ -489,7 +502,19 @@ class ChatTUI:
     def _jobs_title(self) -> str:
         waiting = sum(1 for j in self.jobs.list() if j.confirmation)
         n = len(self.jobs.active()) + waiting
-        return _("Attività ({n})", n=n)
+        return _("Attività · {n} in corso", n=n) if n else _("Attività")
+
+    @staticmethod
+    def _agenda_title() -> str:
+        n = len(agenda.pending())
+        return _("Agenda · {n}", n=n) if n else _("Agenda")
+
+    @staticmethod
+    def _background_visible() -> bool:
+        from . import settings
+
+        prefs = settings.load()
+        return bool(prefs.watched_folders or prefs.background_enabled)
 
     def _columns(self) -> int:
         try:
@@ -607,7 +632,10 @@ class ChatTUI:
         self._invalidate()
 
     def _status_hints(self) -> list[tuple[str, str]]:
-        """Al massimo 3 scorciatoie, quelle utili in questo momento: (tasto, azione)."""
+        """Al massimo 3 scorciatoie, quelle utili in questo momento: (tasto, azione).
+        Con la colonna a destra le spiega il riquadro "Comandi utili": qui resta solo la selezione del testo."""
+        if self._columns() >= WIDE_MIN_COLUMNS and not self.select_mode:
+            return []
         if self.settings_open:
             return [("↑/↓", _("scegli")), (_("Invio"), _("cambia")), ("Esc", _("chiudi"))]
         if self.results_area.focused_box():
@@ -735,7 +763,8 @@ class ChatTUI:
                     (_("salva questa ricerca come …"), _("ritrovala dopo")), ("F3", _("impostazioni"))]
         return [(_("cerca …"), _("trova file per contenuto")), (_("indicizza la cartella"), _("leggi i file")),
                 (_("trova i duplicati"), _("libera spazio")), (_("ricordami di …"), _("agenda")),
-                ("F3", _("impostazioni")), (_("aiuto"), _("tutti i comandi"))]
+                ("F3", _("impostazioni")), ("Ctrl+T", _("seleziona testo")), ("Ctrl+Y", _("copia risposta")),
+                (_("aiuto"), _("tutti i comandi"))]
 
     def _render_tips(self) -> FormattedText:
         from prompt_toolkit.utils import get_cwidth

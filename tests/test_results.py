@@ -139,7 +139,7 @@ def test_result_boxes_stack_and_switch(tmp_path, monkeypatch):
     assert [b.rs.query for b in area.boxes] == ["ricevuta hotel", "nota spese"]
     assert area.active is area.boxes[-1]  # l'ultima ricerca è quella attiva
     titles = [b.title() for b in area.boxes]
-    assert titles[0].startswith("🔎1 «ricevuta hotel»") and titles[1].startswith("🔎2 «nota spese»")
+    assert titles[0].startswith("Risultati 1 · «ricevuta hotel»") and titles[1].startswith("Risultati 2 · «nota spese»")
     # il box non attivo è chiuso a poche righe, quello attivo mostra tutto
     assert area.boxes[0]._height().max <= 3
     area.focus(area.boxes[0])

@@ -13,7 +13,9 @@ from prompt_toolkit.formatted_text import FormattedText
 from prompt_toolkit.key_binding import KeyBindings
 from prompt_toolkit.layout import ConditionalContainer, HSplit, Window
 from prompt_toolkit.layout.controls import FormattedTextControl
-from prompt_toolkit.widgets import Frame, TextArea
+from prompt_toolkit.widgets import TextArea
+
+from .soft_frame import SoftFrame
 
 from . import completion, settings
 from .settings_models import model_rows
@@ -79,9 +81,9 @@ class SettingsPage:
             completer=completion.prompt_toolkit_completer(lambda: self.tui.assistant.directory),
             complete_while_typing=True, accept_handler=self._accept_folder)
         adding = Condition(lambda: self.adding)
-        self.container = Frame(HSplit([Window(self.control, wrap_lines=True),
-                                       ConditionalContainer(self.path_input, filter=adding)]),
-                               title=lambda: _("🔧 Impostazioni"))
+        self.container = SoftFrame(HSplit([Window(self.control, wrap_lines=True),
+                                           ConditionalContainer(self.path_input, filter=adding)]),
+                                   title=lambda: _("Impostazioni"), active=lambda: True)
 
     # ------------------------------------------------------------------ righe
     def rows(self) -> list[dict[str, Any]]:

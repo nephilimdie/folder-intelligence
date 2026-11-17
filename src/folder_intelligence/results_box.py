@@ -19,9 +19,9 @@ from prompt_toolkit.layout import Window
 from prompt_toolkit.layout.controls import FormattedTextControl
 from prompt_toolkit.layout.dimension import Dimension as D
 from prompt_toolkit.mouse_events import MouseEventType
-from prompt_toolkit.widgets import Frame
 
 from .i18n import _
+from .soft_frame import SoftFrame
 
 if TYPE_CHECKING:
     from .results import Hit, ResultSet
@@ -111,8 +111,7 @@ class ResultBox:
         self.control = FormattedTextControl(self.render, focusable=True, key_bindings=kb, show_cursor=False)
         self.control.mouse_handler = self.on_mouse  # click per scegliere, doppio click per aprire
         self.window = Window(self.control, wrap_lines=False, height=lambda: self._height())
-        self.frame = Frame(self.window, title=self.title,
-                           style="class:frame.box")
+        self.frame = SoftFrame(self.window, title=self.title, active=lambda: self.has_focus)
 
     def on_mouse(self, ev):
         """Click: seleziona il box e il file sotto il puntatore; doppio click: apre; rotellina: scorre."""
@@ -182,13 +181,17 @@ class ResultBox:
     def title(self) -> str:
         n = self.area.number(self)
         desc = self.rs.filters.describe()
-        mark = "▶ " if self.has_focus else ""
-        return f"{mark}🔎{n} «{self.rs.query}» · {len(self.hits())}" + (f" · {desc}" if desc else "")
+        return _("Risultati {n}", n=n) + f" · «{self.rs.query}» · {len(self.hits())}" + (f" · {desc}" if desc else "")
 
     # ------------------------------------------------------------------ disegno
     def _width(self) -> int:
+        """Larghezza utile: quella disegnata, oppure quella che avrà (colonna a destra o tutto lo schermo)."""
         info = self.window.render_info
-        return max(20, (info.window_width if info else 38))
+        if info:
+            return max(20, info.window_width)
+        tui = self.area.tui
+        wide = tui._columns() >= 100
+        return max(20, (tui._side_width() if wide else tui._columns()) - 4)
 
     def _rows(self) -> list[tuple[int | None, list[tuple[str, str]]]]:
         from .tui import short_path
@@ -204,9 +207,9 @@ class ResultBox:
                 chosen = i == self.selected and self.is_active
                 when = h.when.strftime("%d/%m/%y")
                 title = h.name if h.title in (h.name, h.name.rsplit(".", 1)[0]) else h.title
-                room = width - len(when) - 2
+                room = width - len(when) - 3   # "❯ " davanti, uno spazio prima della data
                 text = title if len(title) <= room else title[: max(6, room - 1)] + "…"
-                rows.append((i, [("class:sel" if chosen else "", f"{'❯' if chosen else ' '}{text:<{room}} "),
+                rows.append((i, [("class:sel" if chosen else "", f"{'❯' if chosen else ' '} {text:<{room}} "),
                                  ("class:sel" if chosen else "class:muted", when)]))
                 i += 1
         return rows
