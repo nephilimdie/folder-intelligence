@@ -165,7 +165,8 @@ class Router:
             if cmd is None or name in NOT_FOR_AI:
                 notes.append(_("comando sconosciuto ignorato: {name}", name=name or "?"))
                 continue
-            ask_first = cmd.explicit_only and rules.type != name  # proposto dall'AI: prima si chiede
+            # proposto dall'AI: prima si chiede (i comandi che modificano file hanno già la loro conferma)
+            ask_first = cmd.explicit_only and not cmd.destructive and rules.type != name
             args_in = raw.get("args") if isinstance(raw.get("args"), dict) else {}
             args = {k: v for k, v in args_in.items() if k in cmd.params and v not in (None, "", "null")}
             args = clean_args(args, notes)

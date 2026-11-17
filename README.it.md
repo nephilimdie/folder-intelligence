@@ -146,6 +146,18 @@ salvate, volti, nomi) proposte dal modello chiedono sempre prima: "Metto l'etich
 Procedo? (sì/no)". Misurato su frasi vere con contesto: 18/18, e 9/10 su frasi mai viste (qwen2.5:14b, ~1,5 s a
 frase; qwen3.5:9b 8/10, ~1,9 s).
 
+**Duplicati ovunque.** "trova i duplicati" confronta insieme Downloads, Scrivania, Documenti, iCloud Drive
+(file scaricati), le cartelle sorvegliate e la cartella di lavoro: un PDF salvato sia in Downloads sia in
+Documenti viene trovato, e si tiene la copia nel posto più ordinato. Se nomini una cartella cerca solo lì. I
+file con **stesso nome ma contenuto diverso** ("contratto.pdf", "contratto (1).pdf") compaiono come **versioni**
+con data e dimensione, mai proposti per il Cestino. App e `node_modules` sono esclusi. I file solo su iCloud (non
+scaricati) non si possono confrontare.
+
+**Rinomina intelligente**: "rinomina i file con nomi strani" rinomina i nomi che non dicono niente (IMG_1234,
+DOC_19884, scan0001, "ChatGPT Image …") in base al contenuto capito: "2025-02-05 Bolletta luce gennaio Enel.pdf",
+per le foto "2025-08-14 Spiaggia.jpg". "rinomina questi risultati", "rinomina tutti i file in Downloads". I file
+restano nella loro cartella; anteprima vecchio → nuovo, conferma e "annulla l'ultima operazione".
+
 **Dove cerca**: la ricerca guarda **ovunque** per default (tutte le cartelle indicizzate + Spotlight nella
 home, non dentro ~/Library); se nomini una cartella ("… in Documenti") cerca solo lì. "Mi chiamo …" viene ricordato come proprietario dei file: il tuo nome non fa da filtro nelle ricerche (è in quasi tutti i tuoi documenti). Le domande di seguito come "è un'immagine o un pdf?" filtrano gli ultimi risultati.
 

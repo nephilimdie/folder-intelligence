@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 # chiave di test: i test non devono mai usare il Portachiavi reale
+os.environ["FI_DUPLICATE_ROOTS"] = ""   # duplicati "ovunque" = solo la cartella del test
 os.environ.setdefault("FI_MASTER_KEY", base64.b64encode(b"k" * 32).decode())
 os.environ["FI_MCP_MODE"] = "off"
 os.environ["FI_LOW_MEMORY"] = "0"  # risultato indipendente dalla RAM del Mac che esegue i test

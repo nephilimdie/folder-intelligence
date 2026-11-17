@@ -143,6 +143,18 @@ used for yes/no/exit/help and as a fallback when the AI is not available. Action
 the Finder tag «X» on 6 files… Go ahead? (yes/no)". Measured on real sentences with context: 18/18, and
 9/10 on unseen sentences (qwen2.5:14b, ~1.5 s per sentence; qwen3.5:9b 8/10, ~1.9 s).
 
+**Duplicates everywhere.** "find duplicates" compares Downloads, Desktop, Documents, iCloud Drive (downloaded
+files), the watched folders and the working folder together, so a PDF saved both in Downloads and Documents
+is found; the copy in the tidier place is kept. Naming a folder limits it. Files with the **same name but
+different content** ("contract.pdf", "contract (1).pdf") are shown as **versions** with date and size, never
+proposed for the Trash. Apps and `node_modules` are skipped. iCloud-only files (not downloaded) can't be
+compared.
+
+**Smart rename**: "rename the files with odd names" renames meaningless names (IMG_1234, DOC_19884, scan0001,
+"ChatGPT Image …") from the understood content: "2025-02-05 Electricity bill January Enel.pdf", photos
+"2025-08-14 Beach.jpg". "rename these results", "rename all the files in Downloads". Files stay in their
+folder; preview old → new, confirmation, and "undo the last operation".
+
 **Search scope**: search looks **everywhere** by default (all indexed folders + Spotlight in your home,
 not inside ~/Library); naming a folder ("… in Documents") limits it. "My name is …" is remembered as the owner of the files: your own name is not used as a search filter (it appears in most of your documents). Follow-ups such as "is it an image or a pdf?" filter the last results.
 

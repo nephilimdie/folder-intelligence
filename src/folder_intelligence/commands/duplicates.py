@@ -5,7 +5,7 @@ from ..i18n import N_, _
 from ..intents import Intent
 from ..models import format_size
 from .. import results
-from .base import Command, CommandResult, Request
+from .base import Command, CommandResult
 
 DUP_WORDS = ("duplicat", "doppion", "copie", "uguali", "ripetut", "duplicate", "dupes", "copies", "identical")
 # "cancella tutto" / "eliminali" valgono come dedupe solo se la frase non dice altro
@@ -23,6 +23,40 @@ async def fresh_scan(ctx, path):
     return scan
 
 
+async def duplicates_scan(ctx, path):
+    """Cartella nominata → solo lì; altrimenti ovunque (Downloads, Scrivania, Documenti, iCloud…)."""
+    if path is not None:
+        scan = await fresh_scan(ctx, path)
+        await ctx.get_duplicates(scan)
+        return scan
+    from ..duplicate_scope import everywhere
+
+    return await everywhere(ctx)
+
+
+def _versions_lines(scan, rel) -> list[str]:
+    """Stesso nome, contenuto diverso: si mostrano per decidere, non si propongono per il Cestino."""
+    from datetime import datetime
+
+    from ..versions import find_versions
+
+    digests = {f.path: g.sha256 for g in scan.duplicates for f in g.files}
+    groups = find_versions(scan.files, digests)
+    if not groups:
+        return []
+    lines = ["\n" + _("📑 {n} file con più versioni (stesso nome, contenuto diverso — non le tocco, decidi tu):",
+                      n=len(groups))]
+    for g in groups[:8]:
+        lines.append(f"  • {g.name}")
+        for k, f in enumerate(g.files[:4]):
+            when = datetime.fromtimestamp(f.modified).strftime("%d/%m/%Y")
+            mark = _("più recente") if k == 0 else ""
+            lines.append(f"      {when}  {format_size(f.size_bytes):>9}  {rel(f.path)}" + (f"  ← {mark}" if mark else ""))
+    if len(groups) > 8:
+        lines.append(_("  … e altri {n}", n=len(groups) - 8))
+    return lines
+
+
 def _note(g, f) -> str:
     return "  " + _("(hardlink/clone APFS: non occupa spazio in più)") if g.shares_storage(f) else ""
 
@@ -36,15 +70,17 @@ class DuplicatesCommand(Command):
     priority = 31
 
     async def run(self, ctx, intent: Intent) -> str:
-        scan = await fresh_scan(ctx, intent.path)
-        await ctx.get_duplicates(scan)
+        scan = await duplicates_scan(ctx, intent.path)
+        where = scan.root if intent.path is not None else _("Downloads, Scrivania, Documenti, iCloud Drive e "
+                                                             "cartelle sorvegliate")
         data = {"root": str(scan.root), "groups": [g.to_dict() for g in scan.duplicates],
                 "wasted_bytes": scan.wasted_bytes, "skipped": [e for e in scan.errors if "timeout" in e][:50],
                 "cloud_only_files": scan.cloud_only_count}
         if not scan.duplicates:
-            return CommandResult(_("Nessun file duplicato in {root}. ✅", root=scan.root) + ctx.skipped_note(scan), data)
+            return CommandResult(_("Nessun file duplicato in {root}. ✅", root=where) + ctx.skipped_note(scan)
+                                 + "\n".join(_versions_lines(scan, lambda p: self.rel(p, scan.root))), data)
         lines = [_("Trovati {groups} gruppi di duplicati in {root} ({copies} copie, {size} recuperabili):",
-                   groups=len(scan.duplicates), root=scan.root, copies=scan.duplicate_file_count,
+                   groups=len(scan.duplicates), root=where, copies=scan.duplicate_file_count,
                    size=format_size(scan.wasted_bytes))]
         for i, g in enumerate(scan.duplicates[:10], 1):
             lines.append(f"\n[{i}] {g.keep.name} — {format_size(g.size_bytes)} × {len(g.files)} ({_(g.keep.category)})")
@@ -57,6 +93,7 @@ class DuplicatesCommand(Command):
             lines.append("\n" + _("… e altri {n} gruppi (usa 'esporta report' per l'elenco completo).",
                                   n=len(scan.duplicates) - 10))
         lines.append(ctx.skipped_note(scan).strip() or "")
+        lines += _versions_lines(scan, lambda p: self.rel(p, scan.root))
         # le copie (non i file da tenere) diventano risultati: etichette, filtri e Finder valgono su di loro
         copies = [str(f.path) for g in scan.duplicates for f in g.extras]
         rs = results.ResultSet.from_paths(_("copie duplicate"), copies, ctx.intelligence.index, "duplicati", limit=None)
@@ -67,40 +104,3 @@ class DuplicatesCommand(Command):
                                "puoi etichettarle, es. 'etichetta questi risultati come da-verificare'.",
                                n=len(copies)))
         return CommandResult("\n".join(line for line in lines if line is not None), data)
-
-
-class DedupeCommand(Command):
-    name = "dedupe"
-    group = "organizzazione"
-    description = N_("Sposta nel Cestino le copie duplicate (con conferma e audit)")
-    examples = (N_("cancella i duplicati"),)
-    priority = 30
-    destructive = True
-
-    def match(self, req: Request):
-        is_delete = req.has("cancella", "elimina", "rimuovi", "butta", "cestina", "pulisci", "delete", "remove",
-                            "trash", "clean up", "get rid of")
-        if is_delete and req.has(*DUP_WORDS):
-            return {}
-        if _BARE_DELETE.fullmatch(req.norm.strip(" ?!.")):
-            return {}
-        return None
-
-    async def run(self, ctx, intent: Intent) -> str:
-        from .. import organizer
-
-        scan = await fresh_scan(ctx, intent.path)
-        await ctx.get_duplicates(scan)
-        if not scan.duplicates:
-            return _("Non ci sono duplicati da rimuovere. ✅")
-        plan = organizer.plan_dedupe(scan.duplicates, scan.root)
-        ctx.pending = plan
-        lines = [_("Sposterò nel Cestino {n} copie ({size}), tenendo un originale per ogni gruppo:",
-                   n=len(plan), size=format_size(scan.wasted_bytes))]
-        lines += [f"  🚮 {self.rel(m.src, scan.root)}" for m in plan.moves[:15]]
-        if len(plan) > 15:
-            lines.append(_("  … e altri {n} file", n=len(plan) - 15))
-        lines.append(_("Prima di spostare ogni copia ricontrollo che sia ancora identica all'originale."))
-        lines.append("\n" + _("Confermi? (sì/no) — potrai sempre annullare con 'annulla l'ultima operazione'."))
-        return CommandResult("\n".join(lines), {"plan": {"kind": "dedupe", "count": len(plan),
-                             "moves": [{"src": m.src, "dst": m.dst} for m in plan.moves]}})

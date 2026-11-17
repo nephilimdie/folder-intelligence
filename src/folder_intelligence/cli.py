@@ -597,8 +597,10 @@ def _main(argv: list[str] | None = None) -> int:
     # lavorando, gli chiediamo di salvare e aspettiamo qualche secondo
     from .locks import IndexLock
 
-    IndexLock().acquire(blocking=True, on_wait=lambda: out(
-        _("⏳ Il servizio in background sta salvando il suo lavoro, un attimo…"), style="dim"))
+    # lo storico legge solo il registro delle operazioni: non serve l'indice (né aspettare la chat)
+    if not args.history:
+        IndexLock().acquire(blocking=True, on_wait=lambda: out(
+            _("⏳ Il servizio in background sta salvando il suo lavoro, un attimo…"), style="dim"))
 
     if args.serve:
         from .api import serve

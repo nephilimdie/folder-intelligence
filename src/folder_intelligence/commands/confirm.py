@@ -32,6 +32,7 @@ class ConfirmCommand(Command):
         ctx.invalidate()
         n = len(result.done)
         summary = (_n("{n} file spostato nel Cestino", "{n} file spostati nel Cestino", n) if plan.kind == "dedupe"
+                   else _n("{n} file rinominato", "{n} file rinominati", n) if plan.kind == "rename"
                    else _n("{n} file organizzato", "{n} file organizzati", n))
         lines = [f"✅ {summary}."]
         if result.failed:
