@@ -16,6 +16,19 @@ _PREFIX_RE = re.compile(r"^.*?(ricordami( di| che)?|mi ricordi( di)?|mi puoi ric
 _POLITE_RE = re.compile(r"[\s,]*(per\s*favore|perfavore|grazie|please|thanks|thank you)[\s?!.]*$", re.I)
 
 
+def _ai_due(given: str):
+    """Data proposta dall'AI, se valida e non nel passato."""
+    from datetime import date, datetime
+
+    if not given:
+        return None
+    try:
+        when = datetime.fromisoformat(given) if "T" in given or " " in given.strip() else date.fromisoformat(given[:10])
+    except ValueError:
+        return None
+    return when if (when.date() if isinstance(when, datetime) else when) >= date.today() else None
+
+
 class RememberCommand(Command):
     name = "remember"
     group = "memoria"
@@ -38,8 +51,6 @@ class RememberCommand(Command):
         return {"text": note or req.text, "todo": not _INFO_RE.search(req.text), "path": None}
 
     async def run(self, ctx, intent: Intent) -> str:
-        from datetime import date, datetime
-
         from .. import agenda
         from ..dates import parse_when
 
@@ -51,13 +62,13 @@ class RememberCommand(Command):
         # una nota solo se la frase era informativa ("ricordati che …"); altrimenti va in agenda
         if intent.args.get("todo") is False or _INFO_RE.search(raw):
             return _("📝 Ok, me lo ricordo: \"{note}\"", note=note)
-        when, what = parse_when(note)
-        given = str(intent.args.get("due") or "").strip()
-        if given:
-            try:
-                when = datetime.fromisoformat(given) if "T" in given else date.fromisoformat(given[:10])
-            except ValueError:
-                pass
+        # la data la decide l'interprete dell'app, che sa che giorno è oggi; quella proposta dall'AI vale
+        # solo se la frase non ne ha una, e mai se è già passata (il modello non conosce la data di oggi)
+        when, what = parse_when(note, default_hours=None)
+        if when is None:
+            when = _ai_due(str(intent.args.get("due") or "").strip())
+        if when is None:
+            when, what = parse_when(note)
         item = agenda.add(what or note, when)
         msg = _("📅 Aggiunto all'agenda (#{id}): {text} — {when}", id=item.id, text=item.text,
                 when=agenda.format_due(item.when))

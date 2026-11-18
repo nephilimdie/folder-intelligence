@@ -44,7 +44,11 @@ def conversation_context(ctx: Any) -> str:
     """Righe di contesto per il router AI (in inglese, come il resto del prompt)."""
     if ctx is None:
         return ""
-    lines = [f"Current folder: {getattr(ctx, 'directory', '')}"]
+    from datetime import datetime
+
+    now = datetime.now()
+    lines = [f"Today is {now.strftime('%A %Y-%m-%d')}, time {now.strftime('%H:%M')} (use it for relative dates).",
+             f"Current folder: {getattr(ctx, 'directory', '')}"]
     try:
         lines.append(f"Documents already indexed in the current folder: "
                      f"{ctx.intelligence.index.stats(ctx.directory)['documents']}")

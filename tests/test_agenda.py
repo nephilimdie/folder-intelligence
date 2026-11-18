@@ -190,3 +190,48 @@ def test_calendar_permission_denied_is_explained(tmp_path, monkeypatch):
     a = Assistant(tmp_path, memory=create_memory("inmemory"), use_ai=False)
     out = asyncio.run(a.handle("ricordami di pagare l'affitto venerdì"))
     assert "Aggiunto all'agenda" in out and "Privacy e sicurezza → Automazione" in out
+
+
+def test_parts_of_day_and_ai_dates_never_override_the_sentence(tmp_path):
+    """'domani mattina alle 11': l'AI aveva proposto 2023-10-11 (non sa che giorno è): vince la frase."""
+    import asyncio
+    from datetime import date, datetime, timedelta
+
+    from folder_intelligence.assistant import Assistant
+    from folder_intelligence.dates import parse_when
+    from folder_intelligence.intents import Intent
+    from folder_intelligence.memory import create_memory
+
+    now = datetime(2026, 11, 18, 0, 15)
+    assert parse_when("domani mattina chiamare il medico", now) == (datetime(2026, 11, 19, 9, 0), "chiamare il medico")
+    assert parse_when("venerdì pomeriggio riunione", now)[0] == datetime(2026, 11, 20, 15, 0)
+    a = Assistant(tmp_path, memory=create_memory("inmemory"), use_ai=False)
+    wrong = Intent("remember", args={"text": "domani mattina alle 11 chiamare l'avvocato", "due": "2023-10-11T11:00"})
+    out = asyncio.run(a.run_intent(wrong))
+    tomorrow = date.today() + timedelta(days=1)
+    assert "2023" not in out and "chiamare l'avvocato" in out
+    from folder_intelligence import agenda
+
+    def find(text):
+        return next(i for i in agenda.pending() if i.text == text)
+
+    item = find("chiamare l'avvocato")
+    assert item.when == datetime.combine(tomorrow, datetime.min.time()).replace(hour=11)
+    # senza data nella frase, una data futura proposta dall'AI va bene; una passata no
+    future = (date.today() + timedelta(days=3)).isoformat()
+    asyncio.run(a.run_intent(Intent("remember", args={"text": "rinnovare il passaporto", "due": future})))
+    assert find("rinnovare il passaporto").when == date.today() + timedelta(days=3)
+    asyncio.run(a.run_intent(Intent("remember", args={"text": "pagare il bollo", "due": "2023-01-01"})))
+    bollo = find("pagare il bollo").when
+    assert isinstance(bollo, datetime) and bollo > datetime.now()  # passata: si usa il default (tra 6 ore)
+
+
+def test_router_knows_today():
+    from datetime import date
+
+    from folder_intelligence.router_context import conversation_context
+
+    class Ctx:
+        directory = "/tmp"
+
+    assert date.today().isoformat() in conversation_context(Ctx())

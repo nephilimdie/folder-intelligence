@@ -202,6 +202,12 @@ def parse_time(text: str) -> tuple[time | None, str]:
 DEFAULT_DUE_HOURS = 6
 
 
+_PART_OF_DAY = re.compile(r"\b(?:in\s+|di\s+|nel(?:la)?\s+|in the\s+)?(stamattina|stasera|stanotte|mattina|mattino|"
+                          r"pomeriggio|sera|notte|morning|afternoon|evening|tonight)\b", re.I)
+_PART_HOURS = {"stamattina": 9, "mattina": 9, "mattino": 9, "morning": 9, "pomeriggio": 15, "afternoon": 15,
+               "sera": 20, "stasera": 20, "evening": 20, "tonight": 20, "notte": 22, "stanotte": 22}
+
+
 def parse_when(text: str, now: datetime | None = None,
                default_hours: float | None = DEFAULT_DUE_HOURS) -> tuple[date | datetime | None, str]:
     """Data e ora di un promemoria.
@@ -209,8 +215,14 @@ def parse_when(text: str, now: datetime | None = None,
     - "domani alle 9" → datetime; "venerdì" → date; "alle 15" → oggi alle 15 (o domani se già passato);
     - nessuna data: `now + default_hours` (None per non mettere una scadenza)."""
     now = now or datetime.now()
+    part = _PART_OF_DAY.search(text)   # "domani mattina": parola tolta dal testo, ora di default se manca
+    if part:
+        text = (text[: part.start()] + text[part.end():]).strip()
     at, rest = parse_time(text)
+    if at is None and part:
+        at = time(_PART_HOURS[part.group(1).lower()], 0)
     day, rest = parse_due(rest, now.date())
+    rest = re.sub(r"\s{2,}", " ", rest).strip()
     if day is not None and at is not None:
         return datetime.combine(day, at), rest
     if day is not None:
