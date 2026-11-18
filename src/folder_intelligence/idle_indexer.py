@@ -170,9 +170,8 @@ class IdleIndexer:
         if new is None:
             return
         self._asked.add(new.id)
-        what = _("lo stesso animale") if new.kind.is_pet else _("la stessa persona")
-        self.on_message(_("🙂 Ho trovato {what} in {n} foto (gruppo {id}). Chi è? Scrivi 'mostrami il gruppo {id}' "
-                          "per vederlo, poi 'il gruppo {id} è …'.", what=what, n=new.photos, id=new.id))
+        what = _("idle_indexer.same_animal") if new.kind.is_pet else _("idle_indexer.same_person")
+        self.on_message(_("idle_indexer.found_photos_group_who_type_show", what=what, n=new.photos, id=new.id))
 
     async def _reembed(self, di, cancel: threading.Event) -> int:
         """3) vettori mancanti (es. dopo un cambio del modello di ricerca), un blocco alla volta."""

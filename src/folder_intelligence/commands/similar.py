@@ -4,14 +4,12 @@ from ..i18n import N_, _
 from ..intents import _FOLDER_WORD_RE, Intent, normalize
 from ..models import format_size
 from ..threads import run_blocking
+from .. import vocab
 from .base import Command, CommandResult, Request
 
-SIMILAR_WORDS = ("simil", "somigli", "assomigl", "quasi uguali", "quasi identic", "quasi doppi",
-                 "versioni", "raffica", "raffiche", "similar", "alike", "near-duplicate", "near duplicate",
-                 "almost identical", "almost the same", "versions", "burst")
-IMAGE_WORDS = ("foto", "immagin", "scatti", "screenshot", "fotografi", "picture", "photo", "image", "shot")
-DOC_WORDS = ("document", "pdf", "testi", "contratt", "version", "word", "fogli", "excel", "presentazion",
-             "text", "contract", "spreadsheet", "presentation", "sheet")
+SIMILAR_WORDS = vocab.words("similar.words")
+IMAGE_WORDS = vocab.words("similar.images")
+DOC_WORDS = vocab.words("similar.documents")
 SHOW_GROUPS = 12
 SHOW_FILES = 6
 
@@ -19,9 +17,8 @@ SHOW_FILES = 6
 class SimilarCommand(Command):
     name = "similar"
     group = "analisi"
-    description = N_("Trova foto e documenti simili ma non identici (foto ridimensionate o ripetute, "
-                     "stesso documento in formati o versioni diverse)")
-    examples = (N_("trova foto simili"), N_("trova elementi simili in Documents"), N_("ci sono documenti quasi uguali?"))
+    description = N_("similar.finds_similar_but_not_identical_photos")
+    examples = (N_("common.find_similar_photos"), N_("similar.find_similar_items_documents"), N_("similar.are_there_almost_identical_documents"))
     priority = 27
     params = ("kind", "strictness")
 
@@ -34,9 +31,8 @@ class SimilarCommand(Command):
         images = any(w in what for w in IMAGE_WORDS)
         docs = any(w in what for w in DOC_WORDS)
         kind = "images" if images and not docs else "documents" if docs and not images else "all"
-        strict = "strict" if req.has("molto simil", "quasi identic", "praticamente uguali", "very similar",
-                                     "almost identical", "nearly identical") else \
-            "loose" if req.has("vagamente", "un po'", "lontanamente", "vaguely", "somewhat", "loosely") else "normal"
+        strict = "strict" if req.has(*vocab.words("similar.strict")) else \
+            "loose" if req.has(*vocab.words("similar.loose")) else "normal"
         return {"kind": kind, "strictness": strict}
 
     async def run(self, ctx, intent: Intent) -> str:
@@ -52,12 +48,12 @@ class SimilarCommand(Command):
         # i documenti si confrontano sul testo: se la cartella non è mai stata letta, chiediamolo
         if kind == "documents":
             question = await ctx.require_index(scan, lambda: self.run(ctx, intent),
-                                               _("confrontare il contenuto dei documenti"))
+                                               _("similar.compare_content_documents"))
             if question:
                 return question
 
-        what = {"images": N_("le foto"), "documents": N_("i documenti")}.get(kind, N_("foto e documenti"))
-        ctx.status(_("Cerco {what} simili in {root} …", what=_(what), root=scan.root))
+        what = {"images": N_("similar.photos"), "documents": N_("similar.documents_2")}.get(kind, N_("similar.photos_documents"))
+        ctx.status(_("similar.looking_similar", what=_(what), root=scan.root))
         res = await run_blocking(sim.find_similar, scan.files, index, kind, threshold,
                                  ctx.progress, ctx.cancel)
 
@@ -71,44 +67,42 @@ class SimilarCommand(Command):
         photo_groups = [g for g in res.groups if g.kind == "foto"]
         doc_groups = [g for g in res.groups if g.kind == "documenti"]
         if not res.groups:
-            lines.append(_("Nessun elemento simile trovato in {root}. ✅", root=scan.root))
+            lines.append(_("similar.no_similar_items_found", root=scan.root))
         else:
             parts = []
             if photo_groups:
-                parts.append(_("{n} gruppi di foto", n=len(photo_groups)))
+                parts.append(_("similar.groups_photos", n=len(photo_groups)))
             if doc_groups:
-                parts.append(_("{n} gruppi di documenti", n=len(doc_groups)))
-            lines.append(_("Ho trovato {what} simili in {root}:", what=_(" e ").join(parts), root=scan.root))
+                parts.append(_("similar.groups_documents", n=len(doc_groups)))
+            lines.append(_("similar.found_similar", what=_("similar.text").join(parts), root=scan.root))
             for i, g in enumerate(res.groups[:SHOW_GROUPS], 1):
                 icon = "📷 " if g.kind == "foto" else "📄"
                 total = sum(f.size_bytes for f in g.files)
-                lines.append(f"\n[{i}] {icon} {g.reason} — " + _("{n} file", n=len(g.files)) + f", {format_size(total)}")
+                lines.append(f"\n[{i}] {icon} {g.reason} — " + _("common.files_2", n=len(g.files)) + f", {format_size(total)}")
                 for f in g.files[:SHOW_FILES]:
                     note = g.details.get(str(f.path), "")
                     lines.append(f"    {self.rel(f.path, scan.root)}" + (f"  · {note}" if note else ""))
                 if len(g.files) > SHOW_FILES:
-                    lines.append(_("    … e altri {n}", n=len(g.files) - SHOW_FILES))
+                    lines.append(_("similar.more", n=len(g.files) - SHOW_FILES))
             if len(res.groups) > SHOW_GROUPS:
-                lines.append("\n" + _("… e altri {n} gruppi (l'elenco completo è nei dati / nell'API).",
+                lines.append("\n" + _("similar.more_groups_full_list_data_api",
                                        n=len(res.groups) - SHOW_GROUPS))
-            lines.append("\n" + _("Sono suggerimenti: non sposto né cancello nulla. ⭐ = quello che terrei io. "
-                                   "Controlla e decidi tu."))
+            lines.append("\n" + _("similar.these_are_suggestions_dont_move"))
 
         notes = []
         if kind in ("all", "images"):
-            notes.append(_("foto confrontate: {n}", n=res.images_checked))
+            notes.append(_("similar.photos_compared", n=res.images_checked))
             if res.images_skipped:
-                notes.append(_("{n} foto più vecchie non controllate (limite {limit})",
+                notes.append(_("similar.older_photos_not_checked_limit",
                                n=res.images_skipped, limit=sim.MAX_IMAGES))
         if kind in ("all", "documents") and res.documents_checked:
-            notes.append(_("documenti: {n}", n=res.documents_checked))
+            notes.append(_("similar.documents", n=res.documents_checked))
             if res.documents_not_indexed:
-                notes.append(_("{n} non ancora letti (confrontati solo per nome: scrivi 'indicizza la cartella' "
-                               "per confrontarne anche il testo)", n=res.documents_not_indexed))
+                notes.append(_("similar.not_read_yet_compared_name_only", n=res.documents_not_indexed))
         if scan.cloud_only_count:
-            notes.append(_("{n} file solo su iCloud saltati", n=scan.cloud_only_count))
+            notes.append(_("similar.icloud_only_files_skipped", n=scan.cloud_only_count))
         if res.errors:
-            notes.append(_("{n} file non leggibili", n=len(res.errors)))
+            notes.append(_("similar.unreadable_files", n=len(res.errors)))
         if notes:
             lines.append("\n💡 " + " · ".join(notes))
         return CommandResult("\n".join(lines), data)

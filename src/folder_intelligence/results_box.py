@@ -57,26 +57,26 @@ class ResultBox:
 
         @kb.add("enter")
         def _open(e) -> None:
-            self.run(["open"], _("Apro {name}…"))
+            self.run(["open"], _("results_box.opening"))
 
         @kb.add("space")
         def _quicklook(e) -> None:
             hit = self.current()
             if hit:  # Quick Look in una finestra a parte, senza bloccare la chat
                 subprocess.Popen(["qlmanage", "-p", hit.path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                self.message = _("Anteprima di {name}.", name=hit.name)
+                self.message = _("results_box.preview", name=hit.name)
 
         # solo combinazioni con Ctrl: le lettere che scrivi vanno sempre nella chat, mai comandi
         @kb.add("c-f")
         def _finder(e) -> None:
-            self.run(["open", "-R"], _("Mostro {name} nel Finder."))
+            self.run(["open", "-R"], _("results_box.showing_finder"))
 
         @kb.add("c-p")
         def _copy(e) -> None:
             hit = self.current()
             if hit:
                 subprocess.run(["pbcopy"], input=hit.path.encode(), check=False)
-                self.message = _("📋 Percorso copiato.")
+                self.message = _("results_box.path_copied")
 
         @kb.add("c-d")
         def _ask(e) -> None:
@@ -133,7 +133,7 @@ class ResultBox:
             self.selected = idx
             self.message = ""
             if was_active and last_i == idx and now - last_t < DOUBLE_CLICK:
-                self.run(["open"], _("Apro {name}…"))
+                self.run(["open"], _("results_box.opening"))
                 self._last_click = (0.0, -1)
             else:
                 self._last_click = (now, idx)
@@ -181,7 +181,7 @@ class ResultBox:
     def title(self) -> str:
         n = self.area.number(self)
         desc = self.rs.filters.describe()
-        return _("Risultati {n}", n=n) + f" · «{self.rs.query}» · {len(self.hits())}" + (f" · {desc}" if desc else "")
+        return _("results_box.results", n=n) + f" · «{self.rs.query}» · {len(self.hits())}" + (f" · {desc}" if desc else "")
 
     # ------------------------------------------------------------------ disegno
     def _width(self) -> int:
@@ -201,7 +201,7 @@ class ResultBox:
         i = 0
         for header, group in self.rs.groups():
             if header and self.is_active:
-                label = header if header == _("Più pertinenti") else short_path(header, width - 6)
+                label = header if header == _("common.most_relevant") else short_path(header, width - 6)
                 rows.append((None, [("class:heading", f"{label} ({len(group)})")]))
             for h in group:
                 chosen = i == self.selected and self.is_active
@@ -231,7 +231,7 @@ class ResultBox:
         hits = self.hits()
         self._line_hits = []
         if not hits:
-            return FormattedText([("class:muted", _("Nessun file con questi filtri ('mostrali tutti')."))])
+            return FormattedText([("class:muted", _("results_box.no_files_these_filters_show_all"))])
         rows = self._rows()
         if not self.is_active:
             out: list[tuple[str, str]] = []
@@ -258,7 +258,7 @@ class ResultBox:
             preview = (hit.snippet or hit.description or short_path(hit.path, width)).replace("\n", " ").strip()
             out.append(("class:example", preview[: width - 1] + "\n"))
         elif not self.has_focus:
-            out.append(("class:muted", _("F4 o click per selezionare")))
+            out.append(("class:muted", _("results_box.f4_click_select")))
         if self.message:
             out.append(("class:warn", "\n" + self.message[: width * 2]))
         return FormattedText(out)

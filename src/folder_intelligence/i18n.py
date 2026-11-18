@@ -1,34 +1,30 @@
-"""Traduzioni (stile gettext): il testo italiano nel codice fa da chiave.
+"""Traduzioni: nel codice ci sono chiavi neutre, i testi stanno nei file di lingua.
 
     from .i18n import _, _n
-    _("Nessun file duplicato in {root}.", root=path)
-    _n("{n} file spostato", "{n} file spostati", n)
+    _("duplicates.none_in", root=path)        # locales/messages/<lingua>.yaml → duplicates.none_in
+    _n("confirm.files_moved", n)              # valore {one: "…", other: "…"}
 
-- lingua: `--lang` / `FI_LANG`, altrimenti la lingua di macOS (AppleLanguages), altrimenti
-  `LANG`; lingue supportate: SUPPORTED; default inglese per lingue non supportate;
-- traduzioni in `locales/<lingua>.json` ({"testo italiano": "traduzione"}); l'italiano è la
-  lingua sorgente e non ha bisogno di un file;
-- per aggiungere una lingua: crea `locales/<codice>.json` e aggiungi il codice a SUPPORTED.
-  `tests/test_i18n.py` verifica che ogni testo del codice sia tradotto.
+- lingua: `--lang` / `FI_LANG`, altrimenti impostazioni, lingua di macOS (AppleLanguages), `LANG`;
+  lingue supportate e default in `locales/languages.yaml`;
+- testo mancante nella lingua: si usa quello della lingua di default, poi la chiave stessa;
+- per aggiungere una lingua: vedi `locales/languages.yaml`. `tests/test_i18n.py` verifica che ogni
+  chiave del codice esista in ogni lingua con gli stessi segnaposto.
 """
 
 from __future__ import annotations
 
-import json
 import os
 import re
 import subprocess
 import sys
 from contextvars import ContextVar
-from functools import lru_cache
-from pathlib import Path
 from typing import Any
 
-SOURCE = "it"
-SUPPORTED = ("it", "en")
-DEFAULT = "en"
-LANGUAGE_NAMES = {"it": "italiano", "en": "English"}
-_LOCALES = Path(__file__).with_name("locales")
+from .locale_repository import repository
+
+SUPPORTED = tuple(repository.languages())
+DEFAULT = repository.default()
+LANGUAGE_NAMES = repository.languages()
 _current: str | None = None
 # lingua per richiesta (API: header Accept-Language); ha la precedenza su quella del processo
 _request_lang: ContextVar[str | None] = ContextVar("fi_request_lang", default=None)
@@ -124,30 +120,49 @@ def language_name(code: str | None = None) -> str:
     return LANGUAGE_NAMES.get(code or lang(), code or lang())
 
 
-@lru_cache(maxsize=None)
-def catalog(code: str) -> dict[str, str]:
-    if code == SOURCE:
-        return {}
-    try:
-        return json.loads((_LOCALES / f"{code}.json").read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
+def catalog(code: str) -> dict[str, Any]:
+    """Tutti i testi di una lingua, per chiave."""
+    return repository.messages(code)
 
 
-def _(msg: str, **kw: Any) -> str:
-    """Traduce `msg` nella lingua corrente e sostituisce i segnaposto {nome}."""
-    text = catalog(lang()).get(msg, msg) if lang() != SOURCE else msg
+def _lookup(key: str) -> Any:
+    for code in (lang(), DEFAULT):
+        value = repository.messages(code).get(key)
+        if value is not None:
+            return value
+    return key  # chiave sconosciuta (es. un testo salvato da una versione precedente): si mostra com'è
+
+
+def _(key: str, **kw: Any) -> str:
+    """Testo della chiave nella lingua corrente, con i segnaposto {nome} sostituiti."""
+    value = _lookup(key)
+    text = value.get("other", key) if isinstance(value, dict) else str(value)
     if kw:
         try:
             return text.format(**kw)
         except (KeyError, IndexError, ValueError):
-            return msg.format(**kw)
+            return text
     return text
 
 
-def _n(singular: str, plural: str, n: int, **kw: Any) -> str:
-    """Singolare/plurale: `_n("{n} file spostato", "{n} file spostati", n)`."""
-    return _(singular if n == 1 else plural, n=n, **kw)
+def category(cat: str) -> str:
+    """Nome di una categoria di file ("documenti" → "documents" in inglese)."""
+    return _(f"category.{cat}")
+
+
+def folder(cat: str) -> str:
+    """Nome della cartella di una categoria quando si organizza ("Documenti/Fatture e ricevute")."""
+    return _(f"folder.{cat}")
+
+
+def _n(key: str, n: int, **kw: Any) -> str:
+    """Singolare/plurale: la chiave ha {one: "…", other: "…"}."""
+    value = _lookup(key)
+    text = (value.get("one" if n == 1 else "other", key) if isinstance(value, dict) else str(value))
+    try:
+        return text.format(n=n, **kw)
+    except (KeyError, IndexError, ValueError):
+        return text
 
 
 QUESTION_MARKERS = ("(sì/no)", "(yes/no)")

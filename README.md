@@ -43,11 +43,20 @@ Commands can be written in either language, and search also finds documents writ
 one (bge-m3 embeddings are multilingual and queries are expanded in English and Italian).
 The API picks the language per request from the `Accept-Language` header (or `?lang=`).
 
-Translations live in `src/folder_intelligence/locales/<language>.json` (gettext style: the Italian
-text in the code is the key, e.g. `_("Nessun file duplicato in {root}.", root=…)`). To add a
-language, copy `en.json`, translate the values and add the code to `SUPPORTED` in `i18n.py`;
-`tests/test_i18n.py` reports missing texts, mismatched placeholders and stale translations
-(`python -m folder_intelligence.i18n_extract --missing <language>` lists what is missing).
+All language-specific text lives in YAML files under `src/folder_intelligence/locales/`, never in the code:
+
+- `languages.yaml`: supported languages and the default one;
+- `messages/<language>.yaml`: every text of the app by neutral key (`_("duplicates.keep", path=…)`,
+  plurals as `{one, other}`);
+- `vocab/<language>.yaml`: the **internal vocabulary**, i.e. the words commands recognize
+  (`vocab.words("duplicates.words")`, `vocab.alt("search.verbs")`, `vocab.table("dates.months")`).
+  All languages are recognized together, so mixed Italian/English sentences work;
+- `prompts/instructions.yaml` (English, which local models follow best) and
+  `prompts/examples/<language>.yaml` (examples for every language, merged).
+
+To add a language: add it to `languages.yaml` and create its `messages`, `vocab` and `prompts/examples`
+files. `tests/test_i18n.py`, `tests/test_vocab.py` and `tests/test_prompts.py` report missing keys,
+mismatched placeholders and stale texts (`python -m folder_intelligence.i18n_extract --missing <language>`).
 
 ## Usage
 

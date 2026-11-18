@@ -11,16 +11,9 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from . import vocab
 
-HOME_ALIASES = {
-    "download": "Downloads", "downloads": "Downloads", "scaricati": "Downloads",
-    "documenti": "Documents", "documents": "Documents",
-    "scrivania": "Desktop", "desktop": "Desktop",
-    "immagini": "Pictures", "foto": "Pictures", "pictures": "Pictures",
-    "musica": "Music", "music": "Music",
-    "filmati": "Movies", "video": "Movies", "movies": "Movies",
-    "home": "",
-}
+HOME_ALIASES = vocab.table("common.home_aliases")   # nome a voce → cartella della home ("" = la home)
 
 
 @dataclass
@@ -40,7 +33,8 @@ _PATH_RE = re.compile(
     r"""(?:"([^"]+)"|(?<!\w)'([^']+)'|(?<![\w/.~])((?:~|\.{1,2})?/(?:\\.|[^\s,;"'\\])*|~(?=\s|$)))"""
 )
 _FOLDER_WORD_RE = re.compile(
-    r"\b(?:cartella|folder|directory|dir|nella|nelle|nei|in|su|sulla|dentro)\s+(?:la\s+|di\s+)?(?:cartella\s+)?([\w\-.]+)",
+    rf"\b(?:{vocab.alt('common.folder')}|{vocab.alt('common.folder_prepositions')})\s+"
+    rf"(?:(?:{vocab.alt('common.folder_articles')})\s+)?(?:(?:{vocab.alt('common.folder')})\s+)?([\w\-.]+)",
     re.I,
 )
 
@@ -63,10 +57,8 @@ def extract_paths(text: str, home: Path | None = None) -> list[Path]:
     return found
 
 
-YES = {"si", "s", "y", "yes", "ok", "okay", "conferma", "confermo", "procedi", "vai", "fallo", "certo", "esegui",
-       "sure", "yep", "yeah", "go", "go ahead", "do it", "confirm", "proceed", "of course"}
-NO = {"no", "n", "annulla", "stop", "lascia stare", "non farlo", "niente", "nope", "cancel", "don't",
-      "dont", "never mind", "nevermind", "abort"}
+YES = set(vocab.words("common.yes"))
+NO = set(vocab.words("common.no"))
 
 
 def parse(text: str, home: Path | None = None) -> Intent:

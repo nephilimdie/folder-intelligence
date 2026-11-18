@@ -1,0 +1,818 @@
+# Vocabolario interno (inglese): le parole che i comandi riconoscono, per chiave.
+# Si riconoscono tutte le lingue insieme. Le voci sono frammenti di espressione regolare
+# (confrontati sul testo minuscolo e senza accenti, salvo dove indicato nel codice);
+# le tabelle collegano una parola a un valore (es. mattina: 9).
+common:
+  delete:
+  - delete
+  - remove
+  'yes':
+  - y
+  - 'yes'
+  - ok
+  - okay
+  - sure
+  - yep
+  - yeah
+  - go
+  - go ahead
+  - do it
+  - confirm
+  - proceed
+  - of course
+  'no':
+  - 'no'
+  - n
+  - nope
+  - cancel
+  - don't
+  - dont
+  - never mind
+  - nevermind
+  - abort
+  - stop
+  exit:
+  - exit
+  - quit
+  - q
+  - bye
+  - goodbye
+  - close
+  polite:
+  - please
+  - thanks
+  - thank you
+  folder:
+  - folder
+  - directory
+  - dir
+  home_aliases:
+    download: Downloads
+    downloads: Downloads
+    documents: Documents
+    desktop: Desktop
+    pictures: Pictures
+    music: Music
+    movies: Movies
+    video: Movies
+    home: ''
+  folder_prepositions:
+  - in
+  - 'on'
+  - inside
+  question_start:
+  - how much
+  - how many
+  - 'when '
+  - 'which '
+  - 'who '
+  - 'how '
+  - 'why '
+  - 'what '
+  - 'did i '
+  - 'do i '
+  - 'have i '
+  - is there
+  - are there
+  stopwords:
+  - the
+  - of
+  - and
+  - a
+  - an
+  - to
+  - my
+  - file
+  - files
+  numbers:
+    one: 1
+    two: 2
+    three: 3
+    four: 4
+    five: 5
+  currencies:
+    €: EUR
+    eur: EUR
+    euro: EUR
+    $: USD
+    usd: USD
+    £: GBP
+    gbp: GBP
+    chf: CHF
+  folder_articles:
+  - the
+dates:
+  months:
+    january: 1
+    february: 2
+    march: 3
+    april: 4
+    may: 5
+    june: 6
+    july: 7
+    august: 8
+    september: 9
+    october: 10
+    november: 11
+    december: 12
+    jan: 1
+    feb: 2
+    mar: 3
+    apr: 4
+    jun: 6
+    jul: 7
+    aug: 8
+    sep: 9
+    sept: 9
+    oct: 10
+    nov: 11
+    dec: 12
+  weekdays:
+    monday: 0
+    tuesday: 1
+    wednesday: 2
+    thursday: 3
+    friday: 4
+    saturday: 5
+    sunday: 6
+  relative:
+    today: 0
+    tomorrow: 1
+    day after tomorrow: 2
+    yesterday: -1
+  in:
+  - in
+  days:
+  - days
+  - day
+  weeks:
+  - weeks
+  - week
+  weekday_prefix:
+  - 'on'
+  - next
+  trailing_words:
+  - 'on'
+  - by
+  - for
+  - at
+  - the
+  leading_words:
+  - 'on'
+  - by
+  time_prefix:
+  - at
+  - by
+  - around
+  parts_of_day:
+    morning: 9
+    afternoon: 15
+    evening: 20
+    tonight: 20
+  part_prefix:
+  - in the
+  months_short:
+  - ''
+  - Jan
+  - Feb
+  - Mar
+  - Apr
+  - May
+  - Jun
+  - Jul
+  - Aug
+  - Sep
+  - Oct
+  - Nov
+  - Dec
+  weekdays_short:
+  - Mon
+  - Tue
+  - Wed
+  - Thu
+  - Fri
+  - Sat
+  - Sun
+  month_names:
+  - ''
+  - january
+  - february
+  - march
+  - april
+  - may
+  - june
+  - july
+  - august
+  - september
+  - october
+  - november
+  - december
+  of:
+  - of
+agenda:
+  keywords:
+  - to-do
+  - todo
+  - to do list
+  - what do i have to do
+  - my reminders
+  - reminders
+  - agenda
+  not_listing:
+  - delete
+  - remove
+  - add
+  - remind
+  done:
+  - done
+  - completed
+  - finished
+  - 'mark(?: as done)?'
+  item_prefix:
+  - the
+  - item
+  as_done:
+  - as done
+  reopen:
+  - reopen
+  - undone
+  item_nouns:
+  - reminder
+  - item
+  - to-?do
+  from_agenda:
+  - from (?:the |my )?agenda
+ask:
+  about:
+  - about
+change_dir:
+  keywords:
+  - go to
+  - change folder
+  - change directory
+  - switch to
+  - open the folder
+  - use the folder
+  - 'cd '
+classify:
+  keywords:
+  - classify
+  - categorize
+  - categorise
+  - categories
+  - file types
+  - what files are there
+  - what kind of files
+dedupe:
+  delete:
+  - delete
+  - remove
+  - trash
+  - clean up
+  - get rid of
+  bare_delete:
+  - (delete|remove|trash|bin) (them|them all|all|all of them|everything)
+describe:
+  keywords:
+  - what's in
+  - what is in
+  - whats in
+  - describe
+  - what does
+  - summarize
+  - summary of
+  - read me
+  lead:
+  - what'?s in
+  - what is in
+  - describe
+  - summarize
+  - summary of
+  - read me
+  - about
+duplicates:
+  words:
+  - duplicate
+  - dupes
+  - copies
+  - identical
+export:
+  keywords:
+  - export
+  - report
+  - save report
+  - save the report
+faces:
+  feature:
+  - face recognition
+  - faces
+  forget:
+  - delete
+  - forget
+  data:
+  - faces
+  - face data
+  'on':
+  - enable
+  - turn on
+  'off':
+  - disable
+  - turn off
+help:
+  short:
+  - help
+  - commands
+  - what can you do
+  - what do you do
+  full:
+  - help all
+  - all commands
+  - full help
+history:
+  keywords:
+  - history
+  - what did you change
+  - what did you move
+  - changes made
+  - operations log
+  - audit
+index:
+  keywords:
+  - index
+  - analyze the content
+  - analyse the content
+  - read the files
+  - understand the files
+  - update the index
+  - learn the files
+  limit:
+  - first
+  - maximum
+  - up to
+  - max
+  fast:
+  - fast
+  - quick
+largest:
+  keywords:
+  - largest
+  - biggest
+  - heaviest
+  - take up the most
+  - largest files
+  - big files
+new_search:
+  keywords:
+  - new search
+  - start over
+organize:
+  keywords:
+  - organize
+  - organise
+  - tidy
+  - sort the files
+  - sort my files
+  - clean up the folder
+  - move the files
+  into:
+  - into
+  - to
+  - in
+overview:
+  keywords:
+  - summarize
+  - summarise
+  - give me a summary
+  - overview of
+  folder_question:
+  - what(?:'s| is) in (?:the |my )?[\w~/.-]* ?folder
+people:
+  group:
+  - group
+  is:
+  - is
+  - '='
+  - ':'
+  name_verbs:
+  - name
+  as:
+  - as
+  keywords:
+  - people in my photos
+  - who is in my photos
+  show:
+  - 'show(?: me)?'
+  - who is
+  photos:
+  - photos?
+  - pictures?
+  at_least:
+  - with
+  - at least
+  - more than
+  more_than:
+  - more than
+  persons:
+  - people
+  - persons
+  of:
+  - of
+  - with
+  possessive:
+  - the
+  - my
+  with:
+  - of
+  - with
+  and:
+  - and
+  animals:
+    animals?:
+    - cat
+    - dog
+    - bird
+    - horse
+    - animal
+    cats?:
+    - cat
+    dogs?:
+    - dog
+    birds?:
+    - bird
+    horses?:
+    - horse
+recall:
+  keywords:
+  - what do you remember
+  - memory
+  - what did we do
+remember:
+  info:
+  - remember that
+  - keep in mind that
+  - note that
+  - take note that
+  prefix:
+  - 'add to (?:my |the )?(?:agenda|to-?do(?: list)?)'
+  - remind me( to| that)?
+  - can you remind me( to)?
+  - remember that
+  - keep in mind that
+  - take note( that| of)?
+  - make a note( that| of)?
+  - note that
+  keywords:
+  - remind me
+  - remember that
+  - keep in mind
+  - take note
+  - make a note
+  - note that
+  - add to my agenda
+  - add to the agenda
+  - add to my to-do
+  - add to my todo
+rename:
+  verbs:
+  - rename
+  results:
+  - results?
+  - them
+  all:
+  - all
+  - every
+finder:
+  results:
+  - result
+  - these files
+  - tag them
+  - label them
+  target:
+  - finder
+  - tag
+  - label
+  - folder
+  - put
+  - save the results
+  save_search:
+  - save this search
+  - save the search
+  remove:
+  - remove
+  - delete
+  named:
+  - as
+  - called
+  - named
+  tag_nouns:
+  - tag
+  - label
+  of_finder:
+  - finder
+  to:
+  - to
+  - 'on'
+  duplicates:
+  - duplicates?
+refine:
+  start:
+  - only
+  - sort
+  - exclude
+  - remove those
+  - show all
+  - clear filters
+  - (?:from|of)\s+(?:19|20)\d\d$
+  - (?:those\s+)?(?:above|over|under|below|more than|less than|between)\s+(?:the\s+)?(?:€\s*)?\d
+  and:
+  - and
+  not_mine:
+  - reminder
+  - agenda
+  reset:
+  - all of them
+  - clear filters?
+  - everything
+  - reset
+  above:
+  - above
+  - over
+  - more than
+  - at least
+  below:
+  - below
+  - under
+  - less than
+  - at most
+  between:
+  - between
+  articles:
+  - the
+  year_prefix:
+  - from
+  - in
+  - of
+  exclude:
+  - remove
+  - exclude
+  - without
+  - except
+  those:
+  - those
+  from_folder:
+  - from
+  - in the
+  - in
+  only:
+  - only
+  only_in:
+  - from
+  - in the
+  - in
+  sort:
+  - sort
+  sort_date:
+  - date
+  - recent
+  sort_name:
+  - name
+  sort_size:
+  - size
+  sort_relevance:
+  - relevan
+  - amount
+  recent:
+  - newest
+  - latest
+  - newer
+  - current
+  old:
+  - older
+  - oldest
+  - previous
+  types:
+    pdf:
+    - pdf
+    - scan
+    images:
+    - image
+    - photo
+    - picture
+    - screenshot
+    - scan
+    documents:
+    - document
+    - word
+    - text
+    sheets:
+    - excel
+    - spreadsheet
+    slides:
+    - slide
+    - keynote
+    - powerpoint
+    video:
+    - video
+    audio:
+    - audio
+    - music
+    email:
+    - email
+    - mail
+save_search:
+  verbs:
+  - save
+  this:
+  - this
+  - the
+  search:
+  - search
+  as:
+  - as
+  - named
+saved:
+  open:
+  - open
+  - show
+  - run
+  the:
+  - the
+  search:
+  - search
+  delete:
+  - delete
+  - remove
+  saved_search:
+  - saved search
+  untag:
+  - remove
+  tag:
+  - tag
+  - label
+  list:
+  - saved searches
+  recent:
+  - recent searches
+  - search history
+scan:
+  keywords:
+  - scan
+  - analyze
+  - analyse
+  - check
+  - look at
+  - examine
+  - inspect
+search:
+  verbs:
+  - 'search(?: for)?'
+  - 'find(?: me)?'
+  - look for
+  - where (?:is|are|did i put)
+  - show me
+  - files about
+  articles:
+  - the
+  - my
+  - a
+  - an
+  files:
+  - files?
+  folder_suffix:
+  - in
+  - inside
+  folder_article:
+  - the
+settings:
+  keywords:
+  - settings
+  - preferences
+  - configure
+  - automatically
+similar:
+  words:
+  - similar
+  - alike
+  - near-duplicate
+  - near duplicate
+  - almost identical
+  - almost the same
+  - versions
+  - burst
+  images:
+  - picture
+  - photo
+  - image
+  - shot
+  - screenshot
+  documents:
+  - document
+  - pdf
+  - text
+  - contract
+  - spreadsheet
+  - presentation
+  - sheet
+  - version
+  strict:
+  - very similar
+  - almost identical
+  - nearly identical
+  loose:
+  - vaguely
+  - somewhat
+  - loosely
+summary:
+  keywords:
+  - summary
+  - statistics
+  - stats
+  - how much space
+  - status
+  - overview
+undo:
+  keywords:
+  - undo
+  - revert
+  - restore
+  - roll back
+  - rollback
+  - put everything back
+  verbs:
+  - undo
+  - revert
+  - restore
+  operation:
+  - operation
+  - op
+versions:
+  keywords:
+  - versions
+  - same name
+owner:
+  intro:
+  - my name is
+  - i am called
+files:
+  copy_names:
+  - ^(?:copy of)\s
+  - '[\s_-](?:copy|kopie)(?:\s*\d+)?$'
+  transient_dirs:
+  - downloads
+  - download
+  - desktop
+  - tmp
+  - temp
+  generic_names:
+  - photo
+  - image
+  - screenshot
+  - scan
+  - document
+  - file
+  - download
+  - untitled
+  - new document
+  - pic
+  screenshot_names:
+  - screen ?shot
+scene:
+  labels: {}
+  people:
+  - people
+  animals:
+  - animal
+completion:
+  phrases:
+  - 'analyze the folder '
+  - find duplicates
+  - delete the duplicates
+  - find similar photos
+  - find similar items
+  - find similar documents
+  - classify the files
+  - what files are there?
+  - organize the files
+  - 'organize into '
+  - show me the 10 largest files
+  - 'search '
+  - summary
+  - export the report as md
+  - export the report as json
+  - export the report as csv
+  - undo the last operation
+  - 'remind me to '
+  - what do you remember?
+  - 'go to '
+  - help
+  - exit
+  folder_triggers:
+  - folder
+  - into
+  - inside
+  - to
+  - analyze
+  - analyse
+  - scan
+  - directory
+  - in

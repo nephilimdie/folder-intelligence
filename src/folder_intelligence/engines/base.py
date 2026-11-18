@@ -79,7 +79,7 @@ class EngineStrategy(ABC):
 
     def why_unavailable(self, capability: str = TEXT) -> str:
         """Suggerimento per l'utente quando `available` è False."""
-        return _("{engine}: {capability} non disponibile", engine=self.label or self.name, capability=capability)
+        return _("base.not_available", engine=self.label or self.name, capability=capability)
 
     def describe(self) -> dict[str, Any]:
         return {"engine": self.name, "label": self.label, "model": self.model,
@@ -94,16 +94,16 @@ class EngineStrategy(ABC):
     # ---------------------------------------------------------------- testo
     async def generate_json(self, prompt: str, system: str = "", schema: dict[str, Any] | None = None,
                             model: str | None = None) -> dict[str, Any]:
-        raise EngineUnsupported(_("{engine}: generazione di testo non supportata", engine=self.name))
+        raise EngineUnsupported(_("base.text_generation_not_supported", engine=self.name))
 
     async def chat(self, messages: list[dict[str, str]], model: str | None = None) -> str:
-        raise EngineUnsupported(_("{engine}: chat non supportata", engine=self.name))
+        raise EngineUnsupported(_("base.chat_not_supported", engine=self.name))
 
     # ---------------------------------------------------------------- immagini
     async def describe_image(self, image: Path | bytes, prompt: str, as_json: bool = False,
                              model: str | None = None) -> Any:
-        raise EngineUnsupported(_("{engine}: lettura immagini non supportata", engine=self.name))
+        raise EngineUnsupported(_("base.image_reading_not_supported", engine=self.name))
 
     # ---------------------------------------------------------------- vettori
     async def embed(self, texts: list[str]) -> list[list[float]]:
-        raise EngineUnsupported(_("{engine}: embedding non supportati", engine=self.name))
+        raise EngineUnsupported(_("base.embeddings_not_supported", engine=self.name))

@@ -1,5 +1,6 @@
 from ..i18n import N_, _
 from ..intents import Intent
+from .. import vocab
 from .base import Command, CommandResult
 
 
@@ -7,10 +8,9 @@ class RecallCommand(Command):
     name = "recall"
     group = "memoria"
     needs_folder = False
-    description = N_("Mostra ciò che ricordo (note e operazioni passate)")
-    examples = (N_("cosa ricordi?"),)
-    keywords = ("cosa ricordi", "memoria", "ricordi", "cosa abbiamo fatto", "what do you remember",
-                "memory", "what did we do")
+    description = N_("recall.shows_what_remember_notes_past_operations")
+    examples = (N_("recall.what_do_remember"),)
+    keywords = vocab.words("recall.keywords")
     priority = 22
     params = ("query",)
 
@@ -23,8 +23,8 @@ class RecallCommand(Command):
         if not items:
             items = await ctx.memory.recent(8)
         if not items:
-            return _("La memoria è vuota.")
-        lines = [_("Ecco cosa ricordo:")]
+            return _("recall.memory_empty")
+        lines = [_("recall.here_what_remember")]
         for it in items:
             when = it.get("created_at", "")[:16].replace("T", " ")
             lines.append(f"  • [{it.get('kind', '?')}] {it.get('text', '')}" + (f"  ({when})" if when else ""))

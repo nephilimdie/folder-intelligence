@@ -13,37 +13,17 @@ from pathlib import Path
 
 from .i18n import _
 from .intents import HOME_ALIASES
-
-# Frasi proposte quando si scrive all'inizio della riga, per lingua (vedi i18n).
-COMMANDS_BY_LANG = {
-    "it": [
-        "analizza la cartella ", "trovami i duplicati", "cancella i duplicati", "trova foto simili",
-        "trova elementi simili", "trova documenti simili", "classifica i file", "che file ci sono?",
-        "organizza i file", "organizza in ", "mostrami i 10 file più grandi", "cerca ", "riepilogo",
-        "esporta il report in md", "esporta il report in json", "esporta il report in csv",
-        "annulla l'ultima operazione", "ricordami di ", "cosa ricordi?", "vai in ", "aiuto", "esci",
-    ],
-    "en": [
-        "analyze the folder ", "find duplicates", "delete the duplicates", "find similar photos",
-        "find similar items", "find similar documents", "classify the files", "what files are there?",
-        "organize the files", "organize into ", "show me the 10 largest files", "search ", "summary",
-        "export the report as md", "export the report as json", "export the report as csv",
-        "undo the last operation", "remind me to ", "what do you remember?", "go to ", "help", "exit",
-    ],
-}
-
+from . import vocab
 
 def commands() -> list[str]:
-    from .i18n import lang
+    """Frasi proposte quando si scrive all'inizio della riga, nella lingua dell'app."""
+    from .i18n import DEFAULT, lang
 
-    return COMMANDS_BY_LANG.get(lang(), COMMANDS_BY_LANG["en"])
+    return list(vocab.in_language("completion.phrases", lang()) or vocab.in_language("completion.phrases", DEFAULT))
 
-
-COMMANDS = COMMANDS_BY_LANG["it"]  # compatibilità
 
 # Parole dopo le quali ha senso proporre una cartella anche senza "/" iniziale.
-FOLDER_TRIGGERS = {"cartella", "folder", "in", "nella", "dentro", "analizza", "scansiona", "vai",
-                   "into", "inside", "to", "analyze", "analyse", "scan", "directory"}
+FOLDER_TRIGGERS = set(vocab.words("completion.folder_triggers"))
 
 MAX_RESULTS = 50
 
@@ -114,7 +94,7 @@ def complete_path(token: str, cwd: Path, home: Path | None = None) -> list[Compl
     result = []
     for name in _list_dirs(base, prefix, include_hidden=prefix.startswith(".")):
         full = f"{head_dir}{name}/"
-        result.append(Completion(escape_path(full), -len(token), name + "/", _("cartella")))
+        result.append(Completion(escape_path(full), -len(token), name + "/", _("completion.folder")))
     return result
 
 
@@ -133,7 +113,7 @@ def complete(text_before_cursor: str, cwd: Path, home: Path | None = None) -> li
     # 2) inizio riga → frasi di comando
     if not before.strip():
         low = text_before_cursor.lower()
-        return [Completion(c, -len(text_before_cursor), c.strip(), _("comando"))
+        return [Completion(c, -len(text_before_cursor), c.strip(), _("completion.command"))
                 for c in commands() if c.startswith(low) and c != low]
 
     # 3) dopo "cartella"/"in"/... → alias (Downloads, Scrivania…) + sottocartelle
@@ -152,7 +132,7 @@ def complete(text_before_cursor: str, cwd: Path, home: Path | None = None) -> li
 
     # 4) altrove: le frasi intere che iniziano come la riga scritta
     low = text_before_cursor.lower()
-    return [Completion(c, -len(text_before_cursor), c.strip(), _("comando"))
+    return [Completion(c, -len(text_before_cursor), c.strip(), _("completion.command"))
             for c in commands() if c.startswith(low) and c != low]
 
 

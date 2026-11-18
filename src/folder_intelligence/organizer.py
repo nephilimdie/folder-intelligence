@@ -16,6 +16,7 @@ from pathlib import Path
 from . import audit
 from .classifier import CATEGORIES
 from .i18n import _
+from .i18n import folder as folder_name
 from .models import DuplicateGroup, FileInfo
 
 
@@ -73,11 +74,11 @@ def unique_destination(dst: Path, reserved: set[Path] | None = None) -> Path:
         n += 1
 
 
-def category_folder_names(sub: str) -> set[str]:
-    """Nome della cartella di categoria in ogni lingua supportata ("Documenti" / "Documents")."""
+def category_folder_names(cat: str) -> set[str]:
+    """Nome della cartella di una categoria in ogni lingua supportata ("Documenti" / "Documents")."""
     from .i18n import SUPPORTED, catalog
 
-    return {sub} | {catalog(code).get(sub, sub) for code in SUPPORTED}
+    return {str(catalog(code).get(f"folder.{cat}") or CATEGORIES[cat]) for code in SUPPORTED}
 
 
 def plan_organize(files: list[FileInfo], root: Path, target: Path | None = None) -> Plan:
@@ -86,10 +87,10 @@ def plan_organize(files: list[FileInfo], root: Path, target: Path | None = None)
     plan = Plan(kind="organize", root=str(root))
     reserved: set[Path] = set()
     # cartelle di categoria in tutte le lingue: un file già organizzato (anche in un'altra lingua) resta dov'è
-    category_dirs = {target / name for sub in CATEGORIES.values() for name in category_folder_names(sub)}
+    category_dirs = {target / name for cat in CATEGORIES for name in category_folder_names(cat)}
 
     for f in files:
-        folder = target / _(CATEGORIES.get(f.category, CATEGORIES["altro"]))
+        folder = target / folder_name(f.category if f.category in CATEGORIES else "altro")
         # già nella cartella giusta (o in una sua sottocartella) → nulla da fare
         if f.path.parent == folder or folder in f.path.parents:
             continue
@@ -112,7 +113,7 @@ def plan_dedupe(groups: list[DuplicateGroup], root: Path) -> Plan:
         for dup in g.extras:
             dst = unique_destination(trash / dup.name, reserved)
             reserved.add(dst)
-            plan.moves.append(Move(str(dup.path), str(dst), _("copia di {path}", path=g.keep.path), g.sha256,
+            plan.moves.append(Move(str(dup.path), str(dst), _("organizer.copy", path=g.keep.path), g.sha256,
                                    keep=str(g.keep.path)))
     return plan
 
@@ -128,9 +129,9 @@ def _verify_still_duplicate(src: Path, keep: Path, sha256: str) -> None:
     from .scanner import hash_file
 
     if not keep.is_file():
-        raise NotDuplicateAnymore(_("l'originale {name} non esiste più: copia lasciata al suo posto", name=keep.name))
+        raise NotDuplicateAnymore(_("organizer.original_no_longer_exists_copy_left", name=keep.name))
     if not sha256 or hash_file(src) != sha256 or hash_file(keep) != sha256:
-        raise NotDuplicateAnymore(_("il contenuto è cambiato dopo la scansione: file lasciato al suo posto"))
+        raise NotDuplicateAnymore(_("organizer.content_changed_after_scan_file_left"))
 
 
 def apply_plan(plan: Plan, source: str = "cli") -> ApplyResult:
@@ -143,7 +144,7 @@ def apply_plan(plan: Plan, source: str = "cli") -> ApplyResult:
         src, dst = Path(m.src), Path(m.dst)
         try:
             if not src.exists():
-                raise FileNotFoundError(_("file non più presente"))
+                raise FileNotFoundError(_("organizer.file_no_longer_present"))
             if m.keep:
                 _verify_still_duplicate(src, Path(m.keep), m.sha256)
             fp = audit.file_fingerprint(src, m.sha256)
@@ -197,9 +198,9 @@ def _undo(op: audit.Operation, source: str) -> UndoResult:
         cur, original = Path(m["dst"]), Path(m["src"])
         try:
             if not cur.exists():
-                raise FileNotFoundError(_("file non trovato nella destinazione (spostato o Cestino svuotato?)"))
+                raise FileNotFoundError(_("organizer.file_not_found_destination_moved_trash"))
             if cur.stat().st_size != m.get("size", cur.stat().st_size):
-                warnings.append(_("{name}: modificato dopo lo spostamento, ripristinato comunque", name=cur.name))
+                warnings.append(_("organizer.modified_after_move_restored_anyway", name=cur.name))
             target = unique_destination(original)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(cur), str(target))

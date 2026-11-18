@@ -2,6 +2,7 @@
 
 from ..i18n import N_, _
 from ..intents import Intent
+from .. import vocab
 from .base import Command, CommandResult, Request
 from .faces_switch import enable_question
 
@@ -10,11 +11,10 @@ class PeopleOverviewCommand(Command):
     name = "people"
     group = "ricerca"
     needs_folder = False
-    description = N_("Persone e animali riconosciuti nelle foto, e gruppi a cui dare un nome")
-    examples = (N_("chi c'è nelle mie foto?"), N_("persone nelle foto"))
+    description = N_("people_overview.people_animals_recognised_photos_groups_name")
+    examples = (N_("people_overview.who_my_photos"), N_("people_overview.people_my_photos"))
     priority = 30
-    keywords = ("persone nelle foto", "chi c'e nelle", "chi ce nelle", "riconosci le persone", "volti nelle foto",
-                "persone riconosciute", "people in my photos", "who is in my photos")
+    keywords = vocab.words("people.keywords")
 
     def match(self, req: Request):
         return {} if req.has(*self.keywords) else None
@@ -26,18 +26,17 @@ class PeopleOverviewCommand(Command):
         known, groups = people.people(), people.groups_to_name()
         lines = []
         if known:
-            lines.append(_("Persone e animali con un nome:"))
-            lines += ["  • " + p.name + "  " + _("({n} foto)", n=p.photos) for p in known]
+            lines.append(_("people_overview.people_animals_name"))
+            lines += ["  • " + p.name + "  " + _("people_overview.photos", n=p.photos) for p in known]
         if groups:
-            lines.append(_("Da riconoscere (stessa persona o animale in più foto):"))
-            lines += ["  • " + _("gruppo {id}", id=g.id) + " — " + _("{n} foto", n=g.photos)
+            lines.append(_("people_overview.recognise_same_person_animal_several_photos"))
+            lines += ["  • " + _("common.group", id=g.id) + " — " + _("people_overview.photos_2", n=g.photos)
                       + (" 🐾" if g.kind.is_pet else "") for g in groups]
-            lines.append(_("Per vederlo: 'mostrami il gruppo {id}'. Per dargli un nome: 'il gruppo {id} è Marco "
-                           "Rossi' (cerco il nome nei Contatti).", id=groups[0].id))
+            lines.append(_("people_overview.see_show_me_group_name_group", id=groups[0].id))
         pending = people.pending()
         if pending:
-            lines.append(_("⏳ Foto ancora da analizzare: {n} (lo faccio nelle pause).", n=pending))
+            lines.append(_("people_overview.photos_still_analyse_do_during_breaks", n=pending))
         if not lines:
-            lines.append(_("Non ho ancora trovato volti: indicizza una cartella di foto o aspetta le pause."))
+            lines.append(_("people_overview.havent_found_faces_yet_index"))
         return CommandResult("\n".join(lines), {"people": [p.__dict__ for p in known],
                                                 "groups": [g.__dict__ for g in groups], "pending": pending})

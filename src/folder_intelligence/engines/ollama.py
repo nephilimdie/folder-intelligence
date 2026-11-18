@@ -58,7 +58,7 @@ class OllamaEngine(EngineStrategy):
 
     def why_unavailable(self, capability: str = TEXT) -> str:
         model = self.model_for(capability)
-        return _("avvia `ollama serve` e scarica il modello con `ollama pull {model}`", model=model)
+        return _("ollama.start_ollama_serve_download_model_ollama", model=model)
 
     def describe(self) -> dict[str, Any]:
         return {**super().describe(), "url": self.base_url}

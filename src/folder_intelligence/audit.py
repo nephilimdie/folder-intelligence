@@ -161,8 +161,8 @@ class Operation:
         """Stato leggibile nella lingua dell'utente (`status` resta un codice stabile per le API)."""
         from .i18n import N_, _
 
-        labels = {"failed": N_("fallita"), "partial": N_("parziale"), "done": N_("eseguita"),
-                  "undone": N_("annullata"), "partially_undone": N_("annullata in parte")}
+        labels = {"failed": N_("audit.failed"), "partial": N_("audit.partial"), "done": N_("audit.done"),
+                  "undone": N_("audit.undone"), "partially_undone": N_("audit.partially_undone")}
         return _(labels.get(self.status, self.status))
 
     @property

@@ -35,25 +35,25 @@ class CommandRegistry:
             return Intent(cmd.name, path=path, target=target, args=args)
         return Intent("unknown", path=req.paths[0] if req.paths else None)
 
-    GROUP_TITLES = {"analisi": N_("🔍 Analisi"), "ricerca": N_("🧠 Ricerca nei contenuti"),
-                    "organizzazione": N_("📂 Pulizia e organizzazione"), "memoria": N_("📝 Memoria"),
-                    "sistema": N_("🔧 Sistema"), "altro": N_("🧩 Altro")}
+    GROUP_TITLES = {"analisi": N_("commands.analysis"), "ricerca": N_("commands.content_search"),
+                    "organizzazione": N_("commands.cleanup_organization"), "memoria": N_("commands.memory"),
+                    "sistema": N_("commands.system"), "altro": N_("commands.other")}
 
-    QUICK = (N_("trovami i duplicati"), N_("trova foto simili"), N_("indicizza la cartella"),
-             N_("cerca la ricevuta dell'hotel di Roma"), N_("ricordami di pagare l'affitto venerdì alle 10"),
-             N_("annulla l'ultima operazione"))
+    QUICK = (N_("common.find_duplicates"), N_("common.find_similar_photos"), N_("common.index_folder"),
+             N_("common.search_receipt_hotel_rome"), N_("common.remind_me_pay_rent_friday_10"),
+             N_("common.undo_last_operation"))
 
     def quick_help(self) -> str:
         """Le 6 richieste più utili, una per riga; il resto con 'aiuto completo'."""
-        lines = [_("Scrivi come parleresti, anche più richieste insieme. Le più usate:")]
+        lines = [_("commands.write_wayd_talk_even_several")]
         lines += [f'  "{_(q)}"' for q in self.QUICK]
         lines.append("")
-        lines.append(_("Tutti i comandi: 'aiuto completo'. Ctrl+T seleziona il testo, Ctrl+Y copia la risposta."))
+        lines.append(_("commands.all_commands_help_all_ctrlt"))
         return "\n".join(lines)
 
     def help_text(self) -> str:
-        lines = [_("Ecco cosa posso fare (scrivi in linguaggio naturale, anche più richieste insieme:"),
-                 _("\"indicizza Documents e poi trova i documenti simili\"):")]
+        lines = [_("commands.here_what_can_do_write_natural"),
+                 _("commands.index_documents_then_find_similar_documents")]
         order = list(self.GROUP_TITLES)
         visible = [c for c in self.commands if not c.hidden and c.examples]
         for group in sorted({c.group for c in visible}, key=lambda g: order.index(g) if g in order else 99):
@@ -61,7 +61,7 @@ class CommandRegistry:
             for c in (c for c in visible if c.group == group):
                 lines.append(f"  • {_(c.description)}")
                 lines.append("      " + "  ·  ".join(f'"{_(e)}"' for e in c.examples[:2]))
-        lines.append("\n" + _("Tab completa cartelle e comandi · ↑/↓ comandi precedenti · Ctrl+C interrompe"))
+        lines.append("\n" + _("commands.tab_completes_folders_commands_previous_commands"))
         return "\n".join(lines)
 
 

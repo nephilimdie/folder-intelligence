@@ -139,3 +139,15 @@ def test_side_column_has_fixed_width(tmp_path, monkeypatch):
     for cols, want in ((120, 42), (200, 50), (300, 56)):
         monkeypatch.setattr(ui, "_columns", lambda c=cols: c)
         assert ui._side_width() == want
+
+
+def test_tab_completes_folders_before_accepting_a_history_suggestion(tmp_path):
+    """Con un suggerimento grigio della cronologia, Tab completa comunque la cartella che si sta scrivendo."""
+    (tmp_path / "Documenti_lavoro").mkdir()
+    ui = make_ui(tmp_path)
+    ui.input.buffer.text = "vai in Documenti_l"
+    ui.input.buffer.cursor_position = len(ui.input.buffer.text)
+    assert ui._has_completions()  # c'è una cartella: Tab la completa, il suggerimento aspetta
+    ui.input.buffer.text = "xyz qualcosa di nuovo"
+    ui.input.buffer.cursor_position = len(ui.input.buffer.text)
+    assert not ui._has_completions()  # niente da completare: Tab accetta il suggerimento

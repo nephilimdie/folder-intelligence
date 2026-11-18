@@ -147,7 +147,7 @@ class Router:
             data = await asyncio.wait_for(self._ask_ai(text, ctx), ROUTER_TIMEOUT)
         except Exception as e:  # noqa: BLE001 - qualsiasi problema → regole
             plan = RoutePlan([rules], "rules")
-            plan.notes.append(_("router AI non disponibile ({error}): uso le regole", error=e.__class__.__name__))
+            plan.notes.append(_("router.ai_router_not_available_using_rules", error=e.__class__.__name__))
             return done(plan)
         plan = self.validate(data, rules, text)
         return done(plan)
@@ -177,7 +177,7 @@ class Router:
             name = str(raw.get("command") or "")
             cmd = self.registry.get(name)
             if cmd is None or name in NOT_FOR_AI:
-                notes.append(_("comando sconosciuto ignorato: {name}", name=name or "?"))
+                notes.append(_("router.unknown_command_ignored", name=name or "?"))
                 continue
             # proposto dall'AI: prima si chiede (i comandi che modificano file hanno già la loro conferma)
             ask_first = cmd.explicit_only and not cmd.destructive and rules.type != name
@@ -210,7 +210,7 @@ class Router:
         # al massimo un comando che modifica file, e per ultimo
         destructive = [s for s in steps if self.registry.get(s.type).destructive]
         if len(destructive) > 1:
-            notes.append(_("più operazioni sui file nella stessa richiesta: eseguo solo la prima"))
+            notes.append(_("router.several_file_operations_same_request_running"))
             steps = [s for s in steps if s not in destructive[1:]]
             destructive = destructive[:1]
         if destructive and steps[-1] is not destructive[0]:
@@ -228,7 +228,7 @@ class Router:
         if not steps:
             if reply:
                 return RoutePlan([], "ai", reply=reply, notes=notes)
-            return RoutePlan([rules], "rules", notes=notes + [_("l'AI non ha proposto comandi: uso le regole")])
+            return RoutePlan([rules], "rules", notes=notes + [_("router.ai_proposed_no_commands_using_rules")])
         return RoutePlan(steps, "ai", reply=reply, notes=notes)
 
     @staticmethod
@@ -266,13 +266,13 @@ def clean_args(args: dict[str, Any], notes: list[str]) -> dict[str, Any]:
         if k in _ENUMS:
             v = str(v).lower().strip()
             if v not in _ENUMS[k]:
-                notes.append(_("argomento ignorato: {arg}", arg=f"{k}={v}"))
+                notes.append(_("router.argument_ignored", arg=f"{k}={v}"))
                 continue
         elif k in ("n", "limit"):
             try:
                 v = max(1, int(v))
             except (TypeError, ValueError):
-                notes.append(_("argomento ignorato: {arg}", arg=f"{k}={v}"))
+                notes.append(_("router.argument_ignored", arg=f"{k}={v}"))
                 continue
         elif k == "ref":
             v = str(v).strip()

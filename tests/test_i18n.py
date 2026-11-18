@@ -1,6 +1,5 @@
 import ast
 import asyncio
-import json
 import re
 from pathlib import Path
 
@@ -11,31 +10,42 @@ from folder_intelligence.assistant import Assistant
 from folder_intelligence.cli import split_question
 from folder_intelligence.commands import registry
 from folder_intelligence.i18n import _, from_accept_language, set_language
-from folder_intelligence.i18n_extract import PACKAGE, dynamic_calls, messages
+from folder_intelligence.i18n_extract import PACKAGE, dynamic_calls, keys
 from folder_intelligence.intents import parse
 from folder_intelligence.memory import create_memory
 
 PLACEHOLDER = re.compile(r"\{(\w*)\}")
 
 
-def catalog(code):
-    return json.loads((PACKAGE / "locales" / f"{code}.json").read_text(encoding="utf-8"))
+def key_of(text, code="it"):
+    """La chiave di un testo (per scrivere i test con le frasi che vede l'utente)."""
+    return next(k for k, v in i18n.catalog(code).items() if v == text)
 
 
-@pytest.mark.parametrize("code", [c for c in i18n.SUPPORTED if c != i18n.SOURCE])
-def test_every_message_is_translated_with_the_same_placeholders(code):
-    cat = catalog(code)
-    msgs = messages()
-    missing = [m for m in msgs if not cat.get(m)]
-    assert not missing, f"{len(missing)} testi senza traduzione {code}: {missing[:5]}"
-    for m in msgs:
-        assert sorted(PLACEHOLDER.findall(m)) == sorted(PLACEHOLDER.findall(cat[m])), m
-        assert ("(sì/no)" in m) == ("(yes/no)" in cat[m]), m  # il marcatore delle domande sì/no
+def shapes(value):
+    return sorted(value) if isinstance(value, dict) else "text"
 
 
-def test_no_stale_translations():
-    stale = set(catalog("en")) - set(messages())
-    assert not stale, f"traduzioni non più usate: {sorted(stale)[:5]}"
+def texts(value):
+    return list(value.values()) if isinstance(value, dict) else [value]
+
+
+@pytest.mark.parametrize("code", i18n.SUPPORTED)
+def test_every_key_exists_in_every_language_with_the_same_placeholders(code):
+    cat, base = i18n.catalog(code), i18n.catalog("it")
+    missing = [k for k in keys() if not cat.get(k)]
+    assert not missing, f"{len(missing)} chiavi senza testo in {code}: {missing[:5]}"
+    for k in keys():
+        assert shapes(cat[k]) == shapes(base[k]), k  # plurali {one, other} in ogni lingua
+        for mine, ref in zip(texts(cat[k]), texts(base[k])):
+            assert sorted(PLACEHOLDER.findall(mine)) == sorted(PLACEHOLDER.findall(ref)), k
+            assert ("(sì/no)" in ref) == any(m in mine for m in i18n.QUESTION_MARKERS), k
+
+
+@pytest.mark.parametrize("code", i18n.SUPPORTED)
+def test_no_stale_texts(code):
+    stale = set(i18n.catalog(code)) - set(keys())
+    assert not stale, f"testi non più usati in {code}: {sorted(stale)[:5]}"
 
 
 def test_underscore_is_never_reassigned_where_it_means_translate():
@@ -74,15 +84,17 @@ def test_language_detection_and_accept_language(monkeypatch):
 
 
 def test_translation_and_request_scope():
+    confirm, none = key_of("Confermi?"), key_of("Nessun file duplicato in {root}. ✅")
     set_language("en")
-    assert _("Confermi?") == "Confirm?"
-    assert _("Nessun file duplicato in {root}. ✅", root="/x") == "No duplicate files in /x. ✅"
+    assert _(confirm) == "Confirm?"
+    assert _(none, root="/x") == "No duplicate files in /x. ✅"
     token = i18n.use_request_language("it")
     try:
-        assert _("Confermi?") == "Confermi?"  # la richiesta API vince sulla lingua del processo
+        assert _(confirm) == "Confermi?"  # la richiesta API vince sulla lingua del processo
     finally:
         i18n.reset_request_language(token)
-    assert _("Confermi?") == "Confirm?"
+    assert _(confirm) == "Confirm?"
+    assert _("unknown.key") == "unknown.key"  # chiave sconosciuta: si mostra com'è
 
 
 @pytest.mark.parametrize("code", i18n.SUPPORTED)
@@ -162,4 +174,7 @@ def test_cli_help_in_english(capsys):
 
 
 def test_locale_files_are_packaged():
-    assert (Path(i18n.__file__).parent / "locales" / "en.json").is_file()
+    root = Path(i18n.__file__).parent / "locales"
+    assert (root / "languages.yaml").is_file()
+    for code in i18n.SUPPORTED:
+        assert (root / "messages" / f"{code}.yaml").is_file()

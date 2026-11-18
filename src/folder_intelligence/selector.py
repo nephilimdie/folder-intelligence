@@ -36,7 +36,7 @@ async def select(message: str, options: Sequence[tuple[T, str]], default: int = 
                 parts.append(("class:opt", f"   {label} "))
             parts.append(("", " "))
         if not state["done"]:
-            parts.append(("class:hint", "  " + _("←/→ scegli · Invio conferma · Esc annulla")))
+            parts.append(("class:hint", "  " + _("selector.choose_enter_confirm_esc_cancel")))
         return FormattedText(parts)
 
     kb = KeyBindings()

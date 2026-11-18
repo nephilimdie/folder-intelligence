@@ -69,8 +69,6 @@ class DocumentFields:
     @staticmethod
     def schema_hint() -> str:
         """Parte di schema JSON da chiedere ai modelli (testo o immagine)."""
-        return ('"fields": {"kind": "<one of: ' + DocumentKind.choices() + '>", "date": "<YYYY-MM-DD or null>", '
-                '"amount": <total amount as a number or null>, "currency": "<ISO code or null>", '
-                '"issuer": "<the proper name of the company, bank or shop that issued it, exactly as '
-                'written on the document (e.g. the name in the header), or null>", '
-                '"number": "<invoice/receipt/document number or null>"}')
+        from .. import prompts
+
+        return prompts.instruction("fields.schema", kinds=DocumentKind.choices())

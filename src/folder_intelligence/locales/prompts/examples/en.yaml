@@ -1,0 +1,7 @@
+# Esempi in inglese per i prompt dei modelli (uniti a quelli delle altre lingue).
+router:
+  - '"how much space do the duplicates in Downloads take, then give me a json report" → {"steps": [{"command": "duplicates", "path": "Downloads"}, {"command": "export", "path": "Downloads", "args": {"format": "json"}}], "reply": ""}'
+  - '"convert all my videos to mp4" → {"steps": [], "reply": "<in the user''s language: I can''t convert files, but I can find large videos, duplicates or organize them by type.>"}'
+  - '"undo the last thing you did" → {"steps": [{"command": "undo"}], "reply": ""}'
+  - '[active search «ID card»] "is there a more recent one?" → {"steps": [{"command": "refine_results", "args": {"text": "more recent"}}], "reply": ""}'
+  - '[active search «ID card»] "and the passport?" → {"steps": [{"command": "search", "args": {"query": "passport"}}], "reply": ""}'

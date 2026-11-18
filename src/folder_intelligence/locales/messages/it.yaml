@@ -1,0 +1,944 @@
+agenda:
+  agenda: '📅 Agenda:'
+  agenda_empty_add_something_remind_me: L'agenda è vuota. Aggiungi qualcosa con 'ricordami di … venerdì'.
+  calendar_event_not_created: '❗ Evento non creato nel Calendario: {error}'
+  day_month: '{day} {month}'
+  delete_reminder_2: elimina promemoria 2
+  done: '✅ Fatto: {text}'
+  done_2: fatto 2
+  done_2_marks_done_delete_reminder: '''fatto 2'' segna come fatto · ''elimina promemoria 2'' lo toglie'
+  event_created_calendar: 📆 Evento creato nel Calendario «{name}».
+  event_not_created_allow_access_calendar: '❗ Evento non creato: concedi l''accesso a Calendario in Impostazioni di Sistema → Privacy e sicurezza → Automazione (Terminale → Calendario).'
+  marks_agenda_item_done_reopens: Segna come fatta una voce dell'agenda (o la riapre)
+  nothing_do: '  niente da fare 🎉'
+  recently_done: 'Fatti di recente:'
+  removed_agenda: '🚮 Tolto dall''agenda: {text}'
+  removes_item_agenda: Toglie una voce dall'agenda
+  reopened: '🔙 Riaperto: {text}'
+  show_agenda: mostra l'agenda
+  shows_agenda_things_do_their_date: 'Mostra l''agenda: le cose da fare, con la data se c''è'
+  there_no_item_agenda_type_agenda: 'Nell''agenda non c''è la voce #{ref}. Scrivi ''agenda'' per vederla.'
+  today: oggi
+  tomorrow: domani
+  yesterday: ieri
+ai:
+  images: immagini
+  no_engine_configured: nessun motore configurato
+  no_engine_configured_2: 'nessun motore configurato per: {capability}'
+  search: ricerca
+api:
+  agenda_item_not_found: Voce dell'agenda non trovata
+  command_does_not_exist_see_get: Comando '{name}' inesistente (vedi GET /commands)
+  file_not_found: File {path} non trovato
+  folder_does_not_exist: La cartella {path} non esiste
+  folderintelligence_api_http_documentation_docs: '🤖 folderIntelligence API su http://{host}:{port}  (documentazione: /docs)'
+  invalid_date: 'Data non valida: {value}'
+  job_not_found: Job non trovato
+  job_not_waiting_confirmation: Questo job non attende conferme
+  missing_invalid_token: Token mancante o non valido
+  no_operation_undo: Nessuna operazione da annullare
+  operation_already_undone: Operazione già annullata
+  operation_not_found: Operazione non trovata
+  permission_denied: 'Permesso negato: {path}'
+  permission_denied_grant_full_disk_access: 'Permesso negato: {what}. Concedi ''Accesso completo al disco''.'
+  plan_not_found_expired: Piano non trovato o scaduto
+  plan_not_found_expired_already_applied: Piano non trovato, scaduto o già eseguito
+  scan_not_found: Scansione non trovata
+  token_header_authorization_bearer_token: '🔑 Token in {path}  →  header ''Authorization: Bearer <token>'''
+  warning_api_exposed_reachable_other_devices: '❗ Attenzione: API esposte su {host}, raggiungibili da altri dispositivi in rete.'
+archive:
+  archive_contents: 'Contenuto dell''archivio:'
+  more_files: … e altri {n} file
+ask:
+  answer: rispondere
+  answers_questions_about_content_documents_citing: Risponde a domande sul contenuto dei tuoi documenti, citando i file
+  cant_put_together_answer_ai: 'Non riesco a formulare una risposta (AI non disponibile), ma questi file sembrano pertinenti:'
+  cant_put_together_answer_ai_2: Non riesco a formulare una risposta (AI non disponibile).
+  found_no_documents_relevant_question: Non ho trovato documenti pertinenti alla domanda.
+  how_much_did_pay_hotel_rome: quanto ho pagato l'hotel a Roma?
+  searching_documents: Cerco nei documenti …
+  sources: 'Fonti:'
+  type_question_after_colon_about_how: 'Scrivi la domanda dopo i due punti, es. su «{name}»: quanto ho pagato?'
+  when_does_rental_contract_expire: quando scade il contratto d'affitto?
+assistant:
+  about_hours: circa {n} ore
+  about_minutes: circa {n} minuti
+  after_answer_will_continue: 'Dopo la tua risposta proseguo con: {steps}.'
+  classifying_local_ai: Classifico con AI locale ({model}) …
+  comparing_contents_find_duplicates: Confronto i contenuti per trovare i duplicati …
+  do_want_me_read_them_now: Vuoi che li legga ora? (sì/no)
+  entries_summaries_cleaned_personal_data: '{n} voci con riassunti ripuliti dai dati personali'
+  first_need_read_content_files: Per {why} devo prima leggere il contenuto dei file di {root}.
+  icloud_only_files_not_checked: ⛅ {n} file solo su iCloud non controllati
+  icloud_only_files_will_skipped: ⛅ {n} file solo su iCloud verranno saltati.
+  index: indicizzare {root}
+  inventory_without_contents: inventario senza contenuti
+  less_than_minute_half: meno di un minuto e mezzo
+  mcp_memory_data_still_encrypted_local: '❗ Memoria MCP: {error} (i dati restano comunque nell''indice locale cifrato).'
+  mcp_memory_updated_namespace: 🔐 Memoria MCP aggiornata ({what}, namespace {ns}).
+  permission_denied_macos_grant_full_disk: 'Permesso negato: {what}. Su macOS concedi ''Accesso completo al disco'' al Terminale (Impostazioni → Privacy e sicurezza).'
+  scanning: Scansiono {root} …
+  step: 'Passo {n}: {label} …'
+  stopping_here_following_steps_were_not: 'Mi fermo qui: i passi successivi non sono stati eseguiti.'
+  text: ' (su {total})'
+  there_are_no_files_readable_mac: In {root} non ci sono file leggibili su questo Mac (sono tutti solo su iCloud).
+  unreadable_files_locked_syncing_skipped: ⏳ {n} file non leggibili (bloccati dalla sincronizzazione), saltati
+  will_do_order: '🧭 Farò, in ordine:'
+  would_analyze_most_recent_files_everything: 'Analizzerei i {n} file più recenti{of_total}: {eta}. Tutto resta sul Mac e l''indice è cifrato.'
+audit:
+  done: eseguita
+  failed: fallita
+  partial: parziale
+  partially_undone: annullata in parte
+  undone: annullata
+base:
+  chat_not_supported: '{engine}: chat non supportata'
+  embeddings_not_supported: '{engine}: embedding non supportati'
+  image_reading_not_supported: '{engine}: lettura immagini non supportata'
+  not_available: '{engine}: {capability} non disponibile'
+  text_generation_not_supported: '{engine}: generazione di testo non supportata'
+bench_command:
+  already_exists_add_right_answers_there: 'Esiste già {path}: aggiungi lì le risposte giuste.'
+  created_files_write_right_answers_each: 'Creato {path} con {n} file. Scrivi per ognuno le risposte giuste (kind, date, amount, issuer, words), poi lancia: folder-intelligence --bench {folder}'
+  missing_create_bench_init: 'Manca {path}: crealo con --bench-init {folder}'
+  no_files_right_answers: Nessun file con le risposte giuste in {path}.
+bench_report:
+  combination: combinazione
+  skipped_models_not_installed: 'Saltate (modelli non installati): {list}'
+  total: totale
+  wrong_answers: 'Risposte sbagliate:'
+cancel:
+  cancels_operation_waiting_confirmation: Annulla l'operazione in attesa di conferma
+  no_pending_operation_restore_last_one: 'Nessuna operazione in attesa. (Per ripristinare l''ultima eseguita: ''annulla l''ultima operazione''.)'
+  ok_operation_cancelled_didnt_touch: Ok, operazione annullata. Non ho toccato nessun file.
+  ok_wont_read_files_whenever: 'Ok, non leggo i file. Quando vuoi: ''indicizza la cartella''.'
+category:
+  altro: altro
+  archivi: archivi
+  audio: audio
+  carte_certificati: carte certificati
+  codice: codice
+  documenti: documenti
+  ebook: ebook
+  fatture_ricevute: fatture ricevute
+  fogli_calcolo: fogli calcolo
+  font: font
+  immagini: immagini
+  installer: installer
+  presentazioni: presentazioni
+  screenshot: screenshot
+  video: video
+change_dir:
+  changes_working_folder: Cambia la cartella di lavoro
+  current_folder_tell_me_where_go: 'Cartella attuale: {dir}. Dimmi dove andare, es. ''vai in ~/Documents''.'
+  folder_does_not_exist: La cartella {path} non esiste.
+  go_documents: vai in ~/Documents
+  ok_now_working: Ok, ora lavoro su {path}.
+classifier:
+  classified: Classificato per {reason}
+  extension: estensione {ext}
+  file_name: nome file
+  none: (nessuna)
+classify:
+  classification_files: 'Classificazione di {n} file in {root}:'
+  classify_content_images_pdfs_too_index: '💡 Per classificare in base al contenuto (anche immagini e PDF): ''indicizza la cartella''.'
+  classify_files: classifica i file
+  do_want_me_organize_them_into: Vuoi che li organizzi in cartelle per categoria? Scrivi 'organizza i file'.
+  files_classified_reading_their_text_ai: 🤖 {n} file classificati leggendone il testo con l'AI.
+  files_classified_their_content_index: 🧠 {n} file classificati in base al contenuto (indice).
+  groups_files_category: Raggruppa i file per categoria
+  no_files_classify: Nessun file da classificare.
+  text: es.
+  what_files_are_there: che file ci sono?
+cli:
+  actually_run_dedupe_organize: esegue davvero --dedupe/--organize
+  ai: 'AI: {model}'
+  ai_engine_text_router_auto_llama: 'motore AI per testo e router: auto (llama.cpp se disponibile, altrimenti Ollama), llamacpp (dentro l''app), ollama, mlx'
+  ai_off: AI non attiva
+  ai_unavailable: AI non disponibile
+  api_host_default_127_0_0: host API (default 127.0.0.1)
+  api_port_default_8765: porta API (default 8765)
+  app_data_encrypted_aes_256_gcm: '🔐 dati dell''app cifrati (AES-256-GCM, chiave in: {where})'
+  background_service_files_completed_so_far: 'Servizio in background: {state} · file completati finora: {n} · ultimo lavoro: {last}'
+  background_service_installed: ✅ Servizio in background installato ({path}).
+  background_service_removed: Servizio in background rimosso.
+  background_service_saving_its_work_one: ⏳ Il servizio in background sta salvando il suo lavoro, un attimo…
+  background_service_status: stato del servizio in background
+  background_service_was_not_installed: Il servizio in background non era installato.
+  classify_files_rules_ai: classifica i file (regole + AI)
+  classifying: 🤖 Classifico
+  comparing: 🔗 Confronto
+  comparing_contents: 🧬 Confronto i contenuti
+  completes_understanding_files_when_mac_charging: 'Completa la comprensione dei file quando il Mac è in carica e non lo usi da {n} minuti; si ferma da solo appena torni o apri la chat. Per rimuoverlo: --uninstall-background.'
+  destination_folder_organize: cartella di destinazione per --organize
+  dont_capture_mouse_native_text: non catturare il mouse (selezione testo nativa; si scorre con PagSu/PagGiù)
+  dont_use_local_ai: non usare l'AI locale
+  dont_use_vision_model_faster: non usare il modello visivo (più veloce)
+  dry_run_add_apply_run: '(dry-run: aggiungi --apply per eseguire)'
+  embedding_model_default: modello embedding (default {model})
+  encryption_not_available: '❗ Cifratura non disponibile: {error}'
+  encryption_not_available_2: '❗ cifratura non disponibile: {error}'
+  engine_images_auto_ollama: motore per le immagini (auto = Ollama)
+  engine_semantic_search_embeddings_auto_same: motore per gli embedding della ricerca semantica (auto = come --engine)
+  export_report_json_md_csv: esporta un report (json, md, csv)
+  finding_files: 🔍 Cerco i file
+  folder: CARTELLA
+  folder_2: 'Cartella: {dir}'
+  folder_analyze_default_downloads: 'cartella da analizzare (default: ~/Downloads)'
+  folder_does_not_exist: ❌ La cartella {path} non esiste.
+  folderintelligence_find_duplicates_organize_folders_local: 🤖 folderIntelligence — trova duplicati e organizza le tue cartelle con AI locale.
+  full_verification: 🧬 Verifica completa
+  help_lists_everything_long_operations_continue: '''aiuto'' elenca tutto · le operazioni lunghe continuano nel riquadro Attività'
+  how_interpret_requests_ai_default_command: 'come interpretare le frasi: ai (default, piano di comandi deciso dal modello) o rules'
+  image_model_default: modello per immagini (default {model})
+  install_service_completes_indexing_when_mac: installa il servizio che completa l'indicizzazione quando il Mac è inattivo e in carica
+  installation_failed: '❌ Installazione non riuscita: {error}'
+  installed_waiting: installato, in attesa
+  interactive_chat_default_when_no_other: chat interattiva (default se non indichi altre azioni)
+  language_interface_answers_default_macos_language: 'lingua dell''interfaccia e delle risposte (default: lingua di macOS; anche FI_LANG)'
+  list_duplicates: elenca i duplicati
+  local_ai: 'AI locale: {state}'
+  local_ai_isnt_responding_basic: 'L''AI locale non risponde: {why}. Le funzioni base restano disponibili.'
+  maximum_files_analyzed_per_index_0: massimo file analizzati per 'indicizza' (0 = tutti)
+  maximum_files_read_ai_per_scan: massimo file letti dall'AI per scansione
+  mcp_memory: 'Memoria MCP: {state}'
+  mcp_memory_not_reachable_file_understanding: 'Memoria MCP non raggiungibile: la comprensione dei file resta solo locale.'
+  memory_backend: backend memoria
+  model_used_interpret_requests_default_model: modello per interpretare le frasi (default = --model; es. qwen2.5:7b, più veloce)
+  move_duplicate_copies_trash_dry_run: sposta nel Cestino le copie duplicate (dry-run senza --apply)
+  names: NOMI
+  no_cancel: No, annulla
+  no_not_now: No, non ora
+  not_available: 'non disponibile ({model}, {engine}): {why}'
+  not_installed: non installato
+  not_reachable: non raggiungibile
+  'off': disattivata
+  only_these_combinations_comma_separated_prima: solo queste combinazioni, separate da virgola (prima, apple-ocr, …)
+  organize_into_folders_category_dry_run: organizza in cartelle per categoria (dry-run senza --apply)
+  output_file_export: file di output per --export
+  photo_fingerprints: 📷 Impronte delle foto
+  question: DOMANDA
+  question_about_content_indexed_documents: domanda sul contenuto dei documenti indicizzati
+  reachable: raggiungibile
+  read_understand_content_files_index: legge e comprende il contenuto dei file (indice)
+  reading_text: 🔎 Leggo i testi
+  remove_background_service: rimuove il servizio in background
+  run_fi_debug_1_technical_details: (avvia con FI_DEBUG=1 per i dettagli tecnici)
+  search_hotel_receipt: cerca la ricevuta dell'hotel
+  search_name_content_meaning: cerca per nome, contenuto e significato
+  show_audit_file_changes: mostra l'audit delle modifiche ai file
+  simple_chat_without_activity_panel: chat semplice, senza pannello attività
+  start_local_http_api_mac_app: avvia le API HTTP locali per l'app Mac
+  tab_complete_folders_commands_previous_commands: 'Tab: completa cartelle e comandi · ↑/↓: comandi precedenti · Ctrl+C: interrompe'
+  test_bench_compare_ocr_models_files: 'banco di prova: confronta OCR e modelli sui file di bench.json'
+  test_bench_create_bench_json_folder: 'banco di prova: crea bench.json con i file della cartella, da completare con le risposte giuste'
+  text: TESTO
+  text_2: attiva — {summary}
+  text_model_ollama_name_qwen2_5: 'modello testuale: nome Ollama (es. qwen2.5:14b, riusato anche da llama.cpp) o file .gguf (default {model})'
+  type_help_commands_exit_quit: Scrivi 'aiuto' per i comandi, 'esci' per uscire.
+  understanding_ai: 🧠 Comprendo con l'AI
+  undo_last_operation_given_one_id: annulla l'ultima operazione, o quella indicata (id o numero dello storico)
+  unexpected_error: '❌ Errore inatteso: {error}'
+  what_record_mcp_memory_sealed_default: 'cosa registrare nella memoria MCP: sealed (default, solo inventario), summary, off'
+  while_werent_using_app_understood: 🌙 Mentre non usavi l'app ho compreso {n} file in background.
+  write_wayd_talk_example: 'Scrivi come parleresti. Per esempio:'
+  yes_go_ahead: Sì, procedi
+  yes_move_trash: Sì, sposta nel Cestino
+  yes_organize: Sì, organizza
+  yes_read_files: Sì, leggi i file
+commands:
+  all_commands_help_all_ctrlt: 'Tutti i comandi: ''aiuto completo''. Ctrl+T seleziona il testo, Ctrl+Y copia la risposta.'
+  analysis: 🔍 Analisi
+  cleanup_organization: 📂 Pulizia e organizzazione
+  content_search: 🧠 Ricerca nei contenuti
+  here_what_can_do_write_natural: 'Ecco cosa posso fare (scrivi in linguaggio naturale, anche più richieste insieme:'
+  index_documents_then_find_similar_documents: '"indicizza Documents e poi trova i documenti simili"):'
+  memory: 📝 Memoria
+  other: 🧩 Altro
+  system: 🔧 Sistema
+  tab_completes_folders_commands_previous_commands: Tab completa cartelle e comandi · ↑/↓ comandi precedenti · Ctrl+C interrompe
+  write_wayd_talk_even_several: 'Scrivi come parleresti, anche più richieste insieme. Le più usate:'
+common:
+  active: attivo
+  automatic_indexing: Indicizzazione automatica
+  cant_find_group_type_people: Non trovo il gruppo {id}. Scrivi 'persone nelle foto' per l'elenco.
+  cant_find_saved_search_type: Non trovo una ricerca salvata «{name}». Scrivi 'ricerche salvate' per l'elenco.
+  confirm: Confermi?
+  date: data
+  duplicate_copies: copie duplicate
+  failed: '❗ Non riuscito: {error}'
+  files: file
+  files_2: '{n} file'
+  find_duplicates: trovami i duplicati
+  find_similar_photos: trova foto simili
+  finder_tag: etichetta del Finder
+  folder_aliases: cartella di alias
+  group: gruppo {id}
+  help: aiuto
+  index_folder: indicizza la cartella
+  interrupted_no_file_was_modified: 🛑 Interrotto. Nessun file è stato modificato.
+  more: '  … e altri {n}'
+  most_relevant: Più pertinenti
+  name: nome
+  'no': 'No'
+  only_pdfs: solo i pdf
+  reading: Leggo {name} …
+  remind_me_pay_rent_friday_10: ricordami di pagare l'affitto venerdì alle 10
+  report_saved: 📄 Report salvato in {path}
+  search_receipt_hotel_rome: cerca la ricevuta dell'hotel di Roma
+  see_soon: A presto! 👋
+  settings: impostazioni
+  show_me_10_largest_files: mostrami i 10 file più grandi
+  sort_date: ordina per data
+  text: 'Tu › '
+  undo_last_operation: annulla l'ultima operazione
+  unknown_engine_available: 'motore sconosciuto ''{name}'' (disponibili: {names})'
+  what_do_have_do: cosa devo fare?
+completion:
+  command: comando
+  folder: cartella
+confirm:
+  confirms_pending_operation: Conferma l'operazione in attesa
+  failed: '❗ {n} non riusciti:'
+  file_moved_trash:
+    one: '{n} file spostato nel Cestino'
+    other: '{n} file spostati nel Cestino'
+  file_organized:
+    one: '{n} file organizzato'
+    other: '{n} file organizzati'
+  file_renamed:
+    one: '{n} file rinominato'
+    other: '{n} file rinominati'
+  performing_moves: Eseguo {n} spostamenti …
+  recorded_audit_operation_restore_undo_last: 'Registrata nell''audit come operazione {id}. Per ripristinare: ''annulla l''ultima operazione'' (storico: ''mostra lo storico'').'
+  text: '{kind} su {root}: {summary}'
+  there_no_operation_waiting_confirmation: Non c'è nessuna operazione in attesa di conferma.
+constants:
+  relevance: pertinenza
+  size: dimensione
+crypto:
+  invalid_master_key_32_bytes_required: Chiave master non valida (servono 32 byte)
+  macos_keychain_service: Portachiavi macOS (servizio '{service}')
+  unable_decrypt_wrong_key_tampered_data: 'Impossibile decifrare: chiave errata o dati manomessi'
+  unencrypted_unknown_format: Formato non cifrato o sconosciuto
+dedupe:
+  before_moving_each_copy_check_again: Prima di spostare ogni copia ricontrollo che sia ancora identica all'originale.
+  confirm_yes_no_can_always_undo: Confermi? (sì/no) — potrai sempre annullare con 'annulla l'ultima operazione'.
+  delete_duplicates: cancella i duplicati
+  more_files: '  … e altri {n} file'
+  moves_duplicate_copies_trash_confirmation_audit: Sposta nel Cestino le copie duplicate (con conferma e audit)
+  there_are_no_duplicates_remove: Non ci sono duplicati da rimuovere. ✅
+  will_move_copies_trash_keeping_one: 'Sposterò nel Cestino {n} copie ({size}), tenendo un originale per ogni gruppo:'
+describe:
+  amount: importo
+  authors: autori
+  camera: fotocamera
+  cant_find_try_full_path: Non trovo '{ref}' in {root}. Prova con il percorso completo o 'cerca {stem}'.
+  category_read: '   Categoria: {cat}   ·   letto con: {engine}'
+  describe_img_2041_heic: descrivi IMG_2041.HEIC
+  downloaded: 'scaricato da: {src}'
+  duration: durata (s)
+  explains_what_file_contains_reads_text: Spiega cosa contiene un file (legge testo, immagini, PDF…)
+  found_several_similar_files_which_one: Ho trovato più file simili, quale intendi?
+  pages: pagine
+  resolution: risoluzione
+  what_invoice_pdf: cosa contiene fattura.pdf?
+  which_file_what_invoice_pdf: Quale file? Es. 'cosa contiene fattura.pdf?'
+duplicates:
+  are_there_duplicates_downloads_folder: ci sono doppioni nella cartella Downloads?
+  copy: '    🚮 copia: {path}'
+  downloads_desktop_documents_icloud_drive_watched: Downloads, Scrivania, Documenti, iCloud Drive e cartelle sorvegliate
+  finds_duplicate_files_same_content: Trova i file duplicati (stesso contenuto)
+  found_groups_duplicates_copies_recoverable: 'Trovati {groups} gruppi di duplicati in {root} ({copies} copie, {size} recuperabili):'
+  hardlink_apfs_clone_takes_no_extra: '(hardlink/clone APFS: non occupa spazio in più)'
+  how_do_want_proceed_delete_duplicates: 'Come vuoi procedere? ''cancella i duplicati'' (vanno nel Cestino), ''organizza i file'' o ''esporta il report''. Le {n} copie sono anche nel box a destra: puoi etichettarle, es. ''etichetta questi risultati come da-verificare''.'
+  keep: '    ✅ tengo:  {path}'
+  more_copies: '    … e altre {n} copie'
+  more_groups_use_export_report_full: … e altri {n} gruppi (usa 'esporta report' per l'elenco completo).
+  no_duplicate_files: Nessun file duplicato in {root}. ✅
+exit:
+  closes_chat: Chiude la chat
+  exit: esci
+export:
+  export_report_csv: esporta il report in csv
+  saves_report_folder_md_json_csv: Salva un report della cartella (md, json, csv)
+exporter:
+  categories: Categorie
+  category: Categoria
+  copy: 'copia: {path}'
+  duplicate_groups: Gruppi di duplicati
+  duplicates: Duplicati
+  errors: Errori
+  extra_copies: Copie in eccesso
+  files: File
+  files_analyzed: File analizzati
+  item: Voce
+  keep: 'tieni: {path}'
+  no_duplicates_found: Nessun duplicato trovato.
+  recoverable_space: Spazio recuperabile
+  scan: Scansione del {when}
+  size: Dimensione
+  summary: Riepilogo
+  total_space: Spazio totale
+  unsupported_format_use: 'Formato non supportato: {fmt} (usa {formats})'
+  value: Valore
+faces_switch:
+  delete_face_data: cancella i dati dei volti
+  delete_face_data_2: cancellare i dati dei volti
+  deleted_faces_all_names_photos_were: 🗑 Cancellati {n} volti e tutti i nomi. Le foto non sono state toccate.
+  everything_happens_mac_face_prints_stay: 'Tutto avviene sul Mac: le impronte dei volti restano nell''indice cifrato e nessuno viene riconosciuto per nome finché non sei tu a dirlo (anche scegliendo dai Contatti).'
+  face_recognition_finds_same_person_same: Il riconoscimento dei volti trova la stessa persona (o lo stesso cane o gatto) in più foto, così puoi cercare 'foto di Marco' o 'foto con Marco e Giulia'.
+  face_recognition_off_no_longer_look: 'Riconoscimento dei volti spento: non cerco più volti nelle foto nuove. I nomi già dati restano; per cancellarli: ''cancella i dati dei volti''.'
+  face_recognition_photos_already_indexed_are: '✅ Riconoscimento dei volti attivo. Le foto già indicizzate vengono analizzate nelle pause; quando trovo la stessa persona in più foto ti chiedo chi è. Per cancellare tutto: ''cancella i dati dei volti''.'
+  first_use_download_two_open_source: Al primo uso scarico due modelli open source di OpenCV (circa 40 MB, verificati).
+  ll_delete_all_face_prints_names: Cancello tutte le impronte dei volti e i nomi che hai dato (le foto restano). Procedo? (sì/no)
+  ll_delete_face_data: Cancello i dati dei volti
+  ll_turn_face_recognition: Attivo il riconoscimento dei volti
+  ll_turn_off_face_recognition: Spengo il riconoscimento dei volti
+  shall_turn_yes_no: Lo attivo? (sì/no)
+  turn_face_recognition: attiva il riconoscimento dei volti
+  turn_face_recognition_2: attivare il riconoscimento dei volti
+  turns_face_recognition_photos_off_deletes: Attiva, spegne o cancella il riconoscimento dei volti nelle foto
+filters:
+  only: solo in {f}
+  text: per {s}
+  without: senza {f}
+folder:
+  altro: Altro
+  archivi: Archivi
+  audio: Audio
+  carte_certificati: Documenti/Carte e certificati
+  codice: Codice
+  documenti: Documenti
+  ebook: Libri
+  fatture_ricevute: Documenti/Fatture e ricevute
+  fogli_calcolo: Documenti/Fogli di calcolo
+  font: Font
+  immagini: Immagini
+  installer: Installer
+  presentazioni: Documenti/Presentazioni
+  screenshot: Immagini/Screenshot
+  video: Video
+generic:
+  file_type: 'Tipo di file: {kind}'
+help:
+  shows_available_commands: Mostra i comandi disponibili
+history:
+  audit_history_all_changes_files: 'Audit: storico di tutte le modifiche ai file'
+  history_file_changes_audit: 'Storico delle modifiche ai file (audit):'
+  more_operations: '  … e altre {n} operazioni'
+  no_file_changes_recorded_so_far: Nessuna modifica ai file registrata finora.
+  organize: organizza
+  remove_duplicates: rimuovi duplicati
+  restore_one_undo_operation_2_undo: 'Per ripristinarne una: ''annulla operazione 2'' oppure ''annulla operazione <id>''.'
+  show_history: mostra lo storico
+idle_indexer:
+  found_photos_group_who_type_show: 🙂 Ho trovato {what} in {n} foto (gruppo {id}). Chi è? Scrivi 'mostrami il gruppo {id}' per vederlo, poi 'il gruppo {id} è …'.
+  same_animal: lo stesso animale
+  same_person: la stessa persona
+index_content:
+  ai_off_search_text_meaning_without: '  (AI non attiva: ricerca per testo e significato, senza riassunti.)'
+  already_indexed_unchanged: '  {n} già in indice e non modificati.'
+  analyze_content_files: analizza il contenuto dei file
+  errors: '  ❗ {n} errori, es. {example}'
+  files_are_still_waiting_ai_understanding: '  {n} file aspettano ancora la comprensione con l''AI: la ricerca li trova già; si completano ripetendo ''indicizza'' o da soli col servizio in background (folder-intelligence --install-background).'
+  icloud_only_skipped_download_them_analyze: '  ⛅ {n} solo su iCloud: saltati (scaricali per analizzarli).'
+  not_analyzed_interrupted_unreadable_repeat_index: '  {n} non analizzati (interrotto o illeggibili): ripeti ''indicizza'' per riprendere.'
+  now_can_search_content_search_hotel: 'Ora puoi cercare per contenuto: es. ''cerca la ricevuta dell''hotel'' o chiedere ''quanto ho speso di bollette?''.'
+  reading_files_text: Leggo i testi dei file …
+  reads_understands_content_files_text_pdf: Legge e comprende il contenuto dei file (testo, PDF, immagini, Office, audio/video)
+  search_ready_files_can_already_search: '🔎 Ricerca pronta su {n} file di {root}: puoi già cercare e fare domande.'
+  searchable_files_read_now: '🔎 {n} file cercabili in {root} (letti ora: {new}, in {s}s).'
+  still_analyze_repeat_index_continue_most: '  {n} ancora da analizzare: ripeti ''indicizza'' per continuare (massimo {limit} per volta).'
+  system_app_files_skipped_not_documents: '  {n} file di sistema o di app saltati (non sono documenti).'
+  understanding_contents_ai: Comprendo i contenuti con l'AI ({model}) …
+  understood_ai_files: '🧠 Compresi con l''AI: {n} file in {s}s.'
+intelligence:
+  icloud_only_download_analyze: '{name} è solo su iCloud: scaricalo per analizzarlo'
+  meaning: significato
+  reading_files: lettura di {n} file
+  spotlight: spotlight
+  text: testo
+jobs:
+  error: '❌ Errore: {error}'
+kind_labels:
+  bank_statement: Estratto conto
+  bill: Bolletta
+  contract: Contratto
+  id_document: Documento d'identità
+  invoice: Fattura
+  letter: Lettera
+  payslip: Busta paga
+  receipt: Scontrino
+  ticket: Biglietto
+largest:
+  icloud_only_not_downloaded_mac: ⛅ = solo su iCloud (non scaricato su questo Mac)
+  largest_files: 'I {n} file più grandi in {root}:'
+  lists_largest_files_instant_doesnt: 'Elenca i file più grandi (istantaneo: non legge i file)'
+  no_files_found: Nessun file trovato.
+llamacpp:
+  llama_cpp_not_installed_pip_install: 'llama.cpp non installato: pip install llama-cpp-python'
+  model_not_found_gguf_file_download: modello '{model}' non trovato come file GGUF (scaricalo con `ollama pull {model}` o indica il percorso di un file .gguf)
+  not_enough_gpu_memory_load_llama: memoria GPU insufficiente per caricare {name} con llama.cpp. Chiudi altre app pesanti o controlla i modelli tenuti in memoria da Ollama (`ollama ps`), oppure usa --engine ollama.
+mcp_memory:
+  categories: 'Categorie: {list}. '
+  content_inventory_analysis_files_included: 'Inventario dei contenuti di {root} (analisi del {when}, {n} file compresi). '
+  details_are_folder_intelligence_encrypted_local: 'I dettagli sono nell''indice cifrato locale di folder-intelligence: per cercarli usa la chat o le API di folder-intelligence.'
+  document_types: 'Tipi di documento: {list}. '
+  mcp_memory_not_reachable: memoria MCP non raggiungibile su {url}
+  period: 'Periodo: {start}–{end}. '
+mlx:
+  mlx_engine_not_implemented_yet_use: 'il motore MLX non è ancora implementato: usa --engine llamacpp oppure ollama'
+new_search:
+  closes_current_search_look_something_else: Chiude la ricerca in corso per cercare altro (i box restano)
+  new_search: nuova ricerca
+  ok_search_closed_boxes_stay_right: Ok, ricerca chiusa (i box restano a destra). Cosa cerchiamo?
+ollama:
+  start_ollama_serve_download_model_ollama: avvia `ollama serve` e scarica il modello con `ollama pull {model}`
+organize:
+  confirm_yes_no_can_undo_undo: Confermi? (sì/no) — potrai annullare con 'annulla l'ultima operazione'.
+  duplicate_copies_excluded_remove_them_delete: '({n} copie duplicate escluse: rimuovile con ''cancella i duplicati''.)'
+  examples: 'Esempi:'
+  files_are_already_organized: I file sono già organizzati. ✅
+  moves_files_into_folders_category_confirmation: Sposta i file in cartelle per categoria (con conferma e audit)
+  organize_files: organizza i file
+  organize_into_archive: organizza in ~/Archivio
+  plan_move_files_into_split_like: 'Piano: sposto {n} file in {target} suddivisi così:'
+organizer:
+  content_changed_after_scan_file_left: 'il contenuto è cambiato dopo la scansione: file lasciato al suo posto'
+  copy: copia di {path}
+  file_no_longer_present: file non più presente
+  file_not_found_destination_moved_trash: file non trovato nella destinazione (spostato o Cestino svuotato?)
+  modified_after_move_restored_anyway: '{name}: modificato dopo lo spostamento, ripristinato comunque'
+  original_no_longer_exists_copy_left: 'l''originale {name} non esiste più: copia lasciata al suo posto'
+overview:
+  can_ask_me_details_search_direct: Puoi chiedermi dettagli, es. 'cerca …' o una domanda diretta.
+  categories: '   Categorie: '
+  files_not_read_yet_index_folder: '({n} file non ancora letti: ''indicizza la cartella'' per continuare.)'
+  files_read_out: '📚 {root}: {n} file letti su {total}.'
+  most_recent_documents: 'Documenti più recenti:'
+  preparing_summary: Preparo il riassunto …
+  summarize_content_folder: riassumi il contenuto della cartella
+  summarize_its_content: riassumerne il contenuto
+  summary_folder_contents_topics_document_types: 'Riassunto dei contenuti di una cartella: temi, tipi di documenti, periodi, cose importanti'
+  types: '   Tipi: '
+  what_documents_folder_give_me_summary: cosa contiene la cartella Documents, fammi un riassunto
+people_name:
+  done_group_photos: '🙂 Fatto: il gruppo {id} è {name} ({n} foto).'
+  group_3_marco_rossi: il gruppo 3 è Marco Rossi
+  linked_mac_contact: Collegato al contatto «{name}» del Mac.
+  ll_name_group: Do il nome «{name}» al gruppo {id}
+  names_person_animal_recognised_photos: Dà un nome a una persona o un animale riconosciuto nelle foto
+  now_can_type_photos_photos: Ora puoi scrivere 'foto di {first}' o 'foto con {first} e …'.
+  what_name_group_marco_rossi: Come si chiama? Es. 'il gruppo {id} è Marco Rossi'.
+  which_group_group_3_marco_rossi: 'Quale gruppo? Es. ''il gruppo 3 è Marco Rossi'' (elenco: ''persone nelle foto'').'
+people_overview:
+  havent_found_faces_yet_index: 'Non ho ancora trovato volti: indicizza una cartella di foto o aspetta le pause.'
+  people_animals_name: 'Persone e animali con un nome:'
+  people_animals_recognised_photos_groups_name: Persone e animali riconosciuti nelle foto, e gruppi a cui dare un nome
+  people_my_photos: persone nelle foto
+  photos: ({n} foto)
+  photos_2: '{n} foto'
+  photos_still_analyse_do_during_breaks: '⏳ Foto ancora da analizzare: {n} (lo faccio nelle pause).'
+  recognise_same_person_animal_several_photos: 'Da riconoscere (stessa persona o animale in più foto):'
+  see_show_me_group_name_group: 'Per vederlo: ''mostrami il gruppo {id}''. Per dargli un nome: ''il gruppo {id} è Marco Rossi'' (cerco il nome nei Contatti).'
+  who_my_photos: chi c'è nelle mie foto?
+people_photos:
+  animals: animali
+  box_shows_most_recent_add_filter: 'Nel box le {shown} più recenti: aggiungi un filtro (es. ''del 2024'').'
+  dont_know_type_people_my: 'Non conosco: {names}. Scrivi ''persone nelle foto'' per dare un nome ai gruppi.'
+  finds_photos_recognised_people_number_people: Trova foto per persone riconosciute, numero di persone o animali
+  least_people: almeno {n} persone
+  no_photos: Nessuna foto per «{title}».
+  photos: 📷 {n} foto per «{title}».
+  photos_animals: foto di animali
+  photos_least_2_people: foto con almeno 2 persone
+  there_are_still_photos_analyse_try: 'Ci sono ancora {n} foto da analizzare: riprova più tardi.'
+  which_photos_photos_marco_photos_least: Che foto cerchi? Es. 'foto di Marco', 'foto con almeno 2 persone', 'foto di animali'.
+people_show:
+  group_photos_faces_quick_look: '🙂 Gruppo {id}: {n} foto (volti in Quick Look). {who}'
+  show_me_group_2: mostrami il gruppo 2
+  shows_faces_photos_recognised_group: Mostra i volti e le foto di un gruppo riconosciuto
+  which_group_show_me_group_2: 'Quale gruppo? Es. ''mostrami il gruppo 2'' (elenco: ''persone nelle foto'').'
+  who_type_group: Chi è? Scrivi 'il gruppo {id} è …'
+recall:
+  here_what_remember: 'Ecco cosa ricordo:'
+  memory_empty: La memoria è vuota.
+  shows_what_remember_notes_past_operations: Mostra ciò che ricordo (note e operazioni passate)
+  what_do_remember: cosa ricordi?
+remember:
+  added_agenda: '📅 Aggiunto all''agenda (#{id}): {text} — {when}'
+  note_date_has_already_passed_change: '❗ Attenzione: la data è già passata. Per cambiarla: ''elimina promemoria {id}'' e riscrivilo con la data giusta.'
+  okll_remember: '📝 Ok, me lo ricordo: "{note}"'
+  remind_me_sort_out_photos: ricordami di sistemare le foto
+  saves_reminder_agenda_date_time_6: Salva un promemoria nell'agenda (con data e ora, o tra 6 ore) o una nota
+  what_should_remember: Cosa devo ricordare?
+rename_files:
+  confirm_renaming_these_files_yes_no: Confermi la rinomina di questi {n} file? (sì/no) — potrai annullare con 'annulla l'ultima operazione'.
+  ll_rename_files_based_their_content: Rinomino i file in base al contenuto (ti mostro prima i nomi nuovi)
+  ll_rename_only_these_files_they: 'Rinominerò SOLO questi {n} file in {where} (restano nella loro cartella):'
+  more_full_list_new_names_box: '  … e altri {n}: l''elenco completo (con i nomi nuovi) è nel box a destra.'
+  names_already_look_clear_rename_anyway: 'I nomi sembrano già chiari; per rinominare comunque: ''rinomina tutti i file''.'
+  nothing_rename: Niente da rinominare in {where}.
+  rename: da rinominare
+  rename_files_odd_names: rinomina i file con nomi strani
+  rename_these_results: rinomina questi risultati
+  renames_files_based_their_content_date: 'Rinomina i file in base al contenuto (data, tipo, emittente): prima i nomi che non dicono niente come IMG_1234; con ''tutti'' anche gli altri. Anteprima, conferma e annulla'
+  wont_touch_files_know_too: Non tocco {n} file di cui so troppo poco per un nome migliore (es. foto senza testo).
+  wont_touch_other_files_generic: 'Non tocco altri {n} file con nomi generici: non li ho ancora letti (''indicizza la cartella'' e riprova).'
+results_box:
+  f4_click_select: F4 o click per selezionare
+  no_files_these_filters_show_all: Nessun file con questi filtri ('mostrali tutti').
+  opening: Apro {name}…
+  path_copied: 📋 Percorso copiato.
+  preview: Anteprima di {name}.
+  results: Risultati {n}
+  showing_finder: Mostro {name} nel Finder.
+results_finder:
+  created_folder_links_files_originals_stay: '📂 Creata la cartella «{name}» con {n} collegamenti ai file (gli originali restano dove sono): {folder}'
+  files_failed: ❗ {n} file non riusciti, es. {example}
+  files_tagged_finder_no_file_moved: 📌 {n} file etichettati «{name}» nel Finder (nessun file spostato). Li trovi nella barra laterale del Finder sotto Etichette, o cercando l'etichetta.
+  first_let_me_find_duplicates_type: 'Prima cerco i duplicati: scrivi ''trova i duplicati'', poi ripeti la richiesta (l''etichetta andrà solo sulle copie, non sui file da tenere).'
+  ll_create_alias_folder_files_search: Creo la cartella di alias «{name}» con {n} file della ricerca «{query}»
+  ll_put_finder_tag_files_search: Metto l'etichetta del Finder «{name}» su {n} file della ricerca «{query}»
+  put_results_finder: metti i risultati nel Finder
+  put_results_finder_but_there_no: Mettere i risultati nel Finder (ma non c'è ancora una ricerca)
+  puts_results_finder_tag_folder_aliases: 'Mette i risultati nel Finder: etichetta (o cartella di alias, vedi impostazioni)'
+  search_saved_new_matching_files_will: 'Ricerca salvata come «{name}»: i file nuovi che le corrispondono si aggiungeranno da soli (col servizio in background). Per toglierla: ''togli l''etichetta {name}''.'
+  tag_these_results_bills: etichetta questi risultati come Bollette
+results_refine:
+  all_files: '🔎 «{query}»: tutti i {n} file.'
+  didnt_understand_how_filter_try: 'Non ho capito come filtrare. Prova: ''solo i pdf'', ''del 2024'', ''togli quelli in Downloads'', ''ordina per data'', ''mostrali tutti''.'
+  files: '🔎 «{query}»: {n} file ({filters}).'
+  filtersre_sorts_results_last_search: Filtra o riordina i risultati dell'ultima ricerca (tipo, data, cartella, ordine)
+results_reply:
+  if_have_newer_one_may_folder: 'Se ne hai uno più nuovo forse è in una cartella non ancora indicizzata (es. la libreria di Foto o iCloud Drive): dimmi dove e lo cerco lì.'
+  look_something_else_new_search: 'Per cercare altro: ''nuova ricerca''.'
+  most_recent: 'Il più recente: «{title}», del {date}.'
+  search_something_first_search_hotel_receipt: Prima fai una ricerca, es. 'cerca la ricevuta dell'hotel'.
+  still_search: Sempre sulla ricerca «{query}» ({filters}).
+results_save:
+  ll_save_search: Salvo la ricerca «{query}» come «{name}»
+  save_search_trips: salva questa ricerca come Viaggi
+  saves_last_search_name_find_again: Salva l'ultima ricerca con un nome, per ritrovarla e aggiornarla
+  search_saved_reopen_open_search: '💾 Ricerca salvata come «{name}». Per riaprirla: ''apri la ricerca {name}''.'
+results_saved:
+  ll_delete_saved_search: Elimino la ricerca salvata «{name}»
+  ll_remove_tag_files: Tolgo l'etichetta «{name}» dai file
+  ll_reopen_search: Riapro la ricerca «{name}»
+  ll_show_saved_searches: Mostro le ricerche salvate
+  no_recent_searches: Nessuna ricerca recente.
+  no_saved_searches_after_search_save: 'Nessuna ricerca salvata. Dopo una ricerca: ''salva questa ricerca come …''.'
+  open_search_trips: apri la ricerca Viaggi
+  recent_searches: 'Ricerche recenti:'
+  reopen_one_open_search_name: 'Per riaprirne una: ''apri la ricerca <nome>''.'
+  saved_recent_searches_list_reopen_delete: 'Ricerche salvate e recenti: elenca, riapri o elimina'
+  saved_searches: 'Ricerche salvate:'
+  saved_searches_2: ricerche salvate
+  search_deleted_files_were_not_touched: Ricerca «{name}» eliminata (i file non sono stati toccati).
+  search_files: '🔎 Ricerca «{name}»: {n} file.'
+  tag_removed_files: Etichetta «{name}» tolta da {n} file.
+router:
+  ai_proposed_no_commands_using_rules: 'l''AI non ha proposto comandi: uso le regole'
+  ai_router_not_available_using_rules: 'router AI non disponibile ({error}): uso le regole'
+  argument_ignored: 'argomento ignorato: {arg}'
+  several_file_operations_same_request_running: 'più operazioni sui file nella stessa richiesta: eseguo solo la prima'
+  unknown_command_ignored: 'comando sconosciuto ignorato: {name}'
+scan:
+  analyze_desktop: analizza ~/Desktop
+  analyze_downloads_folder: analizza la cartella Downloads
+  analyzes_folder_fast_names_sizes_only: 'Analizza una cartella (veloce: solo nomi e dimensioni)'
+  scan_files: 'Scansione di {root}: {n} file'
+scanner:
+  folder_does_not_exist_not_folder: La cartella {root} non esiste o non è una cartella.
+search:
+  content_files_has_not_been_read: 'Il contenuto dei file di {root} non è ancora stato letto: scrivi ''indicizza la cartella'' per cercare anche dentro di loro.'
+  files_results_f4_select: 🔎 {n} file per «{query}» → Risultati {box} (F4 per selezionarlo).
+  find_beach_photos: trova le foto della spiaggia
+  found: '    trovato per: {sources}'
+  have_read_content_files_out_type: 'Ho letto il contenuto di {n} file su {total}: scrivi ''indicizza la cartella'' per cercare anche negli altri.'
+  no_file_has_its_name: Nessun file ha '{query}' nel nome.
+  no_relevant_files: Nessun file pertinente per '{query}' in {root}.
+  results: 'Risultati per ''{query}'':'
+  search_inside_documents_pdfs_images: cercare dentro documenti, PDF e immagini
+  searches_files_name_content_meaning_including: Cerca file per nome, contenuto e significato (anche immagini e PDF analizzati)
+  what_should_search_search_invoice_search: Cosa devo cercare? Es. 'cerca fattura' o 'cerca le foto del mare'.
+selector:
+  choose_enter_confirm_esc_cancel: ←/→ scegli · Invio conferma · Esc annulla
+settings_cmd:
+  index_documents_automatically: indicizza Documents in automatico
+  'off': spento
+  opens_settings_folders_index_background_when: 'Apre le impostazioni: cartelle da indicizzare in background, quando farlo, modello, calendario, lingua'
+  settings_watched_folders_background_idle_minutes: '🔧 Impostazioni: cartelle sorvegliate {n}, background {state}, inattivo da {idle} minuti.'
+  turn_index_background_settings_folder_intelligence: 'Attiva ''Indicizza in background'' nelle impostazioni (oppure: folder-intelligence --install-background).'
+  will_indexed_automatically_background: 📁 {path} verrà indicizzata in automatico in background.
+settings_models:
+  apple_vision: Apple Vision
+  automatic_apple_vision: automatico (Apple Vision)
+  chat_model: Modello della chat
+  describe_photos_ai: Descrivi le foto con l'AI
+  face_animal_recognition: Riconoscimento volti e animali
+  local_model: modello locale ({model})
+  model_documents: Modello per i documenti
+  model_photos: Modello per le foto
+  models_reading: Modelli e lettura
+  no_scene_people_faces_fast: 'no: scena, persone e volti (veloce)'
+  'off': ○ spento
+  off_names_already_given_stay_until: 'Spento: i nomi già dati restano finché non scrivi ''cancella i dati dei volti''.'
+  photos_are_analysed_during_breaks_everything: 'Attivo: le foto vengono analizzate nelle pause, tutto resta sul Mac e cifrato. Per cancellare i dati: ''cancella i dati dei volti''.'
+  saved_applies_next_time_open_chat: Salvato. Vale dalla prossima apertura della chat.
+  saved_applies_photos_read_now: Salvato. Vale per le foto lette da ora in poi.
+  saved_next_time_opens_search_vectors: Salvato. Alla prossima apertura i vettori della ricerca si ricalcolano un po' alla volta (la ricerca per parole funziona sempre).
+  search_meaning: Ricerca per significato
+  summary_model: Modello per i riassunti
+  tesseract: Tesseract
+  text: ● attivo
+  text_reading_ocr: Lettura del testo (OCR)
+  yes_slow_10_per_photo: sì (lento, ~10 s a foto)
+settings_page:
+  add_folder: + aggiungi una cartella… (a)
+  added_turn_index_background_so_gets: Aggiunta. Attiva 'Indicizza in background' perché venga indicizzata da sola.
+  added_will_indexed_background_when_mac: Aggiunta. Verrà indicizzata in background quando il Mac è inattivo.
+  always_dont_check_load: sempre (non controllare il carico)
+  background_service_turned_off: Servizio in background spento.
+  calendar_events: Eventi nel Calendario
+  choose_enter_change_add_folderd: ↑/↓ scegli · Invio cambia · a aggiungi cartella · d togli · Esc chiudi
+  choose_folder_finder_window: Scegli la cartella nella finestra del Finder…
+  choose_folder_index_automatically: Scegli una cartella da indicizzare in automatico
+  cleaned_summaries_summary: riassunti ripuliti (summary)
+  even_if_mac_bit_busy: anche se il Mac è un po' occupato
+  folder_aliases: Cartella per gli alias
+  folder_does_not_exist: ❗ La cartella {path} non esiste.
+  folder_removed_what_already_indexed_stays: Cartella tolta (quanto già indicizzato resta cercabile).
+  folder_watch: 'Cartella da sorvegliare: '
+  index_background: Indicizza in background
+  integrations: Integrazioni
+  inventory_only_sealed: solo inventario (sealed)
+  language: Lingua
+  mac_load: Carico del Mac
+  minutes: '{n} minuti'
+  'no': 'no'
+  nothing_off: niente (off)
+  'off': ○ spenta
+  only_when_mac_isnt_doing: solo se il Mac non sta facendo altro
+  only_when_plugged: Solo con l'alimentazione collegata
+  pressd_stop_watching_folder: Premi d per non sorvegliare più questa cartella.
+  put_them_finder: Mettili nel Finder come
+  same_macos: come macOS
+  saved: Salvato.
+  saved_some_texts_change_next_start: Salvato. Alcuni testi cambiano al prossimo avvio.
+  search_results: Risultati delle ricerche
+  service_add_folders_index_meanwhile_completes: Servizio attivo. Aggiungi le cartelle da indicizzare (a); intanto completa quelle già indicizzate.
+  service_works_when_mac_idle: 'Servizio attivo: lavora quando il Mac è inattivo.'
+  settings: Impostazioni
+  shared_mcp_memory: Memoria MCP condivisa
+  text: ● attiva
+  whenve_left_idle: Quando l'hai lasciato inattivo da
+  where_create_folders_result_aliases: Dove creare le cartelle di alias dei risultati
+  'yes': sì
+shell:
+  command_not_found: 'comando non trovato: {cmd}'
+similar:
+  are_there_almost_identical_documents: ci sono documenti quasi uguali?
+  compare_content_documents: confrontare il contenuto dei documenti
+  documents: 'documenti: {n}'
+  documents_2: i documenti
+  find_similar_items_documents: trova elementi simili in Documents
+  finds_similar_but_not_identical_photos: Trova foto e documenti simili ma non identici (foto ridimensionate o ripetute, stesso documento in formati o versioni diverse)
+  found_similar: 'Ho trovato {what} simili in {root}:'
+  groups_documents: '{n} gruppi di documenti'
+  groups_photos: '{n} gruppi di foto'
+  icloud_only_files_skipped: '{n} file solo su iCloud saltati'
+  looking_similar: Cerco {what} simili in {root} …
+  more: '    … e altri {n}'
+  more_groups_full_list_data_api: … e altri {n} gruppi (l'elenco completo è nei dati / nell'API).
+  no_similar_items_found: Nessun elemento simile trovato in {root}. ✅
+  not_read_yet_compared_name_only: '{n} non ancora letti (confrontati solo per nome: scrivi ''indicizza la cartella'' per confrontarne anche il testo)'
+  older_photos_not_checked_limit: '{n} foto più vecchie non controllate (limite {limit})'
+  photos: le foto
+  photos_compared: 'foto confrontate: {n}'
+  photos_documents: foto e documenti
+  text: ' e '
+  these_are_suggestions_dont_move: 'Sono suggerimenti: non sposto né cancello nulla. ⭐ = quello che terrei io. Controlla e decidi tu.'
+  unreadable_files: '{n} file non leggibili'
+similarity:
+  best_quality: ⭐ qualità migliore
+  bit_bmp_not_supported: BMP a {bpp} bit non supportato
+  comparing_documents: confronto i documenti
+  comparing_fingerprints: confronto le impronte
+  difference_64: differenza {d}/64
+  identical_text: testo identico
+  most_recent: ⭐ il più recente
+  one_contains_other_draft_excerpt: uno contiene l'altro (bozza/estratto)
+  one_document_contains_other_draft_excerpt: un documento contiene l'altro (bozza/estratto/aggiornamento)
+  practically_identical: praticamente identica
+  practically_identical_photos: foto praticamente identiche
+  same_document_different_versions_formats: stesso documento in versioni o formati diversi
+  similar_documents: documenti simili
+  similar_photos_same_scene_crops_edits: foto simili (stessa scena, ritagli o modifiche)
+  text_more_same: testo uguale al {pct}% o più
+  text_same: testo uguale al {pct}%
+  unreadable_image: immagine non leggibile
+  versions_same_document_name: versioni dello stesso documento (dal nome)
+  very_similar_photos: foto molto simili
+skip_reason:
+  content_not_understood_yet_index_folder: contenuto non ancora capito (indicizza la cartella)
+  dont_know_enough_about_content: non so abbastanza del contenuto per un nome migliore
+  name_already_clear: il nome è già chiaro
+  name_already_fine: il nome va già bene
+sources:
+  duplicates: duplicati
+  faces: volti
+  photos: foto
+  rename: rinomina
+  versions: versioni
+step_confirmation:
+  go_ahead_yes_no: '{what}. Procedo? (sì/no)'
+summary:
+  can_find_duplicates_show_me_10: 'Posso: ''trovami i duplicati'', ''mostrami i 10 file più grandi'', ''indicizza la cartella'' (per cercare nel contenuto), ''organizza i file''.'
+  categories: '  Categorie: '
+  files_already_analyzed_content: '  🧠 {n} file già analizzati nel contenuto.'
+  files_total: '  {n} file, {size} in totale.'
+  folder_contains_no_files_excluding_hidden: La cartella {root} non contiene file (escludendo quelli nascosti).
+  folder_summary_files_space_categories: 'Riepilogo della cartella: file, spazio, categorie'
+  groups_duplicates_copies_recoverable: '  ❗ {groups} gruppi di duplicati: {copies} copie, {size} recuperabili.'
+  how_much_space_does_take: quanto spazio occupa?
+  icloud_only_files_not_downloaded: '  ⛅ {n} file solo su iCloud (non scaricati).'
+  no_duplicates: '  ✅ Nessun duplicato.'
+  summary: riepilogo
+threads:
+  no_response_after: nessuna risposta dopo {s}s
+  timeout_file_locked_icloud_network_sync: 'timeout: file bloccato (sincronizzazione iCloud/rete?)'
+tui:
+  about_resume: ○ sto per ripartire…
+  activity: Attività
+  activity_running: Attività · {n} in corso
+  add_folder: aggiungi una cartella
+  agenda: Agenda
+  agenda_2: Agenda · {n}
+  agenda_3: agenda
+  all_commands: tutti i comandi
+  ask_about_file: chiedi su questo file
+  back_bottom: torna in fondo
+  back_chat: torna alla chat
+  cancel: annulla
+  change: cambia
+  change_value: cambia il valore
+  chat: chat
+  choose: scegli
+  classifying: 🤖 classifico
+  close: chiudi
+  close_box: chiudi il box
+  close_settings: chiudi le impostazioni
+  commands: comandi
+  comparing: 🔗 confronto
+  comparing_2: 🧬 confronto
+  confirm: conferma
+  confirm_2: 'conferma #{id}'
+  continues_background_activity_box_can_keep: '⏳ #{id} continua in background (box Attività): puoi continuare a scrivere.'
+  copy: copia
+  copy_answer: copia risposta
+  copy_path: copia il percorso
+  drag: trascina
+  end_selection: fine selezione
+  enter: Invio
+  enter_2_clicks: Invio/2 click
+  everything_read_understood: ✓ tutto letto e compreso
+  f3_add_folder: F3 → aggiungi una cartella
+  files: 🔍 file
+  files_added_tags: +{n} file aggiunti alle etichette
+  files_made_searchable: +{n} file resi cercabili
+  files_understood_ai: +{n} file compresi dall'AI
+  filter_last_search: filtra l'ultima ricerca
+  find_again_later: ritrovala dopo
+  find_duplicates: trova i duplicati
+  find_files_content: trova file per contenuto
+  fingerprints: 📷 impronte
+  free_up_space: libera spazio
+  go_results_click: vai ai risultati (o click)
+  last_answer_copied_clipboard: 📋 Ultima risposta copiata negli appunti.
+  lines_below_wheel_pgdn_scroll_down: ▼ {n} righe più sotto{news} — rotella/PagGiù per scendere, Esc o Fine per tornare in fondo
+  mac_battery: Mac a batteria
+  mac_busy: Mac impegnato
+  more: … e altre {n}
+  more_2: … e altri {n}
+  mouse_already_left_terminal_no_mouse: 'Il mouse è già lasciato al terminale (--no-mouse): seleziona pure il testo.'
+  mouse_wheel_active_again: 👆 Rotellina di nuovo attiva.
+  new_messages: ● nuovi messaggi
+  next_box: box successivo
+  no_running_task_number: Nessuna attività in corso con numero {id}.
+  no_running_tasks: Nessuna attività in corso.
+  no_search_show_type_search: 'Nessuna ricerca da mostrare: scrivi ''cerca …''.'
+  no_stay: No, resta
+  no_watched_folders: Nessuna cartella sorvegliata.
+  nothing_agenda: Niente in agenda.
+  off_f3_turn: '○ spenta: F3 per attivarla'
+  open: apri
+  open_file: apri il file
+  paused: '○ in pausa: {reason}'
+  pgup_pgdn: PagSu/PagGiù
+  pick_answer: scegli la risposta
+  pick_item: scegli una voce
+  press_ctrl_c_again_ctrld: Premi di nuovo Ctrl+C (o Ctrl+D / 'esci') per uscire.
+  quick_look_preview: anteprima Quick Look
+  re_sort: riordina
+  read: da leggere
+  read_files: leggi i file
+  reading: 🔎 lettura
+  recent: Recenti
+  remind_me: ricordami di …
+  resumes_if_dont_type: ○ riparte tra {n} s se non scrivi
+  running: ⏳ {n} in corso
+  save_search: salva questa ricerca come …
+  scroll: scorri
+  search: cerca …
+  select: seleziona
+  select_text: seleziona il testo
+  select_text_2: seleziona testo
+  selection_mode_screen_stays_still_drag: '📋 Modalità selezione: lo schermo resta fermo, trascina per selezionare e ⌘C per copiare. Ctrl+T o Esc per tornare.'
+  show_finder: mostra nel Finder
+  space: spazio
+  starting: avvio…
+  status_not_available: Stato non disponibile.
+  stop_stops: '''ferma {id}'' interrompe #{id}'
+  stopping: '🛑 Interrompo #{id} ({title})…'
+  stopping_2: '🛑 Interrompo #{id}…'
+  tag_finder: etichetta nel Finder
+  tag_these_results: etichetta questi risultati come …
+  text_goes_chat: il testo va nella chat
+  text_selection: 📋 Selezione testo
+  there_are_tasks_running_quit_anyway: Ci sono {n} attività in corso. Uscire comunque (verranno interrotte)?
+  there_no_answer_copy_yet: Non c'è ancora una risposta da copiare.
+  try_remind_me_tomorrow_10: 'Prova: ricordami di … domani alle 10'
+  type: scrivi
+  unable_copy_clipboard_pbcopy_not_available: Impossibile copiare negli appunti (pbcopy non disponibile).
+  understanding: 🧠 comprensione
+  updated_what_arrived_meantime: Aggiornato con le novità arrivate nel frattempo.
+  useful_commands: Comandi utili
+  verifying: 🧬 verifica
+  waiting: (+{n} in attesa)
+  waiting_chat_working: '○ in attesa: la chat sta lavorando'
+  working_checking_folders: '● al lavoro: controllo le cartelle'
+  working_people_animals_photos: '● al lavoro: persone e animali nelle foto ({n})'
+  working_search_meaning_files: '● al lavoro: ricerca per significato ({n} file)'
+  working_understanding: '● al lavoro: comprensione {done}/{total}'
+  yes_quit: Sì, esci
+undo:
+  could_not_restored: '❗ {n} non ripristinabili:'
+  no_operation_history_type_show_history: Nessuna operazione '{ref}' nello storico. Scrivi 'mostra lo storico'.
+  operation_has_already_been_undone: L'operazione {id} è già stata annullata.
+  operation_restored_files_their_original_location: '🔙 Operazione {id}: ripristinati {n} file nella posizione originale.'
+  restores_last_operation_specific_one_history: Ripristina l'ultima operazione o una specifica dello storico
+  there_are_no_operations_undo: Non ci sono operazioni da annullare.
+  undo_operation_2: annulla operazione 2
+unknown:
+  didnt_understand_try_find_duplicates: Non ho capito. Prova con 'trovami i duplicati', 'cerca …', 'organizza i file' oppure 'aiuto'.
+  have_pending_operation_answer_yes_run: 'Ho un''operazione in attesa: rispondi ''sì'' per eseguirla o ''no'' per annullarla.'
+  unrecognized_request: Frase non riconosciuta
+versions:
+  documents_several_versions_same_name_different: Documenti con più versioni (stesso nome, contenuto diverso) nella stessa cartella
+  documents_several_versions_same_name_different_2: '📑 {n} documenti con più versioni (stesso nome, contenuto diverso — non li tocco, decidi tu):'
+  most_recent: più recente
+  no_documents_several_versions: Nessun documento con più versioni. ✅
+  show_me_file_versions: mostrami le versioni dei file
+  versions: versioni

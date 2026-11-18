@@ -7,10 +7,11 @@ capisce solo cosa chiede in più, per ordinare i risultati nel verso giusto.
 from __future__ import annotations
 
 import re
+from . import vocab
 
 
-RECENT = re.compile(r"\b(recent\w*|nuov\w*|ultim\w*|aggiornat\w*|attual\w*|newest|latest|newer|current)\b")
-OLD = re.compile(r"\b(vecchi\w*|precedent\w*|scadut\w*|older|oldest|previous)\b")
+RECENT = re.compile(rf"\b({vocab.alt('refine.recent')})\b")
+OLD = re.compile(rf"\b({vocab.alt('refine.old')})\b")
 
 
 def modifiers(text: str) -> list[str]:

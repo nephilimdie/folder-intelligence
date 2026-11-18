@@ -129,11 +129,11 @@ class JobManager:
                     job.confirmation = describe_pending(pending, job.result_text)
             except asyncio.CancelledError:
                 job.status = CANCELLED
-                job.result_text = _("🛑 Interrotto. Nessun file è stato modificato.")
+                job.result_text = _("common.interrupted_no_file_was_modified")
             except Exception as e:  # noqa: BLE001 - riportato all'utente
                 job.status = ERROR
                 job.error = str(e) or e.__class__.__name__
-                job.result_text = _("❌ Errore: {error}", error=job.error)
+                job.result_text = _("jobs.error", error=job.error)
             finally:
                 job.finished_at = time.time()
                 self._prune()
@@ -179,7 +179,7 @@ class JobManager:
 def describe_pending(pending: Any, text: str) -> dict[str, Any]:
     """Descrizione serializzabile di una conferma in sospeso."""
     kind = getattr(pending, "kind", "")
-    question = _("Confermi?")
+    question = _("common.confirm")
     for line in reversed(text.splitlines()):
         if is_question(line):
             question = strip_question_marker(line)

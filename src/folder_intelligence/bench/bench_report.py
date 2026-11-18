@@ -13,7 +13,7 @@ def report(results: list[BenchResult], skipped: list[str]) -> str:
     for r in results:
         by_config[r.config].append(r)
     fields = sorted({f for r in results for f in r.checks if not f.startswith("«")}) + ["words"]
-    header = f"{_('combinazione'):<28}" + "".join(f"{f:>9}" for f in fields) + f"{_('totale'):>9}{'s/file':>8}"
+    header = f"{_("bench_report.combination"):<28}" + "".join(f"{f:>9}" for f in fields) + f"{_("bench_report.total"):>9}{'s/file':>8}"
     lines = [header, "─" * len(header)]
     for name, rows in by_config.items():
         cells = []
@@ -28,7 +28,7 @@ def report(results: list[BenchResult], skipped: list[str]) -> str:
     wrong = [(r, keys) for r, keys in wrong if keys]
     if wrong:
         lines.append("")
-        lines.append(_("Risposte sbagliate:"))
+        lines.append(_("bench_report.wrong_answers"))
         lines += [f"  {r.config} · {r.file}: {', '.join(keys)}" for r, keys in wrong[:20]]
     errors = [r for r in results if r.error]
     if errors:
@@ -36,5 +36,5 @@ def report(results: list[BenchResult], skipped: list[str]) -> str:
         lines += [f"❗ {r.config} · {r.file}: {r.error}" for r in errors[:10]]
     if skipped:
         lines.append("")
-        lines.append(_("Saltate (modelli non installati): {list}", list="; ".join(skipped)))
+        lines.append(_("bench_report.skipped_models_not_installed", list="; ".join(skipped)))
     return "\n".join(lines)

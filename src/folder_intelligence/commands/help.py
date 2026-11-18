@@ -1,5 +1,6 @@
 from ..i18n import N_
 from ..intents import Intent
+from .. import vocab
 from .base import Command, Request
 
 
@@ -7,17 +8,15 @@ class HelpCommand(Command):
     name = "help"
     group = "sistema"
     needs_folder = False
-    description = N_("Mostra i comandi disponibili")
-    examples = (N_("aiuto"),)
+    description = N_("help.shows_available_commands")
+    examples = (N_("common.help"),)
     priority = 11
 
     def match(self, req: Request):
         norm = req.norm.rstrip("?! ")
-        if norm in {"aiuto completo", "tutti i comandi", "help all", "all commands", "full help"}:
+        if norm in vocab.words("help.full"):
             return {"full": True}
-        return {} if norm in {"help", "aiuto", "", "comandi", "cosa sai fare",
-                              "cosa puoi fare", "?", "commands", "what can you do",
-                              "what do you do"} else None
+        return {} if norm in ("", "?", *vocab.words("help.short")) else None
 
     async def run(self, ctx, intent: Intent) -> str:
         if intent.args.get("full"):

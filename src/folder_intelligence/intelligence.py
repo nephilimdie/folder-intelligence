@@ -35,6 +35,7 @@ from .index import Index, query_terms
 from .ocr import OcrEngineKind, build_ocr
 from .threads import Cancelled, Timeout
 from .vectors import EmbeddingProfile, EmbeddingStore, embedding_text
+from . import prompts
 
 EXTRACT_TIMEOUT = 240  # secondi massimi per file (OCR + modello visivo inclusi)
 MAX_FILE_BYTES = 2 * 1024 ** 3  # oltre: solo metadati
@@ -67,26 +68,15 @@ def required_terms(n: int) -> int:
     return 1 if n <= 1 else 2 if n <= 3 else (n + 1) // 2
 
 def expand_system() -> str:
-    return ("Expand the user's file search request. Answer ONLY with JSON: "
-            '{"keywords": ["6-10 keywords: synonyms and related terms that could appear in the documents '
-            'searched for, in the language of the request, plus their Italian and English equivalents"]}')
+    from .i18n import LANGUAGE_NAMES
+
+    return prompts.instruction("search.expand", languages=", ".join(LANGUAGE_NAMES.values()))
 
 
 def summary_system() -> str:
     """Istruzioni per capire un file; titolo, descrizione e tag nella lingua dell'utente."""
-    language = language_name()
-    return (
-        "You are an archivist. You receive the content extracted from a file (text, OCR, visual "
-        "description, metadata). Answer ONLY with valid JSON:\n"
-        '{"category": "<one of: ' + ", ".join(CATEGORIES) + '>", '
-        f'"title": "<short title in {language}, max 8 words>", '
-        f'"description": "<one sentence in {language}, max 25 words: what it is and what it is about>", '
-        f'"doc_type": "<generic type in 1-2 words, in {language}: receipt, invoice, contract, policy, '
-        'minutes, letter, cv, bank statement, photo, screenshot, presentation, code, …>", '
-        f'"tags": ["<3-6 lowercase keywords in {language}: people/companies, places, topics, year>"], '
-        '"date": "<main date YYYY-MM-DD or null>", "amount": "<main amount with currency or null>", '
-        + DocumentFields.schema_hint() + "}"
-    )
+    return prompts.instruction("summary.system", categories=", ".join(CATEGORIES), language=language_name(),
+                               fields=DocumentFields.schema_hint())
 
 
 @dataclass
@@ -315,7 +305,7 @@ class DocumentIntelligence:
             if visual:
                 await self.ai.release(TEXT)          # 1) spazio al modello visivo
             if progress:
-                progress("analyze", done, len(todo), _("lettura di {n} file", n=len(batch)))
+                progress("analyze", done, len(todo), _("intelligence.reading_files", n=len(batch)))
             reads = await asyncio.gather(*(guarded(self._read, p, p) for p in batch))
             if visual:
                 await self.ai.release(VISION)        # 2) spazio al modello di testo
@@ -431,11 +421,11 @@ class DocumentIntelligence:
         for spec in date_specs:
             dated.update(self.index.dated(spec, root))
         if date_specs:
-            add(sorted(dated), N_("data"), 1.6)
+            add(sorted(dated), N_("common.date"), 1.6)
 
         need = required_terms(len(query_terms(text_query))) if precise else 1
         fts = self.index.fts(text_query, root, 50, min_match=need) if query_terms(text_query) else []
-        add([p for p, _s, _n in fts], N_("testo"), 1.0)
+        add([p for p, _s, _n in fts], N_("intelligence.text"), 1.0)
         for p, _score, snip in fts:
             snippets.setdefault(p, snip)
 
@@ -456,7 +446,7 @@ class DocumentIntelligence:
                     # soglia assoluta + relativa al migliore: evita risultati "vagamente simili"
                     floor = self.embedding.min_score if precise else self.embedding.loose_min
                     cut = max(floor, sem[0][1] - self.embedding.margin)
-                    add([p for p, sc in sem if sc >= cut], N_("significato"), 1.2)
+                    add([p for p, sc in sem if sc >= cut], N_("intelligence.meaning"), 1.2)
             except Exception:
                 pass
 
@@ -465,7 +455,7 @@ class DocumentIntelligence:
         spot = await shell.mdfind(spot_query, root or Path.home(), 80) if spot_query else []
         private = (str(Path.home() / "Library") + "/", "/.")
         add([str(p) for p in spot if p.is_file() and (root or not any(x in str(p) for x in private))],
-            N_("spotlight"), 0.8)
+            N_("intelligence.spotlight"), 0.8)
 
         if names:
             terms = query_terms(text_query)
@@ -477,7 +467,7 @@ class DocumentIntelligence:
                     return "".join(c for c in s if not unicodedata.combining(c))
 
                 matched = [str(p) for p in names if all(t in norm(p.name) for t in terms)]
-                add(matched[:50], N_("nome"), 1.1)
+                add(matched[:50], N_("common.name"), 1.1)
 
         if date_specs and dated and precise:
             # è stata chiesta una data precisa e qualcosa corrisponde: solo quei documenti…
@@ -524,10 +514,7 @@ class DocumentIntelligence:
                            f"Metadata: {({k: v for k, v in (d.get('metadata') or {}).items() if k in ('date', 'amount', 'WhereFroms', 'ContentCreationDate')})}\n"
                            f"Content: {(d.get('text') or '')[:1200]}")
         messages = [
-            {"role": "system", "content": (
-                f"Answer in {language_name()} using ONLY the documents provided (they may be in any "
-                "language). Cite sources as [n]. If the documents do not contain the answer, say so "
-                "clearly. Be concise.")},
+            {"role": "system", "content": prompts.instruction("ask.system", language=language_name())},
             {"role": "user", "content": "Documents:\n\n" + "\n\n".join(context) + f"\n\nQuestion: {question}"},
         ]
         try:
@@ -554,4 +541,4 @@ atexit.register(cleanup_temp)
 
 class CloudOnly(Exception):
     def __init__(self, path: Path) -> None:
-        super().__init__(_("{name} è solo su iCloud: scaricalo per analizzarlo", name=path.name))
+        super().__init__(_("intelligence.icloud_only_download_analyze", name=path.name))

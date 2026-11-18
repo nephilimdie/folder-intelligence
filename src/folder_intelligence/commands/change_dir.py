@@ -1,23 +1,23 @@
 from ..i18n import N_, _
 from ..intents import Intent
+from .. import vocab
 from .base import Command, CommandResult
 
 
 class ChangeDirCommand(Command):
     name = "change_dir"
     group = "sistema"
-    description = N_("Cambia la cartella di lavoro")
-    examples = (N_("vai in ~/Documents"),)
-    keywords = ("vai in", "vai nella", "cambia cartella", "spostati", "apri la cartella", "usa la cartella", "cd ",
-                "go to", "change folder", "change directory", "switch to", "open the folder", "use the folder")
+    description = N_("change_dir.changes_working_folder")
+    examples = (N_("change_dir.go_documents"),)
+    keywords = vocab.words("change_dir.keywords")
     priority = 25
 
     async def run(self, ctx, intent: Intent) -> str:
         if intent.path is None:
-            return _("Cartella attuale: {dir}. Dimmi dove andare, es. 'vai in ~/Documents'.", dir=ctx.directory)
+            return _("change_dir.current_folder_tell_me_where_go", dir=ctx.directory)
         p = ctx.resolve(intent.path)
         if not p.is_dir():
-            return _("La cartella {path} non esiste.", path=p)
+            return _("change_dir.folder_does_not_exist", path=p)
         ctx.directory = p
         ctx.pending = None
-        return CommandResult(_("Ok, ora lavoro su {path}.", path=p), {"directory": str(p)})
+        return CommandResult(_("change_dir.ok_now_working", path=p), {"directory": str(p)})

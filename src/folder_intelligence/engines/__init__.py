@@ -21,7 +21,7 @@ ENGINES: dict[str, type[EngineStrategy]] = {
 def create_strategy(name: str, **kwargs: Any) -> EngineStrategy:
     cls = ENGINES.get(name)
     if cls is None:
-        raise ValueError(_("motore sconosciuto '{name}' (disponibili: {names})", name=name, names=", ".join(ENGINES)))
+        raise ValueError(_("common.unknown_engine_available", name=name, names=", ".join(ENGINES)))
     if cls is not OllamaEngine:
         kwargs.pop("base_url", None)
     return cls(**kwargs)

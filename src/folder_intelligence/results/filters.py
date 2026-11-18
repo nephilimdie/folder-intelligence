@@ -59,9 +59,9 @@ class Filters:
         if self.year:
             parts.append(f"{self.month:02d}/{self.year}" if self.month else str(self.year))
         if self.only:
-            parts.append(_("solo in {f}", f=", ".join(self.only)))
+            parts.append(_("filters.only", f=", ".join(self.only)))
         if self.exclude:
-            parts.append(_("senza {f}", f=", ".join(self.exclude)))
+            parts.append(_("filters.without", f=", ".join(self.exclude)))
         if self.min_amount is not None and self.max_amount is not None:
             parts.append(f"{_money(self.min_amount)}–{_money(self.max_amount)}")
         elif self.min_amount is not None:
@@ -69,5 +69,5 @@ class Filters:
         elif self.max_amount is not None:
             parts.append("≤ " + _money(self.max_amount))
         if self.sort != "relevance":
-            parts.append(_("per {s}", s=_(SORT_LABELS.get(self.sort, SORT_LABELS["date"]))))
+            parts.append(_("filters.text", s=_(SORT_LABELS.get(self.sort, SORT_LABELS["date"]))))
         return " · ".join(parts)

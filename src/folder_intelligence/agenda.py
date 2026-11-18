@@ -16,16 +16,11 @@ from typing import Any
 from . import crypto
 from .audit import app_home
 from .i18n import _, lang
+from . import vocab
 
 PURPOSE = "agenda"
 _lock = threading.RLock()
 _cache: tuple[str, float, list["Item"]] | None = None   # (percorso, mtime, voci)
-
-MONTHS_SHORT = {"it": ["", "gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"],
-                "en": ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
-WEEKDAYS_SHORT = {"it": ["lun", "mar", "mer", "gio", "ven", "sab", "dom"],
-                  "en": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}
-
 
 @dataclass
 class Item:
@@ -188,16 +183,15 @@ def calendar_add(item: Item) -> str:
         uid = calendar_mac.create_event(item.text, item.when)
     except calendar_mac.CalendarError as e:
         if str(e) == "permission":
-            return _("❗ Evento non creato: concedi l'accesso a Calendario in Impostazioni di Sistema → "
-                     "Privacy e sicurezza → Automazione (Terminale → Calendario).")
-        return _("❗ Evento non creato nel Calendario: {error}", error=e)
+            return _("agenda.event_not_created_allow_access_calendar")
+        return _("agenda.calendar_event_not_created", error=e)
     with _lock:
         items = load()
         for i in items:
             if i.id == item.id:
                 i.calendar_uid = uid
         _save(items)
-    return _("📆 Evento creato nel Calendario «{name}».", name=calendar_mac.calendar_name())
+    return _("agenda.event_created_calendar", name=calendar_mac.calendar_name())
 
 
 def calendar_done(item: Item) -> None:
@@ -244,18 +238,17 @@ def format_due(when: date | datetime | None, today: date | None = None) -> str:
 
 def _format_day(d: date, today: date | None = None) -> str:
     today = today or date.today()
-    code = lang() if lang() in MONTHS_SHORT else "en"
+    months, weekdays = vocab.in_language("dates.months_short", lang()), vocab.in_language("dates.weekdays_short", lang())
     delta = (d - today).days
     if delta == 0:
-        return _("oggi")
+        return _("agenda.today")
     if delta == 1:
-        return _("domani")
+        return _("agenda.tomorrow")
     if delta == -1:
-        return _("ieri")
-    month = MONTHS_SHORT[code][d.month]
-    label = f"{d.day} {month}" if code == "it" else f"{month} {d.day}"
+        return _("agenda.yesterday")
+    label = _("agenda.day_month", day=d.day, month=months[d.month])   # "19 nov" / "Nov 19"
     if 0 < delta < 7:
-        label = f"{WEEKDAYS_SHORT[code][d.weekday()]} {label}"
+        label = f"{weekdays[d.weekday()]} {label}"
     if d.year != today.year:
         label += f" {d.year}"
     return label

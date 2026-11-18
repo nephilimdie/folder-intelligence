@@ -4,6 +4,7 @@ import re
 
 from ..i18n import N_, _
 from ..intents import Intent
+from .. import vocab
 from .base import Command, CommandResult, Request
 
 PREVIEW = 20
@@ -17,10 +18,9 @@ def _untouched(skipped) -> list[str]:
                                                                   SkipReason.NOT_ENOUGH)}
     lines = []
     if counts[SkipReason.NOT_UNDERSTOOD]:
-        lines.append(_("Non tocco altri {n} file con nomi generici: non li ho ancora letti ('indicizza la cartella' "
-                       "e riprova).", n=counts[SkipReason.NOT_UNDERSTOOD]))
+        lines.append(_("rename_files.wont_touch_other_files_generic", n=counts[SkipReason.NOT_UNDERSTOOD]))
     if counts[SkipReason.NOT_ENOUGH]:
-        lines.append(_("Non tocco {n} file di cui so troppo poco per un nome migliore (es. foto senza testo).",
+        lines.append(_("rename_files.wont_touch_files_know_too",
                        n=counts[SkipReason.NOT_ENOUGH]))
     return ["\n" + "\n".join(lines)] if lines else []
 
@@ -28,9 +28,8 @@ def _untouched(skipped) -> list[str]:
 class RenameFilesCommand(Command):
     name = "rename"
     group = "organizzazione"
-    description = N_("Rinomina i file in base al contenuto (data, tipo, emittente): prima i nomi che non dicono "
-                     "niente come IMG_1234; con 'tutti' anche gli altri. Anteprima, conferma e annulla")
-    examples = (N_("rinomina i file con nomi strani"), N_("rinomina questi risultati"))
+    description = N_("rename_files.renames_files_based_their_content_date")
+    examples = (N_("rename_files.rename_files_odd_names"), N_("rename_files.rename_these_results"))
     priority = 28
     destructive = True
     explicit_only = True
@@ -39,15 +38,14 @@ class RenameFilesCommand(Command):
                   "all": "true — rename every file, not only the ones with meaningless names"}
 
     def match(self, req: Request):
-        if not re.search(r"\b(?:rinomin\w*|rename|cambi\w* (?:il |i )?nom[ei]|dai (?:un |dei )?nom[ei]|"
-                         r"metti (?:dei )?nomi|nomi (?:sensati|migliori|chiari))", req.norm):
+        if not re.search(rf"\b(?:{vocab.alt('rename.verbs')})", req.norm):
             return None
-        results = bool(re.search(r"\b(?:quest[ie]|risultat\w*|rinominal[ie]|results?|them)\b", req.norm))
+        results = bool(re.search(rf"\b(?:{vocab.alt('rename.results')})\b", req.norm))
         return {"scope": "results" if results else None,
-                "all": bool(re.search(r"\b(?:tutti|tutte|ogni|all|every)\b", req.norm))}
+                "all": bool(re.search(rf"\b(?:{vocab.alt('rename.all')})\b", req.norm))}
 
     def preview(self, ctx, intent: Intent) -> str:
-        return _("Rinomino i file in base al contenuto (ti mostro prima i nomi nuovi)")
+        return _("rename_files.ll_rename_files_based_their_content")
 
     @staticmethod
     def _box(ctx, plan) -> None:
@@ -56,8 +54,8 @@ class RenameFilesCommand(Command):
 
         from .. import results
 
-        rs = results.ResultSet.from_paths(_("da rinominare"), [m.src for m in plan.moves], ctx.intelligence.index,
-                                          "rinomina", limit=None)
+        rs = results.ResultSet.from_paths(_("rename_files.rename"), [m.src for m in plan.moves], ctx.intelligence.index,
+                                          N_("sources.rename"), limit=None)
         for hit, move in zip(rs.hits, plan.moves):
             hit.title = "→ " + Path(move.dst).name
         ctx.last_results = rs
@@ -77,18 +75,17 @@ class RenameFilesCommand(Command):
         if not plan.moves:
             reasons = _untouched(skipped)
             if not reasons and not intent.args.get("all"):
-                reasons = ["\n" + _("I nomi sembrano già chiari; per rinominare comunque: 'rinomina tutti i file'.")]
-            return _("Niente da rinominare in {where}.", where=where) + "".join(reasons)
+                reasons = ["\n" + _("rename_files.names_already_look_clear_rename_anyway")]
+            return _("rename_files.nothing_rename", where=where) + "".join(reasons)
         ctx.pending = plan
-        lines = [_("Rinominerò SOLO questi {n} file in {where} (restano nella loro cartella):", n=len(plan),
+        lines = [_("rename_files.ll_rename_only_these_files_they", n=len(plan),
                    where=where)]
         lines += [f"  {Path(m.src).name}\n    → {Path(m.dst).name}" for m in plan.moves[:PREVIEW]]
         if len(plan) > PREVIEW:
-            lines.append(_("  … e altri {n}: l'elenco completo (con i nomi nuovi) è nel box a destra.",
+            lines.append(_("rename_files.more_full_list_new_names_box",
                            n=len(plan) - PREVIEW))
         lines += _untouched(skipped)
-        lines.append("\n" + _("Confermi la rinomina di questi {n} file? (sì/no) — potrai annullare con 'annulla "
-                               "l'ultima operazione'.", n=len(plan)))
+        lines.append("\n" + _("rename_files.confirm_renaming_these_files_yes_no", n=len(plan)))
         self._box(ctx, plan)
         return CommandResult("\n".join(lines), {"plan": {"kind": "rename", "count": len(plan),
                              "moves": [{"src": m.src, "dst": m.dst} for m in plan.moves]}})

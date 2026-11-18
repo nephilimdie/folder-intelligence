@@ -82,7 +82,7 @@ def master_key() -> bytes:
     else:
         key = _from_keyring() or _from_file()
     if len(key) != 32:
-        raise CryptoError(_("Chiave master non valida (servono 32 byte)"))
+        raise CryptoError(_("crypto.invalid_master_key_32_bytes_required"))
     return key
 
 
@@ -91,7 +91,7 @@ def key_location() -> str:
         return "variabile FI_MASTER_KEY"
     if (_home() / "master.key").exists():
         return str(_home() / "master.key")
-    return _("Portachiavi macOS (servizio '{service}')", service=SERVICE)
+    return _("crypto.macos_keychain_service", service=SERVICE)
 
 
 def encrypt_bytes(data: bytes, purpose: str) -> bytes:
@@ -101,12 +101,12 @@ def encrypt_bytes(data: bytes, purpose: str) -> bytes:
 
 def decrypt_bytes(blob: bytes, purpose: str) -> bytes:
     if not blob.startswith(MAGIC):
-        raise CryptoError(_("Formato non cifrato o sconosciuto"))
+        raise CryptoError(_("crypto.unencrypted_unknown_format"))
     nonce, ct = blob[len(MAGIC):len(MAGIC) + 12], blob[len(MAGIC) + 12:]
     try:
         return AESGCM(master_key()).decrypt(nonce, ct, purpose.encode())
     except Exception as e:  # InvalidTag
-        raise CryptoError(_("Impossibile decifrare: chiave errata o dati manomessi")) from e
+        raise CryptoError(_("crypto.unable_decrypt_wrong_key_tampered_data")) from e
 
 
 def is_encrypted_bytes(blob: bytes) -> bool:

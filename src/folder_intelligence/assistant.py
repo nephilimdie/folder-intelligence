@@ -112,7 +112,7 @@ class Assistant:
         """Scansione veloce (solo metadati), in cache per cartella."""
         root = self.resolve(path)
         if refresh or root not in self.scans:
-            self.status(_("Scansiono {root} …", root=root))
+            self.status(_("assistant.scanning", root=root))
             scan = await run_blocking(scan_directory, root, False, self.progress, self.cancel)
             for f in scan.files:
                 rule = self.classifier.rules.classify(f.path)
@@ -124,7 +124,7 @@ class Assistant:
     async def get_duplicates(self, scan: ScanResult) -> ScanResult:
         """Calcola i duplicati solo quando servono (legge i file: può richiedere tempo)."""
         if not scan.duplicates_checked:
-            self.status(_("Confronto i contenuti per trovare i duplicati …"))
+            self.status(_("assistant.comparing_contents_find_duplicates"))
             await run_blocking(compute_duplicates, scan, self.progress, self.cancel)
         return scan
 
@@ -143,7 +143,7 @@ class Assistant:
             else:
                 todo.append(f)
         if todo and self.use_ai and self.ai and await self.ai.is_available():
-            self.status(_("Classifico con AI locale ({model}) …", model=self.ai.model))
+            self.status(_("assistant.classifying_local_ai", model=self.ai.model))
             await self.classifier.classify_all(
                 [f for f in todo if not f.cloud_only], use_ai=True, ai_limit=self.ai_limit,
                 progress=self.progress)
@@ -161,13 +161,13 @@ class Assistant:
         local = [f for f in scan.files if not f.cloud_only]
         todo = sorted(local, key=lambda f: -f.modified)[: self.index_limit or None]
         if not todo:
-            return _("In {root} non ci sono file leggibili su questo Mac (sono tutti solo su iCloud).", root=scan.root)
+            return _("assistant.there_are_no_files_readable_mac", root=scan.root)
 
         async def go() -> str:
             first = await self.dispatch(Intent("index", path=scan.root))
             return first + "\n\n" + await then()
 
-        self.pending = PendingAction("index", go, _("indicizzare {root}", root=scan.root))
+        self.pending = PendingAction("index", go, _("assistant.index", root=scan.root))
         vision = bool(self.ai and self.intelligence.use_vision)
         secs = 0.0
         for f in todo:
@@ -177,16 +177,16 @@ class Assistant:
                     else "other")
             secs += INDEX_SECONDS[kind] if (vision or kind in ("pdf", "other")) else 1.0
         secs /= 2  # due analisi in parallelo
-        eta = (_("circa {n} ore", n=round(secs / 3600, 1)) if secs >= 5400
-               else _("circa {n} minuti", n=max(1, round(secs / 60))) if secs >= 90
-               else _("meno di un minuto e mezzo"))
-        of_total = _(" (su {total})", total=len(local)) if len(local) > len(todo) else ""
-        lines = [_("Per {why} devo prima leggere il contenuto dei file di {root}.", why=why, root=scan.root),
-                 _("Analizzerei i {n} file più recenti{of_total}: {eta}. Tutto resta sul Mac e l'indice è cifrato.",
+        eta = (_("assistant.about_hours", n=round(secs / 3600, 1)) if secs >= 5400
+               else _("assistant.about_minutes", n=max(1, round(secs / 60))) if secs >= 90
+               else _("assistant.less_than_minute_half"))
+        of_total = _("assistant.text", total=len(local)) if len(local) > len(todo) else ""
+        lines = [_("assistant.first_need_read_content_files", why=why, root=scan.root),
+                 _("assistant.would_analyze_most_recent_files_everything",
                    n=len(todo), of_total=of_total, eta=eta)]
         if scan.cloud_only_count:
-            lines.append(_("⛅ {n} file solo su iCloud verranno saltati.", n=scan.cloud_only_count))
-        lines.append("\n" + _("Vuoi che li legga ora? (sì/no)"))
+            lines.append(_("assistant.icloud_only_files_will_skipped", n=scan.cloud_only_count))
+        lines.append("\n" + _("assistant.do_want_me_read_them_now"))
         return "\n".join(lines)
 
     async def sync_mcp(self, root: Path) -> str:
@@ -197,19 +197,19 @@ class Assistant:
         docs = [d for d in (index.get(p) for p in index.under(root)) if d]
         res = await self.mcp.sync_folder(root, docs)
         if res["error"]:
-            return _("❗ Memoria MCP: {error} (i dati restano comunque nell'indice locale cifrato).",
+            return _("assistant.mcp_memory_data_still_encrypted_local",
                      error=res["error"])
-        what = (_("inventario senza contenuti") if res["mode"] == "sealed"
-                else _("{n} voci con riassunti ripuliti dai dati personali", n=res["written"]))
-        return _("🔐 Memoria MCP aggiornata ({what}, namespace {ns}).", what=what, ns=self.mcp.namespace)
+        what = (_("assistant.inventory_without_contents") if res["mode"] == "sealed"
+                else _("assistant.entries_summaries_cleaned_personal_data", n=res["written"]))
+        return _("assistant.mcp_memory_updated_namespace", what=what, ns=self.mcp.namespace)
 
     def skipped_note(self, scan: ScanResult) -> str:
         unread = [e for e in scan.errors if "timeout" in e]
         notes = []
         if scan.cloud_only_count:
-            notes.append(_("⛅ {n} file solo su iCloud non controllati", n=scan.cloud_only_count))
+            notes.append(_("assistant.icloud_only_files_not_checked", n=scan.cloud_only_count))
         if unread:
-            notes.append(_("⏳ {n} file non leggibili (bloccati dalla sincronizzazione), saltati", n=len(unread)))
+            notes.append(_("assistant.unreadable_files_locked_syncing_skipped", n=len(unread)))
         return ("\n" + "\n".join(notes)) if notes else ""
 
     def invalidate(self) -> None:
@@ -295,23 +295,23 @@ class Assistant:
         labels = [describe_step(s, self.registry) for s in steps]
         out: list[str] = []
         if not offset:
-            out.append(_("🧭 Farò, in ordine:") + "\n" + "\n".join(f"  {i}. {lbl}" for i, lbl in enumerate(labels, 1)))
+            out.append(_("assistant.will_do_order") + "\n" + "\n".join(f"  {i}. {lbl}" for i, lbl in enumerate(labels, 1)))
         results: list[dict[str, Any]] = []
         for i, step in enumerate(steps):
             if self.cancel.is_set():
                 break
             n = f"{i + 1}/{len(steps)}" if not offset else "→"
-            self.status(_("Passo {n}: {label} …", n=n, label=labels[i]))
+            self.status(_("assistant.step", n=n, label=labels[i]))
             res = await self.run_intent(step)
             out.append(f"── {n} · {labels[i]}\n{res}")
             results.append(res.data)
             if res.data.get("cancelled") or res.data.get("error"):
                 if i < len(steps) - 1:
-                    out.append(_("Mi fermo qui: i passi successivi non sono stati eseguiti."))
+                    out.append(_("assistant.stopping_here_following_steps_were_not"))
                 break
             if self.pending is not None and i < len(steps) - 1:
                 self.plan_rest = steps[i + 1:]
-                note = _("Dopo la tua risposta proseguo con: {steps}.", steps=", ".join(labels[i + 1:]))
+                note = _("assistant.after_answer_will_continue", steps=", ".join(labels[i + 1:]))
                 # la domanda (sì/no) deve restare l'ultima riga: la nota va subito prima
                 lines = out[-1].splitlines()
                 q = max((k for k, line in enumerate(lines) if is_question(line)), default=len(lines))
@@ -334,13 +334,12 @@ class Assistant:
         try:
             reply = await self.dispatch(intent)
         except Cancelled:
-            reply = CommandResult(_("🛑 Interrotto. Nessun file è stato modificato."), {"cancelled": True})
+            reply = CommandResult(_("common.interrupted_no_file_was_modified"), {"cancelled": True})
         except NotADirectoryError as e:
             reply = CommandResult(str(e), {"error": "not_a_directory"})
         except PermissionError as e:
             reply = CommandResult(
-                _("Permesso negato: {what}. Su macOS concedi 'Accesso completo al disco' al Terminale "
-                  "(Impostazioni → Privacy e sicurezza).", what=e.filename or e), {"error": "permission_denied"})
+                _("assistant.permission_denied_macos_grant_full_disk", what=e.filename or e), {"error": "permission_denied"})
         return reply
 
     def globally_indexed(self, root: Path) -> bool:

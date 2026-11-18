@@ -6,10 +6,10 @@ from ..documents import DocumentKind
 from ..i18n import N_, _
 
 LABELS = {
-    DocumentKind.RECEIPT: N_("Scontrino"), DocumentKind.INVOICE: N_("Fattura"), DocumentKind.BILL: N_("Bolletta"),
-    DocumentKind.BANK_STATEMENT: N_("Estratto conto"), DocumentKind.PAYSLIP: N_("Busta paga"),
-    DocumentKind.CONTRACT: N_("Contratto"), DocumentKind.TICKET: N_("Biglietto"),
-    DocumentKind.ID_DOCUMENT: N_("Documento d'identità"), DocumentKind.LETTER: N_("Lettera"),
+    DocumentKind.RECEIPT: N_("kind_labels.receipt"), DocumentKind.INVOICE: N_("kind_labels.invoice"), DocumentKind.BILL: N_("kind_labels.bill"),
+    DocumentKind.BANK_STATEMENT: N_("kind_labels.bank_statement"), DocumentKind.PAYSLIP: N_("kind_labels.payslip"),
+    DocumentKind.CONTRACT: N_("kind_labels.contract"), DocumentKind.TICKET: N_("kind_labels.ticket"),
+    DocumentKind.ID_DOCUMENT: N_("kind_labels.id_document"), DocumentKind.LETTER: N_("kind_labels.letter"),
 }
 
 

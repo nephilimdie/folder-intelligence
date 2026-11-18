@@ -199,10 +199,9 @@ class LlamaCppEngine(EngineStrategy):
 
     def why_unavailable(self, capability: str = TEXT) -> str:
         if not self.installed():
-            return _("llama.cpp non installato: pip install llama-cpp-python")
+            return _("llamacpp.llama_cpp_not_installed_pip_install")
         model = self.model_for(capability)
-        return _("modello '{model}' non trovato come file GGUF (scaricalo con `ollama pull {model}` "
-                 "o indica il percorso di un file .gguf)", model=model)
+        return _("llamacpp.model_not_found_gguf_file_download", model=model)
 
     def describe(self) -> dict[str, Any]:
         d = super().describe()
@@ -286,8 +285,7 @@ class LlamaCppEngine(EngineStrategy):
     @staticmethod
     def _oom_error(name: str) -> OutOfMemory:
         return OutOfMemory(
-            _("memoria GPU insufficiente per caricare {name} con llama.cpp. Chiudi altre app pesanti "
-              "o controlla i modelli tenuti in memoria da Ollama (`ollama ps`), oppure usa --engine ollama.",
+            _("llamacpp.not_enough_gpu_memory_load_llama",
               name=name))
 
     async def _run(self, name: str, embedding: bool, fn) -> Any:

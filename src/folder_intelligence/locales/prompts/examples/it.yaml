@@ -1,0 +1,9 @@
+# Esempi in italiano per i prompt dei modelli (uniti a quelli delle altre lingue).
+router:
+  - '"quanto spazio occupano i doppioni in Scaricati e poi fammi un report json" → {"steps": [{"command": "duplicates", "path": "Downloads"}, {"command": "export", "path": "Downloads", "args": {"format": "json"}}], "reply": ""}'
+  - '"annulla l''ultima cosa che hai fatto" → {"steps": [{"command": "undo"}], "reply": ""}'
+  - '"cosa dice il contratto di affitto?" → {"steps": [{"command": "ask", "args": {"query": "cosa dice il contratto di affitto?"}}], "reply": ""}'
+  - '[active search «carta di identità»] "mi cerchi un documento che sia recente?" → {"steps": [{"command": "refine_results", "args": {"text": "che sia recente"}}], "reply": ""}'
+  - '[active search «carta di identità»] "e la patente?" → {"steps": [{"command": "search", "args": {"query": "patente"}}], "reply": ""}'
+  - '"nuova ricerca: bollette della luce" → {"steps": [{"command": "search", "args": {"query": "bollette della luce"}}], "reply": ""}'
+  - '"aggiungi l''etichetta da-verificare ai file duplicati" → {"steps": [{"command": "duplicates"}, {"command": "results_to_finder", "args": {"name": "da-verificare", "of": "duplicates"}}], "reply": ""}'

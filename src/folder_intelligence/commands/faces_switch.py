@@ -4,6 +4,7 @@ import re
 
 from ..i18n import N_, _
 from ..intents import Intent
+from .. import vocab
 from .base import Command, Request
 
 
@@ -13,44 +14,39 @@ def enable_question(ctx) -> str:
 
     async def go() -> str:
         ctx.people.enable(True)
-        return _("✅ Riconoscimento dei volti attivo. Le foto già indicizzate vengono analizzate nelle pause; "
-                 "quando trovo la stessa persona in più foto ti chiedo chi è. Per cancellare tutto: 'cancella i "
-                 "dati dei volti'.")
+        return _("faces_switch.face_recognition_photos_already_indexed_are")
 
-    ctx.pending = PendingAction("faces", go, _("attivare il riconoscimento dei volti"))
+    ctx.pending = PendingAction("faces", go, _("faces_switch.turn_face_recognition_2"))
     return "\n".join([
-        _("Il riconoscimento dei volti trova la stessa persona (o lo stesso cane o gatto) in più foto, così puoi "
-          "cercare 'foto di Marco' o 'foto con Marco e Giulia'."),
-        _("Tutto avviene sul Mac: le impronte dei volti restano nell'indice cifrato e nessuno viene riconosciuto "
-          "per nome finché non sei tu a dirlo (anche scegliendo dai Contatti)."),
-        _("Al primo uso scarico due modelli open source di OpenCV (circa 40 MB, verificati)."),
-        "", _("Lo attivo? (sì/no)")])
+        _("faces_switch.face_recognition_finds_same_person_same"),
+        _("faces_switch.everything_happens_mac_face_prints_stay"),
+        _("faces_switch.first_use_download_two_open_source"),
+        "", _("faces_switch.shall_turn_yes_no")])
 
 
 class FacesSwitchCommand(Command):
     name = "faces_switch"
     group = "ricerca"
     needs_folder = False
-    description = N_("Attiva, spegne o cancella il riconoscimento dei volti nelle foto")
-    examples = (N_("attiva il riconoscimento dei volti"), N_("cancella i dati dei volti"))
+    description = N_("faces_switch.turns_face_recognition_photos_off_deletes")
+    examples = (N_("faces_switch.turn_face_recognition"), N_("faces_switch.delete_face_data"))
     priority = 20
     explicit_only = True
     params = ("action",)
-    _FACES = r"(?:riconoscimento (?:dei volti|facciale|delle persone)|face recognition|volti)"
+    _FACES = rf"(?:{vocab.alt('faces.feature')})"
 
     def match(self, req: Request):
-        if re.search(r"\b(?:cancella|elimina|dimentica|delete|forget)\b.*\b(?:dati dei volti|volti|faces|face data)",
-                     req.norm):
+        if re.search(rf"\b(?:{vocab.alt('faces.forget')})\b.*\b(?:{vocab.alt('faces.data')})", req.norm):
             return {"action": "forget"}
-        if re.search(rf"\b(?:attiva|abilita|accendi|enable|turn on)\b.*{self._FACES}", req.norm):
+        if re.search(rf"\b(?:{vocab.alt('faces.on')})\b.*{self._FACES}", req.norm):
             return {"action": "on"}
-        if re.search(rf"\b(?:disattiva|spegni|disabilita|disable|turn off)\b.*{self._FACES}", req.norm):
+        if re.search(rf"\b(?:{vocab.alt('faces.off')})\b.*{self._FACES}", req.norm):
             return {"action": "off"}
         return None
 
     def preview(self, ctx, intent: Intent) -> str:
-        return {"on": _("Attivo il riconoscimento dei volti"), "off": _("Spengo il riconoscimento dei volti"),
-                "forget": _("Cancello i dati dei volti")}.get(intent.args.get("action"), _(self.description))
+        return {"on": _("faces_switch.ll_turn_face_recognition"), "off": _("faces_switch.ll_turn_off_face_recognition"),
+                "forget": _("faces_switch.ll_delete_face_data")}.get(intent.args.get("action"), _(self.description))
 
     async def run(self, ctx, intent: Intent) -> str:
         from ..assistant import PendingAction
@@ -60,12 +56,11 @@ class FacesSwitchCommand(Command):
             return enable_question(ctx)
         if action == "off":
             ctx.people.enable(False)
-            return _("Riconoscimento dei volti spento: non cerco più volti nelle foto nuove. I nomi già dati restano; "
-                     "per cancellarli: 'cancella i dati dei volti'.")
+            return _("faces_switch.face_recognition_off_no_longer_look")
 
         async def forget() -> str:
             n = ctx.people.forget_all()
-            return _("🗑 Cancellati {n} volti e tutti i nomi. Le foto non sono state toccate.", n=n)
+            return _("faces_switch.deleted_faces_all_names_photos_were", n=n)
 
-        ctx.pending = PendingAction("forget_faces", forget, _("cancellare i dati dei volti"))
-        return _("Cancello tutte le impronte dei volti e i nomi che hai dato (le foto restano). Procedo? (sì/no)")
+        ctx.pending = PendingAction("forget_faces", forget, _("faces_switch.delete_face_data_2"))
+        return _("faces_switch.ll_delete_all_face_prints_names")

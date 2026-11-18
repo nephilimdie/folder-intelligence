@@ -8,10 +8,10 @@ from .. import shell
 from .base import ExtractContext, Extraction, Extractor
 
 def frame_prompt() -> str:
+    from .. import prompts
     from ..i18n import language_name
 
-    return (f"This is a frame from a video. Describe the scene in {language_name()} in 1-2 sentences: "
-            "place, subjects, activity. Do not identify people by name.")
+    return prompts.instruction("vision.video_frame", language=language_name())
 
 
 class MediaExtractor(Extractor):

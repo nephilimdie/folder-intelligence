@@ -7,25 +7,25 @@ from pathlib import Path
 from .. import results
 from ..models import format_size
 from ..results import MAX_HITS
+from .. import vocab
 from .base import Command, CommandResult, Request
 
 
 class SearchCommand(Command):
     name = "search"
     group = "ricerca"
-    description = N_("Cerca file per nome, contenuto e significato (anche immagini e PDF analizzati)")
-    examples = (N_("cerca la ricevuta dell'hotel di Roma"), N_("trova le foto della spiaggia"))
+    description = N_("search.searches_files_name_content_meaning_including")
+    examples = (N_("common.search_receipt_hotel_rome"), N_("search.find_beach_photos"))
     priority = 40
     params = ("query",)
 
     def match(self, req: Request):
-        m = req.search(r"\b(?:cerca|trova|trovami|cercami|(?:mi\s+)?(?:cerchi|trovi)|dove (?:e|sono|si trova|ho messo)|mostrami|file che parlano di|"
-                       r"search(?: for)?|find(?: me)?|look for|where (?:is|are|did i put)|show me|files about)"
-                       r"\s+(?:i |il |lo |la |le |gli |l'|the |my |a |an )?(?:files?\s+)?(.+)")
-        if not m or req.has("duplicat"):
+        m = req.search(rf"\b(?:{vocab.alt('search.verbs')})\s+(?:(?:{vocab.alt('search.articles')})(?:\s+|(?<=')))?"
+                       rf"(?:(?:{vocab.alt('search.files')})\s+)?(.+)")
+        if not m or req.has(*vocab.words("duplicates.words")):
             return None
-        query = re.sub(r"\b(nella|in|sulla|dentro|inside)\s+(la\s+|the\s+)?(cartella|folder).*$", "",
-                       m.group(1)).strip(" ?.!")
+        query = re.sub(rf"\b({vocab.alt('search.folder_suffix')})\s+(?:(?:{vocab.alt('search.folder_article')})\s+)?"
+                       rf"({vocab.alt('common.folder')}).*$", "", m.group(1)).strip(" ?.!")
         return {"query": query}
 
     async def run(self, ctx, intent: Intent) -> str:
@@ -33,7 +33,7 @@ class SearchCommand(Command):
 
         query = without_owner(str(intent.args.get("query", "")).strip())
         if not query:
-            return _("Cosa devo cercare? Es. 'cerca fattura' o 'cerca le foto del mare'.")
+            return _("search.what_should_search_search_invoice_search")
         # cartella nominata ("cerca … in Documenti") → solo lì; altrimenti ovunque: tutte le cartelle
         # indicizzate + Spotlight nella home (la cartella di lavoro non fa da confine)
         explicit = intent.path is not None
@@ -49,15 +49,14 @@ class SearchCommand(Command):
 
         if not hits and not quick:
             q = await ctx.require_index(scan, lambda: self.run(ctx, intent),
-                                        _("cercare dentro documenti, PDF e immagini"))
+                                        _("search.search_inside_documents_pdfs_images"))
             if q:
-                return _("Nessun file ha '{query}' nel nome.", query=query) + "\n" + q
+                return _("search.no_file_has_its_name", query=query) + "\n" + q
             indexed = ctx.intelligence.index.stats(scan.root)["documents"]
             readable = sum(1 for f in scan.files if not f.cloud_only)
-            msg = _("Nessun file pertinente per '{query}' in {root}.", query=query, root=scan.root)
+            msg = _("search.no_relevant_files", query=query, root=scan.root)
             if readable > indexed:
-                msg += "\n" + _("Ho letto il contenuto di {n} file su {total}: scrivi 'indicizza la cartella' "
-                                "per cercare anche negli altri.", n=indexed, total=readable)
+                msg += "\n" + _("search.have_read_content_files_out_type", n=indexed, total=readable)
             return CommandResult(msg, {"query": query, "root": str(scan.root), "items": [],
                                        "indexed": indexed, "readable": readable})
 
@@ -65,7 +64,7 @@ class SearchCommand(Command):
             {"path": h.path, "score": round(h.score, 4), "matched_by": list(dict.fromkeys(h.sources)),
              "snippet": h.snippet, **{k: (h.doc or {}).get(k) for k in ("title", "description", "category", "tags")}}
             for h in hits], "by_type": [str(f.path) for f in quick]}
-        lines = [_("Risultati per '{query}':", query=query)]
+        lines = [_("search.results", query=query)]
         for i, h in enumerate(hits[:15], 1):
             d = h.doc or {}
             label = d.get("title") or d.get("name") or h.path.rsplit("/", 1)[-1]
@@ -75,13 +74,12 @@ class SearchCommand(Command):
                 lines.append(f"    {d['description'][:160]}")
             elif h.snippet:
                 lines.append(f"    …{h.snippet}…")
-            lines.append(_("    trovato per: {sources}", sources=", ".join(_(s) for s in dict.fromkeys(h.sources))))
+            lines.append(_("search.found", sources=", ".join(_(s) for s in dict.fromkeys(h.sources))))
         for f in quick[: max(0, 25 - len(hits))]:
             lines.append(f"  {format_size(f.size_bytes):>9}  {self.rel(f.path, scan.root)}")
         if not ctx.intelligence.index.stats(scan.root)["documents"]:
             # niente domanda (i risultati ci sono già): solo un suggerimento
-            lines.append("\n" + _("Il contenuto dei file di {root} non è ancora stato letto: scrivi 'indicizza la "
-                                   "cartella' per cercare anche dentro di loro.", root=scan.root))
+            lines.append("\n" + _("search.content_files_has_not_been_read", root=scan.root))
         # i risultati diventano un oggetto della sessione: riquadro, filtri a parole, Finder, salvataggio
         if hits:
             rs = results.ResultSet.from_search(query, scan.root if explicit else None, hits, ctx.intelligence.index)
@@ -89,6 +87,6 @@ class SearchCommand(Command):
             results.remember_query(query, rs.root, len(rs.hits))
             data["results"] = rs.to_dict()
             data["open_results"] = not ctx.pending  # se c'è una domanda in sospeso, prima quella
-            data["summary"] = _("🔎 {n} file per «{query}» → Risultati {box} (F4 per selezionarlo).",
+            data["summary"] = _("search.files_results_f4_select",
                                 n=len(rs.hits), query=query, box=len(ctx.shared.get("result_sets", [])))
         return CommandResult("\n".join(lines), data)

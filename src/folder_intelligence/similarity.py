@@ -116,7 +116,7 @@ def parse_bmp_gray(data: bytes) -> list[list[float]]:
     height = int.from_bytes(data[22:26], "little", signed=True)
     bpp = int.from_bytes(data[28:30], "little")
     if bpp not in (24, 32):
-        raise ValueError(_("BMP a {bpp} bit non supportato", bpp=bpp))
+        raise ValueError(_("similarity.bit_bmp_not_supported", bpp=bpp))
     step = bpp // 8
     row_size = ((bpp * width + 31) // 32) * 4
     rows = []
@@ -150,7 +150,7 @@ def image_dhash(path: Path, tmpdir: str) -> int | None:
         r = subprocess.run(["sips", "-s", "format", "bmp", "-z", "8", "9", str(path), "--out", out],
                            capture_output=True, timeout=30)
         if r.returncode or not os.path.exists(out):
-            raise ValueError(_("immagine non leggibile"))
+            raise ValueError(_("similarity.unreadable_image"))
         with open(out, "rb") as f:
             return dhash_from_gray(parse_bmp_gray(f.read()))
     finally:
@@ -191,12 +191,12 @@ def _image_groups(images: list[FileInfo], hashes: dict[str, int], threshold: int
         files.insert(0, keep)
         kh = hashes[str(keep.path)]
         dists = {str(f.path): hamming(kh, hashes[str(f.path)]) for f in files[1:]}
-        details = {p: (_("praticamente identica") if d <= 2 else _("differenza {d}/64", d=d))
+        details = {p: (_("similarity.practically_identical") if d <= 2 else _("similarity.difference_64", d=d))
                    for p, d in dists.items()}
-        details[str(keep.path)] = _("⭐ qualità migliore")
+        details[str(keep.path)] = _("similarity.best_quality")
         worst = max(dists.values()) if dists else 0
-        reason = _("foto praticamente identiche") if worst <= 2 else _("foto molto simili") if worst <= STRICT \
-            else _("foto simili (stessa scena, ritagli o modifiche)")
+        reason = _("similarity.practically_identical_photos") if worst <= 2 else _("similarity.very_similar_photos") if worst <= STRICT \
+            else _("similarity.similar_photos_same_scene_crops_edits")
         groups.append(SimilarGroup("foto", files, reason, 1 - worst / 64, keep, details))
     return groups
 
@@ -300,12 +300,12 @@ def _document_groups(docs: list[FileInfo], texts: dict[str, str],
         contained = k / min(na, nb)
         if jacc >= TEXT_SIMILAR:
             uf.union(a, b)
-            notes[(a, b)] = _("testo identico") if jacc > 0.97 else _("testo uguale al {pct}%", pct=round(jacc * 100))
+            notes[(a, b)] = _("similarity.identical_text") if jacc > 0.97 else _("similarity.text_same", pct=round(jacc * 100))
             kinds_of[(a, b)] = "text"
             scores[(a, b)] = jacc
         elif contained >= TEXT_CONTAINED and min(na, nb) >= MIN_CONTAINED:
             uf.union(a, b)
-            notes[(a, b)] = _("uno contiene l'altro (bozza/estratto)")
+            notes[(a, b)] = _("similarity.one_contains_other_draft_excerpt")
             kinds_of[(a, b)] = "contains"
             scores[(a, b)] = contained * 0.9
 
@@ -332,7 +332,7 @@ def _document_groups(docs: list[FileInfo], texts: dict[str, str],
                 if pair in notes or different_text(a, b):
                     continue
                 uf.union(a, b)
-                notes[pair] = _("versioni dello stesso documento (dal nome)")
+                notes[pair] = _("similarity.versions_same_document_name")
                 kinds_of[pair] = "name"
                 scores[pair] = 0.6
 
@@ -345,20 +345,20 @@ def _document_groups(docs: list[FileInfo], texts: dict[str, str],
         kinds = {kinds_of[k] for k in pair_notes}
         if kinds == {"text"}:
             low = min(scores[k] for k in pair_notes)
-            reasons = [_("testo identico") if low > 0.97 else _("testo uguale al {pct}% o più", pct=round(low * 100))]
+            reasons = [_("similarity.identical_text") if low > 0.97 else _("similarity.text_more_same", pct=round(low * 100))]
         elif kinds == {"name"}:
-            reasons = [_("versioni dello stesso documento (dal nome)")]
+            reasons = [_("similarity.versions_same_document_name")]
         elif kinds == {"contains"}:
-            reasons = [_("un documento contiene l'altro (bozza/estratto/aggiornamento)")]
+            reasons = [_("similarity.one_document_contains_other_draft_excerpt")]
         else:
-            reasons = [_("stesso documento in versioni o formati diversi")]
-        details = {str(keep.path): _("⭐ il più recente")}
+            reasons = [_("similarity.same_document_different_versions_formats")]
+        details = {str(keep.path): _("similarity.most_recent")}
         for (a, b), note in pair_notes.items():
             for p in (a, b):
                 if p != str(keep.path):
                     details.setdefault(p, note)
         score = max((scores[k] for k in pair_notes), default=0.5)
-        groups.append(SimilarGroup("documenti", files, reasons[0] if reasons else _("documenti simili"),
+        groups.append(SimilarGroup("documenti", files, reasons[0] if reasons else _("similarity.similar_documents"),
                                    score, keep, details))
     return groups
 
@@ -410,7 +410,7 @@ def find_similar(files: list[FileInfo], index: Any = None, kind: str = "all", th
             index.set_fingerprints(new)
         result.images_checked = len(hashes)
         if progress:
-            progress("compare", 0, None, _("confronto le impronte"))
+            progress("compare", 0, None, _("similarity.comparing_fingerprints"))
         result.groups += _image_groups(images, hashes, threshold, cancel)
 
     if kind in ("all", "documents"):
@@ -419,7 +419,7 @@ def find_similar(files: list[FileInfo], index: Any = None, kind: str = "all", th
         result.documents_checked = len(docs)
         result.documents_not_indexed = sum(1 for f in docs if str(f.path) not in texts)
         if progress:
-            progress("compare", 0, None, _("confronto i documenti"))
+            progress("compare", 0, None, _("similarity.comparing_documents"))
         result.groups += _document_groups(docs, texts, cancel)
 
     result.groups.sort(key=lambda g: (-len(g.files), -g.score))

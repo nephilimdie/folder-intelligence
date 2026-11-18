@@ -13,25 +13,18 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
+from . import vocab
 
-MONTHS = {
-    # italiano
-    "gennaio": 1, "febbraio": 2, "marzo": 3, "aprile": 4, "maggio": 5, "giugno": 6, "luglio": 7,
-    "agosto": 8, "settembre": 9, "ottobre": 10, "novembre": 11, "dicembre": 12,
-    "gen": 1, "feb": 2, "mar": 3, "apr": 4, "mag": 5, "giu": 6, "lug": 7, "ago": 8, "set": 9,
-    "ott": 10, "nov": 11, "dic": 12,
-    # inglese
-    "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6, "july": 7,
-    "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
-    "jan": 1, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9, "oct": 10, "dec": 12,
-}
-MONTH_NAMES_IT = ["", "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto",
-                  "settembre", "ottobre", "novembre", "dicembre"]
-MONTH_NAMES_EN = ["", "january", "february", "march", "april", "may", "june", "july", "august",
-                  "september", "october", "november", "december"]
-WEEKDAYS = {"lunedi": 0, "martedi": 1, "mercoledi": 2, "giovedi": 3, "venerdi": 4, "sabato": 5, "domenica": 6,
-            "monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3, "friday": 4, "saturday": 5, "sunday": 6}
-_MONTH_RE = "|".join(sorted(MONTHS, key=len, reverse=True))
+MONTHS = vocab.table("dates.months")            # nomi e abbreviazioni dei mesi di ogni lingua → numero
+WEEKDAYS = vocab.table("dates.weekdays")        # giorni della settimana → 0 (lunedì) … 6
+
+
+def _by_length(words) -> str:
+    """Alternativa con le voci più lunghe prima ("dopodomani" prima di "domani")."""
+    return "|".join(sorted(words, key=len, reverse=True))
+
+
+_MONTH_RE = _by_length(MONTHS)
 
 
 def _norm(text: str) -> str:
@@ -49,6 +42,14 @@ class DateSpec:
     matched: str = ""                           # il pezzo di frase riconosciuto
 
 
+def _month_names(m: int) -> list[str]:
+    """Il nome completo del mese in ogni lingua ("marzo", "march")."""
+    from .i18n import SUPPORTED
+
+    names = (vocab.in_language("dates.month_names", code) or [] for code in SUPPORTED)
+    return list(dict.fromkeys(n[m] for n in names if len(n) > m and n[m]))
+
+
 def _day(y: int, m: int, d: int, matched: str) -> DateSpec | None:
     try:
         dt = date(y, m, d)
@@ -56,8 +57,8 @@ def _day(y: int, m: int, d: int, matched: str) -> DateSpec | None:
         return None
     dd, mm = f"{d:02d}", f"{m:02d}"
     return DateSpec(dt, dt, "day", matched=matched,
-                    phrases=[f"{dd} {mm} {y}", f"{y} {mm} {dd}", f"{d} {MONTH_NAMES_IT[m]} {y}",
-                             f"{d} {MONTH_NAMES_EN[m]} {y}", f"{MONTH_NAMES_EN[m]} {d} {y}"],
+                    phrases=[f"{dd} {mm} {y}", f"{y} {mm} {dd}",
+                             *(p for name in _month_names(m) for p in (f"{d} {name} {y}", f"{name} {d} {y}"))],
                     name_patterns=[f"{dd}-{mm}-{y}", f"{y}-{mm}-{dd}", f"{y}{mm}{dd}", f"{dd}{mm}{y}",
                                    f"{y}.{mm}.{dd}", f"{dd}.{mm}.{y}", f"{dd}_{mm}_{y}", f"{y}_{mm}_{dd}"])
 
@@ -68,10 +69,9 @@ def _month(y: int, m: int, matched: str) -> DateSpec | None:
     mm = f"{m:02d}"
     last = calendar.monthrange(y, m)[1]
     return DateSpec(date(y, m, 1), date(y, m, last), "month", matched=matched,
-                    phrases=[f"{mm} {y}", f"{y} {mm}", f"{MONTH_NAMES_IT[m]} {y}", f"{MONTH_NAMES_EN[m]} {y}"],
+                    phrases=[f"{mm} {y}", f"{y} {mm}", *(f"{name} {y}" for name in _month_names(m))],
                     name_patterns=[f"{mm}-{y}", f"{y}-{mm}", f"{mm}_{y}", f"{y}_{mm}", f"{y}{mm}",
-                                   f"{MONTH_NAMES_IT[m]}_{y}", f"{MONTH_NAMES_IT[m]} {y}",
-                                   f"{MONTH_NAMES_EN[m]}_{y}", f"{MONTH_NAMES_EN[m]} {y}"])
+                                   *(p for name in _month_names(m) for p in (f"{name}_{y}", f"{name} {y}"))])
 
 
 def query_dates(text: str) -> list[DateSpec]:
@@ -93,7 +93,7 @@ def query_dates(text: str) -> list[DateSpec]:
         # march 31, 2024
         (rf"\b({_MONTH_RE})\.?\s+(\d{{1,2}}),?\s+(\d{{4}})\b", lambda m: _day(int(m[3]), MONTHS[m[1]], int(m[2]), m[0])),
         # marzo 2024 · march 2024
-        (rf"\b({_MONTH_RE})\.?\s+(?:del\s+|of\s+)?(\d{{4}})\b", lambda m: _month(int(m[2]), MONTHS[m[1]], m[0])),
+        (rf"\b({_MONTH_RE})\.?\s+(?:(?:{vocab.alt('dates.of')})\s+)?(\d{{4}})\b", lambda m: _month(int(m[2]), MONTHS[m[1]], m[0])),
         # 03/2024 · 03-2024 · 2024-03
         (r"\b(\d{1,2})[/\-](\d{4})\b", lambda m: _month(int(m[2]), int(m[1]), m[0])),
         (r"\b(\d{4})[/\-](\d{1,2})\b", lambda m: _month(int(m[1]), int(m[2]), m[0])),
@@ -117,8 +117,7 @@ def strip_dates(text: str, specs: list[DateSpec]) -> str:
 
 
 # --------------------------------------------------------------------- scadenze
-_RELATIVE = {"oggi": 0, "today": 0, "domani": 1, "tomorrow": 1, "dopodomani": 2,
-             "day after tomorrow": 2, "ieri": -1, "yesterday": -1}
+_RELATIVE = vocab.table("dates.relative")       # oggi 0, domani 1, ieri -1…
 
 
 def parse_due(text: str, today: date | None = None) -> tuple[date | None, str]:
@@ -133,18 +132,19 @@ def parse_due(text: str, today: date | None = None) -> tuple[date | None, str]:
         # rimuove la data dal testo originale (stesse posizioni: _norm non cambia le lunghezze
         # per i caratteri latini comuni) e le preposizioni rimaste ("entro", "il", "on", "by")
         s = original[: m.start()] + original[m.end():]
-        s = re.sub(r"\s+(entro|per|il|lo|la|di|del|on|by|for|at|the)\s*$", "", s.strip(), flags=re.I)
-        s = re.sub(r"^\s*(entro|per|il|on|by)\s+", "", s, flags=re.I)
+        s = re.sub(rf"\s+({vocab.alt('dates.trailing_words')})\s*$", "", s.strip(), flags=re.I)
+        s = re.sub(rf"^\s*({vocab.alt('dates.leading_words')})\s+", "", s, flags=re.I)
         return re.sub(r"\s{2,}", " ", s).strip(" ,.")
 
-    m = re.search(r"\b(day after tomorrow|dopodomani|domani|tomorrow|oggi|today|ieri|yesterday)\b", t)
+    m = re.search(rf"\b({_by_length(_RELATIVE)})\b", t)
     if m:
         return today + timedelta(days=_RELATIVE[m[1]]), cut(m)
-    m = re.search(r"\b(?:tra|fra|in)\s+(\d{1,3})\s+(giorni|giorno|days|day|settimane|settimana|weeks|week)\b", t)
+    weeks = vocab.words("dates.weeks")
+    m = re.search(rf"\b(?:{vocab.alt('dates.in')})\s+(\d{{1,3}})\s+({_by_length(vocab.words('dates.days') + weeks)})\b", t)
     if m:
-        n = int(m[1]) * (7 if m[2].startswith(("settiman", "week")) else 1)
+        n = int(m[1]) * (7 if m[2] in weeks else 1)
         return today + timedelta(days=n), cut(m)
-    m = re.search(r"\b(?:(?:il|la|on|next|prossimo|prossima)\s+)?(" + "|".join(WEEKDAYS) + r")\b", t)
+    m = re.search(rf"\b(?:(?:{vocab.alt('dates.weekday_prefix')})\s+)?({_by_length(WEEKDAYS)})\b", t)
     if m:
         delta = (WEEKDAYS[m[1]] - today.weekday()) % 7 or 7
         return today + timedelta(days=delta), cut(m)
@@ -177,7 +177,7 @@ def parse_due(text: str, today: date | None = None) -> tuple[date | None, str]:
 
 # --------------------------------------------------------------------- orari
 _TIME_RE = re.compile(
-    r"\b(?:alle|alle ore|ore|verso le|at|by|around)\s+(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?(?!\s*(?:/|-|\d))"
+    rf"\b(?:{vocab.alt('dates.time_prefix')})\s+(\d{{1,2}})(?:[:.](\d{{2}}))?\s*(am|pm|a\.m\.|p\.m\.)?(?!\s*(?:/|-|\d))"
     r"|\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b", re.I)
 
 
@@ -202,10 +202,8 @@ def parse_time(text: str) -> tuple[time | None, str]:
 DEFAULT_DUE_HOURS = 6
 
 
-_PART_OF_DAY = re.compile(r"\b(?:in\s+|di\s+|nel(?:la)?\s+|in the\s+)?(stamattina|stasera|stanotte|mattina|mattino|"
-                          r"pomeriggio|sera|notte|morning|afternoon|evening|tonight)\b", re.I)
-_PART_HOURS = {"stamattina": 9, "mattina": 9, "mattino": 9, "morning": 9, "pomeriggio": 15, "afternoon": 15,
-               "sera": 20, "stasera": 20, "evening": 20, "tonight": 20, "notte": 22, "stanotte": 22}
+_PART_HOURS = vocab.table("dates.parts_of_day")   # mattina 9, pomeriggio 15, sera 20…
+_PART_OF_DAY = re.compile(rf"\b(?:(?:{vocab.alt('dates.part_prefix')})\s+)?({_by_length(_PART_HOURS)})\b", re.I)
 
 
 def parse_when(text: str, now: datetime | None = None,

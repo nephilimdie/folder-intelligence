@@ -1,0 +1,1031 @@
+# Vocabolario interno (italiano): le parole che i comandi riconoscono, per chiave.
+# Si riconoscono tutte le lingue insieme. Le voci sono frammenti di espressione regolare
+# (confrontati sul testo minuscolo e senza accenti, salvo dove indicato nel codice);
+# le tabelle collegano una parola a un valore (es. mattina: 9).
+common:
+  delete:
+  - elimina
+  - cancella
+  - rimuovi
+  - togli
+  'yes':
+  - si
+  - s
+  - ok
+  - okay
+  - conferma
+  - confermo
+  - procedi
+  - vai
+  - fallo
+  - certo
+  - esegui
+  'no':
+  - 'no'
+  - n
+  - annulla
+  - stop
+  - lascia stare
+  - non farlo
+  - niente
+  exit:
+  - esci
+  - basta
+  - chiudi
+  - ciao ciao
+  polite:
+  - per\s*favore
+  - perfavore
+  - grazie
+  folder:
+  - cartella
+  home_aliases:
+    download: Downloads
+    scaricati: Downloads
+    documenti: Documents
+    scrivania: Desktop
+    immagini: Pictures
+    foto: Pictures
+    musica: Music
+    filmati: Movies
+    video: Movies
+    home: ''
+  folder_prepositions:
+  - nella
+  - nelle
+  - nei
+  - in
+  - su
+  - sulla
+  - dentro
+  question_start:
+  - quanto
+  - quanti
+  - quante
+  - quando
+  - quale
+  - quali
+  - 'chi '
+  - 'come '
+  - perche
+  - che cosa
+  - 'cosa '
+  - in quale
+  - ho mai
+  - c'e un
+  - c'e una
+  - esiste
+  stopwords:
+  - il
+  - lo
+  - la
+  - i
+  - gli
+  - le
+  - un
+  - uno
+  - una
+  - di
+  - da
+  - in
+  - con
+  - su
+  - per
+  - tra
+  - fra
+  - del
+  - della
+  - dei
+  - delle
+  - degli
+  - dello
+  - al
+  - alla
+  - ai
+  - alle
+  - nel
+  - nella
+  - nei
+  - nelle
+  - sul
+  - sulla
+  - e
+  - o
+  - che
+  - chi
+  - cui
+  - non
+  - mi
+  - ti
+  - si
+  - ci
+  - vi
+  - file
+  - documento
+  - documenti
+  - trova
+  - cerca
+  - dove
+  - mostrami
+  - sono
+  - miei
+  - mie
+  - mio
+  - mia
+  - l
+  - dell
+  - dall
+  - nell
+  - sull
+  - all
+  - coll
+  - quest
+  - quell
+  - d
+  - c
+  - s
+  numbers:
+    una: 1
+    uno: 1
+    due: 2
+    tre: 3
+    quattro: 4
+    cinque: 5
+    sei: 6
+    dieci: 10
+  currencies:
+    €: EUR
+    eur: EUR
+    euro: EUR
+    chf: CHF
+    fr.: CHF
+  folder_articles:
+  - la
+  - di
+dates:
+  months:
+    gennaio: 1
+    febbraio: 2
+    marzo: 3
+    aprile: 4
+    maggio: 5
+    giugno: 6
+    luglio: 7
+    agosto: 8
+    settembre: 9
+    ottobre: 10
+    novembre: 11
+    dicembre: 12
+    gen: 1
+    feb: 2
+    mar: 3
+    apr: 4
+    mag: 5
+    giu: 6
+    lug: 7
+    ago: 8
+    set: 9
+    ott: 10
+    nov: 11
+    dic: 12
+  weekdays:
+    lunedi: 0
+    martedi: 1
+    mercoledi: 2
+    giovedi: 3
+    venerdi: 4
+    sabato: 5
+    domenica: 6
+  relative:
+    oggi: 0
+    domani: 1
+    dopodomani: 2
+    ieri: -1
+  in:
+  - tra
+  - fra
+  - in
+  days:
+  - giorni
+  - giorno
+  weeks:
+  - settimane
+  - settimana
+  weekday_prefix:
+  - il
+  - la
+  - prossimo
+  - prossima
+  trailing_words:
+  - entro
+  - per
+  - il
+  - lo
+  - la
+  - di
+  - del
+  leading_words:
+  - entro
+  - per
+  - il
+  time_prefix:
+  - alle ore
+  - alle
+  - ore
+  - verso le
+  parts_of_day:
+    stamattina: 9
+    mattina: 9
+    mattino: 9
+    pomeriggio: 15
+    sera: 20
+    stasera: 20
+    notte: 22
+    stanotte: 22
+  part_prefix:
+  - in
+  - di
+  - nel(?:la)?
+  months_short:
+  - ''
+  - gen
+  - feb
+  - mar
+  - apr
+  - mag
+  - giu
+  - lug
+  - ago
+  - set
+  - ott
+  - nov
+  - dic
+  weekdays_short:
+  - lun
+  - mar
+  - mer
+  - gio
+  - ven
+  - sab
+  - dom
+  month_names:
+  - ''
+  - gennaio
+  - febbraio
+  - marzo
+  - aprile
+  - maggio
+  - giugno
+  - luglio
+  - agosto
+  - settembre
+  - ottobre
+  - novembre
+  - dicembre
+  of:
+  - del
+agenda:
+  keywords:
+  - agenda
+  - cosa devo fare
+  - cose da fare
+  - promemoria
+  not_listing:
+  - elimina
+  - cancella
+  - rimuovi
+  - togli
+  - aggiungi
+  - ricordami
+  done:
+  - fatto
+  - fatta
+  - completato
+  - completata
+  - 'segna(?: come fatto)?'
+  item_prefix:
+  - il
+  - la
+  - voce
+  - promemoria
+  as_done:
+  - come fatto
+  reopen:
+  - riapri
+  - non fatto
+  item_nouns:
+  - promemoria
+  - voce
+  from_agenda:
+  - dall'?\s*agenda
+ask:
+  about:
+  - su
+change_dir:
+  keywords:
+  - vai in
+  - vai nella
+  - cambia cartella
+  - spostati
+  - apri la cartella
+  - usa la cartella
+  - 'cd '
+classify:
+  keywords:
+  - classifica
+  - categorie
+  - categorizza
+  - tipi di file
+  - che file ci sono
+  - cosa c'e
+dedupe:
+  delete:
+  - cancella
+  - elimina
+  - rimuovi
+  - butta
+  - cestina
+  - pulisci
+  bare_delete:
+  - (cancella|elimina|rimuovi|butta|cestina)(li|le)?( (pure|tutto|tutti|tutte|quelli|quelle|via))*
+describe:
+  keywords:
+  - cosa contiene
+  - descrivi
+  - di cosa parla
+  - cos'e
+  - cosa c'e in
+  - cosa c'e nel
+  - riassumi
+  - riassunto di
+  - leggimi
+  lead:
+  - contiene
+  - descrivi
+  - parla di
+  - parla
+  - cos'è
+  - cos'e
+  - c'è in
+  - c'è nel
+  - riassumi
+  - riassunto di
+  - leggimi
+duplicates:
+  words:
+  - duplicat
+  - doppion
+  - copie
+  - uguali
+  - ripetut
+export:
+  keywords:
+  - esporta
+  - salva report
+  - salva il report
+  - report
+faces:
+  feature:
+  - riconoscimento (?:dei volti|facciale|delle persone)
+  - volti
+  forget:
+  - cancella
+  - elimina
+  - dimentica
+  data:
+  - dati dei volti
+  - volti
+  'on':
+  - attiva
+  - abilita
+  - accendi
+  'off':
+  - disattiva
+  - spegni
+  - disabilita
+help:
+  short:
+  - aiuto
+  - comandi
+  - cosa sai fare
+  - cosa puoi fare
+  full:
+  - aiuto completo
+  - tutti i comandi
+history:
+  keywords:
+  - storico
+  - cronologia
+  - audit
+  - registro
+  - operazioni fatte
+  - operazioni eseguite
+  - cosa hai modificato
+  - cosa hai spostato
+  - modifiche fatte
+index:
+  keywords:
+  - indicizza
+  - indicizzare
+  - analizza il contenuto
+  - analizza i contenuti
+  - leggi i file
+  - leggi il contenuto
+  - comprendi
+  - studia i file
+  - impara
+  - aggiorna l'indice
+  limit:
+  - primi
+  - max
+  - massimo
+  fast:
+  - veloce
+  - rapid
+  - solo testo
+largest:
+  keywords:
+  - piu grandi
+  - piu pesanti
+  - grossi
+  - ingombranti
+  - occupano piu
+new_search:
+  keywords:
+  - nuova ricerca
+  - cambiamo argomento
+  - cambio argomento
+  - ricominciamo
+organize:
+  keywords:
+  - organizza
+  - riordina
+  - sistema
+  - metti in ordine
+  - smista
+  - sposta
+  into:
+  - in
+  - dentro
+  - verso
+overview:
+  keywords:
+  - riassunt
+  - riassumi
+  - panoramica dei contenuti
+  - di cosa parla la cartella
+  - cosa contiene la cartella
+  - cosa c'e nella cartella
+  - di cosa parlano
+  folder_question: []
+people:
+  group:
+  - gruppo
+  is:
+  - e
+  - è
+  - '='
+  - ':'
+  - si chiama
+  - sono
+  name_verbs:
+  - chiama
+  - rinomina
+  as:
+  - come
+  keywords:
+  - persone nelle foto
+  - chi c'e nelle
+  - chi ce nelle
+  - riconosci le persone
+  - volti nelle foto
+  - persone riconosciute
+  show:
+  - mostrami
+  - mostra
+  - fammi vedere
+  - vedi
+  - chi e
+  photos:
+  - foto
+  - fotografie
+  - immagini
+  at_least:
+  - almeno
+  - con
+  - piu di
+  more_than:
+  - piu di
+  persons:
+  - persone
+  of:
+  - di
+  - del
+  - della
+  - dello
+  - dei
+  - delle
+  - degli
+  - con
+  - col
+  possessive:
+  - i
+  - il
+  - la
+  - mio
+  - mia
+  - miei
+  - mie
+  with:
+  - di
+  - con
+  - insieme a
+  and:
+  - e
+  animals:
+    animal\w*:
+    - cat
+    - dog
+    - bird
+    - horse
+    - animal
+    gatt\w*:
+    - cat
+    can[ei]\b:
+    - dog
+    uccell\w*:
+    - bird
+    cavall\w*:
+    - horse
+recall:
+  keywords:
+  - cosa ricordi
+  - memoria
+  - ricordi
+  - cosa abbiamo fatto
+remember:
+  info:
+  - ricorda(?:ti)? che
+  - tieni a mente che
+  - prendi nota che
+  - annota che
+  prefix:
+  - ricordami( di| che)?
+  - mi ricordi( di)?
+  - mi puoi ricordare( di)?
+  - puoi ricordarmi( di)?
+  - ricordarmi( di)?
+  - ricorda(ti)? che
+  - tieni a mente che
+  - prendi nota( che| di)?
+  - annota( che)?
+  - aggiungi all'?\s*agenda
+  keywords:
+  - ricordami
+  - mi ricordi
+  - ricordarmi
+  - mi puoi ricordare
+  - ricorda che
+  - ricordati che
+  - tieni a mente
+  - prendi nota
+  - annota
+  - aggiungi all'agenda
+rename:
+  verbs:
+  - rinomin\w*
+  - cambi\w* (?:il |i )?nom[ei]
+  - dai (?:un |dei )?nom[ei]
+  - metti (?:dei )?nomi
+  - nomi (?:sensati|migliori|chiari)
+  results:
+  - quest[ie]
+  - risultat\w*
+  - rinominal[ie]
+  all:
+  - tutti
+  - tutte
+  - ogni
+finder:
+  results:
+  - risultat
+  - questi file
+  - etichett
+  target:
+  - finder
+  - etichett
+  - cartella
+  - metti
+  - salva i risultati
+  save_search:
+  - salva questa ricerca
+  - salva la ricerca
+  remove:
+  - togli
+  - rimuovi
+  - elimina
+  named:
+  - come
+  - chiamat[ao]
+  - nome
+  tag_nouns:
+  - etichett\w*
+  of_finder:
+  - del\s+finder
+  to:
+  - a
+  - ai
+  - agli
+  - alle
+  - al
+  - sui
+  - sugli
+  duplicates:
+  - duplicat
+  - doppi
+refine:
+  start:
+  - solo
+  - soltanto
+  - ordina
+  - ordinali
+  - togli quelli
+  - escludi
+  - tranne
+  - senza quelli
+  - mostrali tutti
+  - tutti i risultati
+  - togli i filtri
+  - (?:del|dal|nel)\s+(?:19|20)\d\d$
+  - (?:quelli\s+)?(?:sopra|sotto|oltre|piu di|meno di|tra|fra)\s+(?:i\s+)?(?:€\s*)?\d
+  and:
+  - e
+  not_mine:
+  - agenda
+  - promemoria
+  reset:
+  - tutti
+  - tutto
+  - togli i filtri
+  - senza filtri
+  - reset
+  above:
+  - sopra
+  - oltre
+  - piu di
+  - più di
+  - superiori? a
+  - maggiori? di
+  - almeno
+  below:
+  - sotto
+  - meno di
+  - inferiori? a
+  - minori? di
+  - al massimo
+  between:
+  - tra
+  - fra
+  articles:
+  - i
+  year_prefix:
+  - del
+  - nel
+  - dal
+  exclude:
+  - togli
+  - escludi
+  - senza
+  - tranne
+  those:
+  - quelli
+  from_folder:
+  - in
+  - da
+  - dalla cartella
+  only:
+  - solo
+  - soltanto
+  only_in:
+  - in
+  - nella cartella
+  sort:
+  - ordina
+  - ordinali
+  sort_date:
+  - data
+  - recent
+  sort_name:
+  - nome
+  - alfabet
+  sort_size:
+  - dimension
+  - grand
+  sort_relevance:
+  - pertinen
+  - importo
+  recent:
+  - recent\w*
+  - nuov\w*
+  - ultim\w*
+  - aggiornat\w*
+  - attual\w*
+  old:
+  - vecchi\w*
+  - precedent\w*
+  - scadut\w*
+  types:
+    pdf:
+    - pdf
+    - scansion
+    images:
+    - immagin
+    - foto
+    - screenshot
+    - scansion
+    documents:
+    - document
+    - testi
+    - word
+    sheets:
+    - fogli
+    - excel
+    - tabell
+    slides:
+    - presentazion
+    - slide
+    - keynote
+    - powerpoint
+    video:
+    - video
+    - filmat
+    audio:
+    - audio
+    - musica
+    - registrazion
+    email:
+    - email
+    - mail
+    - messagg
+save_search:
+  verbs:
+  - salva
+  this:
+  - questa
+  - la
+  search:
+  - ricerca
+  as:
+  - come
+  - con nome
+saved:
+  open:
+  - apri
+  - mostra
+  - riapri
+  - rifai
+  the:
+  - la
+  search:
+  - ricerca
+  delete:
+  - elimina
+  - cancella
+  saved_search:
+  - ricerca salvata
+  - ricerca
+  untag:
+  - togli
+  - rimuovi
+  tag:
+  - etichetta
+  list:
+  - ricerche salvate
+  recent:
+  - ricerche recenti
+  - cronologia ricerche
+  - cronologia delle ricerche
+scan:
+  keywords:
+  - analizza
+  - scansiona
+  - controlla
+  - guarda
+  - esamina
+search:
+  verbs:
+  - cerca
+  - trova
+  - trovami
+  - cercami
+  - (?:mi\s+)?(?:cerchi|trovi)
+  - dove (?:e|sono|si trova|ho messo)
+  - mostrami
+  - file che parlano di
+  articles:
+  - i
+  - il
+  - lo
+  - la
+  - le
+  - gli
+  - l'
+  files: []
+  folder_suffix:
+  - nella
+  - in
+  - sulla
+  - dentro
+  folder_article:
+  - la
+settings:
+  keywords:
+  - impostazioni
+  - configurazione
+  - preferenze
+  - in automatico
+  - automaticamente
+similar:
+  words:
+  - simil
+  - somigli
+  - assomigl
+  - quasi uguali
+  - quasi identic
+  - quasi doppi
+  - versioni
+  - raffica
+  - raffiche
+  images:
+  - foto
+  - immagin
+  - scatti
+  - screenshot
+  - fotografi
+  documents:
+  - document
+  - pdf
+  - testi
+  - contratt
+  - version
+  - word
+  - fogli
+  - excel
+  - presentazion
+  strict:
+  - molto simil
+  - quasi identic
+  - praticamente uguali
+  loose:
+  - vagamente
+  - un po'
+  - lontanamente
+summary:
+  keywords:
+  - riepilogo
+  - statistiche
+  - quanto spazio
+  - sommario
+  - panoramica
+  - stato
+undo:
+  keywords:
+  - annulla l'ultima
+  - annulla ultima
+  - torna indietro
+  - ripristina
+  verbs:
+  - annulla
+  - ripristina
+  operation:
+  - operazione
+versions:
+  keywords:
+  - versioni
+  - stesso nome
+owner:
+  intro:
+  - mi chiamo
+  - il mio nome (?:e|è)
+files:
+  copy_names:
+  - ^(?:copia di)\s
+  - '[\s_-](?:copia|copie)(?:\s*\d+)?$'
+  transient_dirs:
+  - scaricati
+  - scrivania
+  - download
+  generic_names:
+  - foto
+  - schermata
+  - scansione
+  - documento
+  - senza titolo
+  - nuovo documento
+  - cattura
+  - cattura di schermata
+  - istantanea
+  screenshot_names:
+  - schermata
+  - istantanea
+  - cattura di schermata
+scene:
+  labels:
+    people: persone
+    adult: adulto
+    child: bambino
+    baby: neonato
+    crowd: folla
+    portrait: ritratto
+    selfie: selfie
+    wedding: matrimonio
+    party: festa
+    birthday: compleanno
+    animal: animale
+    dog: cane
+    cat: gatto
+    bird: uccello
+    horse: cavallo
+    fish: pesce
+    beach: spiaggia
+    sea: mare
+    ocean: mare
+    lake: lago
+    river: fiume
+    mountain: montagna
+    snow: neve
+    forest: bosco
+    tree: albero
+    flower: fiore
+    garden: giardino
+    park: parco
+    sky: cielo
+    sunset: tramonto
+    sunrise: alba
+    night: notte
+    city: città
+    building: edificio
+    church: chiesa
+    bridge: ponte
+    street: strada
+    car: auto
+    bicycle: bicicletta
+    train: treno
+    airplane: aereo
+    boat: barca
+    food: cibo
+    meal: pasto
+    pizza: pizza
+    cake: torta
+    wine: vino
+    coffee: caffè
+    restaurant: ristorante
+    kitchen: cucina
+    room: stanza
+    office: ufficio
+    document: documento
+    receipt: scontrino
+    screenshot: schermata
+    text: testo
+    sport: sport
+    ball: palla
+    pool: piscina
+    concert: concerto
+    museum: museo
+  people:
+  - persone
+  animals:
+  - animale
+  - animali
+completion:
+  phrases:
+  - 'analizza la cartella '
+  - trovami i duplicati
+  - cancella i duplicati
+  - trova foto simili
+  - trova elementi simili
+  - trova documenti simili
+  - classifica i file
+  - che file ci sono?
+  - organizza i file
+  - 'organizza in '
+  - mostrami i 10 file più grandi
+  - 'cerca '
+  - riepilogo
+  - esporta il report in md
+  - esporta il report in json
+  - esporta il report in csv
+  - annulla l'ultima operazione
+  - 'ricordami di '
+  - cosa ricordi?
+  - 'vai in '
+  - aiuto
+  - esci
+  folder_triggers:
+  - cartella
+  - in
+  - nella
+  - dentro
+  - analizza
+  - scansiona
+  - vai

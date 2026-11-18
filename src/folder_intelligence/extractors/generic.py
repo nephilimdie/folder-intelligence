@@ -19,5 +19,5 @@ class GenericExtractor(Extractor):
 
     async def extract(self, path: Path, ctx: ExtractContext) -> Extraction | None:
         kind = await shell.file_type(path)
-        return Extraction(text=_("Tipo di file: {kind}", kind=kind) if kind else "", metadata={"file_type": kind},
+        return Extraction(text=_("generic.file_type", kind=kind) if kind else "", metadata={"file_type": kind},
                           engine=self.name)

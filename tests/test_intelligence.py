@@ -61,7 +61,7 @@ def test_index_and_search_by_content_without_ai(docs):
     stats = run(di.analyze_many(sorted(docs.iterdir())))
     assert stats.analyzed == 5 and not stats.errors
     hits = run(di.search("locazione appartamento", docs))
-    assert hits and hits[0].path.endswith("contratto.docx") and "testo" in hits[0].sources
+    assert hits and hits[0].path.endswith("contratto.docx") and "intelligence.text" in hits[0].sources
     # accenti e maiuscole ignorati
     assert run(di.search("RIUNIONE condominio", docs))[0].path.endswith("note.txt")
     # incrementale: seconda passata non rianalizza
@@ -144,7 +144,7 @@ def test_ai_understanding_semantic_search_and_ask(docs):
     assert doc["metadata"]["amount"] == "12000 EUR" and doc["engine"].endswith("+ai")
     # "palazzo" non compare nel testo: lo trova solo la ricerca semantica
     hits = run(di.search("palazzo", docs))
-    assert hits[0].path.endswith("note.txt") and "significato" in hits[0].sources
+    assert hits[0].path.endswith("note.txt") and "intelligence.meaning" in hits[0].sources
     answer, sources = run(di.ask("quanto costa la facciata?", docs))
     assert "12.000" in answer and sources
 

@@ -71,16 +71,16 @@ class RuleClassifier:
         ext = path.suffix.lower()
         category = _EXT_TO_CAT.get(ext, "altro")
         name = re.sub(r"[_\-.]+", " ", path.stem.lower())
-        reason = _("estensione {ext}", ext=ext or _("(nessuna)"))
+        reason = _("classifier.extension", ext=ext or _("classifier.none"))
 
         for target, applies_to, words in NAME_KEYWORDS:
             if category in applies_to and any(w.replace("_", " ") in name for w in words):
                 category = target
-                reason = _("nome file")
+                reason = _("classifier.file_name")
                 break
 
         confidence = 0.9 if category != "altro" else 0.2
-        return {"category": category, "description": _("Classificato per {reason}", reason=reason),
+        return {"category": category, "description": _("classifier.classified", reason=reason),
                 "confidence": confidence, "source": "rules"}
 
 
@@ -120,9 +120,9 @@ _parse_json = parse_json  # compatibilità
 
 
 def _classify_system() -> str:
-    return ("You are an assistant that organizes files on a Mac. Answer ONLY with valid JSON of the form "
-            '{"category": "<one of: ' + ", ".join(CATEGORIES) + '>", '
-            f'"description": "<short description in {language_name()}, max 15 words>", "confidence": <0..1>}}')
+    from . import prompts
+
+    return prompts.instruction("classify.system", categories=", ".join(CATEGORIES), language=language_name())
 
 
 class FileClassifier:

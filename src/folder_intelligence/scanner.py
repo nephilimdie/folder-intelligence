@@ -23,6 +23,7 @@ from typing import Iterable, Optional, Protocol
 
 from .models import DuplicateGroup, FileInfo, ScanResult
 from .threads import Cancelled, parallel_map
+from . import vocab
 
 
 class Progress(Protocol):
@@ -97,11 +98,9 @@ def hash_file(path: Path, limit: int | None = None) -> str:
 
 
 # Nomi tipici delle copie: "foto copia", "foto copy 2", "Copia di foto", "foto (1)", "foto 2" (Finder)
-_COPY_RE = re.compile(
-    r"^(?:copia di|copy of)\s|[\s_-](?:copia|copy|kopie|copie)(?:\s*\d+)?$|\s?\(\d+\)$|\s\d{1,2}$",
-    re.IGNORECASE)
+_COPY_RE = re.compile(rf"{vocab.alt('files.copy_names')}|\s?\(\d+\)$|\s\d{{1,2}}$", re.IGNORECASE)
 # Cartelle dove di solito finiscono le copie "di passaggio"
-_TRANSIENT_DIRS = {"downloads", "download", "scaricati", "desktop", "scrivania", "tmp", "temp"}
+_TRANSIENT_DIRS = set(vocab.words("files.transient_dirs"))
 
 
 def looks_like_copy(f: FileInfo) -> bool:
@@ -281,7 +280,7 @@ def scan_directory(
     """Scansiona `root` leggendo solo i metadati. Con `duplicates=True` cerca anche i doppioni."""
     root = Path(root).expanduser().resolve()
     if not root.is_dir():
-        raise NotADirectoryError(_("La cartella {root} non esiste o non è una cartella.", root=root))
+        raise NotADirectoryError(_("scanner.folder_does_not_exist_not_folder", root=root))
 
     files: list[FileInfo] = []
     errors: list[str] = []

@@ -17,10 +17,9 @@ def bench_init(folder: str) -> int:
     try:
         n = repo.write_template()
     except FileExistsError:
-        print(_("Esiste già {path}: aggiungi lì le risposte giuste.", path=repo.path))
+        print(_("bench_command.already_exists_add_right_answers_there", path=repo.path))
         return 1
-    print(_("Creato {path} con {n} file. Scrivi per ognuno le risposte giuste (kind, date, amount, issuer, "
-            "words), poi lancia: folder-intelligence --bench {folder}", path=repo.path, n=n, folder=folder))
+    print(_("bench_command.created_files_write_right_answers_each", path=repo.path, n=n, folder=folder))
     return 0
 
 
@@ -28,11 +27,11 @@ def bench_run(folder: str, only: str | None = None) -> int:
     root = Path(folder).expanduser()
     repo = BenchRepository(root)
     if not repo.path.exists():
-        print(_("Manca {path}: crealo con --bench-init {folder}", path=repo.path, folder=folder))
+        print(_("bench_command.missing_create_bench_init", path=repo.path, folder=folder))
         return 1
     cases = [c for c in repo.cases() if c.labelled]
     if not cases:
-        print(_("Nessun file con le risposte giuste in {path}.", path=repo.path))
+        print(_("bench_command.no_files_right_answers", path=repo.path))
         return 1
     wanted = {n.strip() for n in only.split(",")} if only else None
     configs = [c for c in default_configs() if wanted is None or c.name in wanted]

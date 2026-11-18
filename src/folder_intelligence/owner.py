@@ -7,8 +7,9 @@ in quasi tutti i tuoi documenti e allargherebbe i risultati a tutto l'archivio.
 from __future__ import annotations
 
 import re
+from . import vocab
 
-_INTRO = re.compile(r"\s*[,;.]?\s*\b(?:mi chiamo|il mio nome (?:e|è)|my name is|i am called)\s+"
+_INTRO = re.compile(rf"\s*[,;.]?\s*\b(?:{vocab.alt('owner.intro')})\s+"
                     r"([^\W\d_][\w'’ -]{1,60}?)\s*(?=[,.;!?]|$)", re.I)
 
 

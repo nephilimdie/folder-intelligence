@@ -7,13 +7,18 @@ import re
 from ..documents.amount import parse_amount
 from .constants import TYPE_WORDS
 from .filters import Filters
+from .. import vocab
 
-_NUM = r"(\d[\d.,']*)\s*(?:€|eur|euro|\$|usd|chf)?"
-_ABOVE = re.compile(rf"\b(?:sopra|oltre|piu di|più di|superiori? a|maggiori? di|almeno|above|over|more than|"
-                    rf"at least)\s+(?:i\s+|the\s+)?(?:€\s*)?{_NUM}")
-_BELOW = re.compile(rf"\b(?:sotto|meno di|inferiori? a|minori? di|al massimo|below|under|less than|at most)\s+"
-                    rf"(?:i\s+|the\s+)?(?:€\s*)?{_NUM}")
-_BETWEEN = re.compile(rf"\b(?:tra|fra|between)\s+(?:€\s*)?{_NUM}\s+(?:e|and)\s+(?:€\s*)?{_NUM}")
+_CURRENCY = "|".join(re.escape(c) for c in sorted(vocab.table("common.currencies"), key=len, reverse=True))
+_NUM = rf"(\d[\d.,']*)\s*(?:{_CURRENCY})?"
+_ARTICLE = rf"(?:(?:{vocab.alt('refine.articles')})\s+)?"
+_ABOVE = re.compile(rf"\b(?:{vocab.alt('refine.above')})\s+{_ARTICLE}(?:€\s*)?{_NUM}")
+_BELOW = re.compile(rf"\b(?:{vocab.alt('refine.below')})\s+{_ARTICLE}(?:€\s*)?{_NUM}")
+_BETWEEN = re.compile(rf"\b(?:{vocab.alt('refine.between')})\s+(?:€\s*)?{_NUM}\s+(?:{vocab.alt('refine.and')})\s+"
+                      rf"(?:€\s*)?{_NUM}")
+_SORTS = {"date": vocab.words("refine.sort_date"), "name": vocab.words("refine.sort_name"),
+          "size": vocab.words("refine.sort_size"), "relevance": vocab.words("refine.sort_relevance")}
+_SORT_WORDS = "|".join(w for words in _SORTS.values() for w in words)
 
 
 def refine(filters: Filters, text: str) -> list[str]:
@@ -22,7 +27,7 @@ def refine(filters: Filters, text: str) -> list[str]:
     from ..intents import normalize
 
     t = normalize(text)
-    if re.search(r"\b(tutti|tutto|togli i filtri|senza filtri|reset|all of them|clear filters?|everything)\b", t):
+    if re.search(rf"\b({vocab.alt('refine.reset')})\b", t):
         filters.__init__()  # type: ignore[misc]
         return ["reset"]
     changed = []
@@ -37,16 +42,18 @@ def refine(filters: Filters, text: str) -> list[str]:
         filters.year, filters.month = specs[0].start.year, specs[0].start.month
         changed.append("date")
     elif "amount" not in changed:
-        m = re.search(r"\b(?:del|nel|dal|from|in|of)\s+((?:19|20)\d{2})\b", t) or re.search(r"\b((?:19|20)\d{2})\b", t)
+        m = re.search(rf"\b(?:{vocab.alt('refine.year_prefix')})\s+((?:19|20)\d{{2}})\b", t) \
+            or re.search(r"\b((?:19|20)\d{2})\b", t)
         if m:
             filters.year, filters.month = int(m.group(1)), None
             changed.append("date")
-    m = re.search(r"\b(?:togli|escludi|senza|tranne|remove|exclude|without|except)\s+(?:quelli\s+|those\s+)?"
-                  r"(?:in|da|dalla cartella|from|in the)?\s*([\w~/.\- ]+?)\s*$", t)
+    m = re.search(rf"\b(?:{vocab.alt('refine.exclude')})\s+(?:(?:{vocab.alt('refine.those')})\s+)?"
+                  rf"(?:{vocab.alt('refine.from_folder')})?\s*([\w~/.\- ]+?)\s*$", t)
     if m and "amount" not in changed:
         filters.exclude.append(m.group(1).strip())
         changed.append("exclude")
-    m = re.search(r"\b(?:solo|soltanto|only)\s+(?:quelli\s+)?(?:in|nella cartella|from|in the)\s+([\w~/.\- ]+?)\s*$", t)
+    m = re.search(rf"\b(?:{vocab.alt('refine.only')})\s+(?:(?:{vocab.alt('refine.those')})\s+)?"
+                  rf"(?:{vocab.alt('refine.only_in')})\s+([\w~/.\- ]+?)\s*$", t)
     if m and "exclude" not in changed:
         filters.only = [m.group(1).strip()]
         changed.append("only")
@@ -56,8 +63,7 @@ def refine(filters: Filters, text: str) -> list[str]:
     if wanted:  # "che sia recente", "il più vecchio": per data, nel verso giusto
         filters.sort = "date" if "recent" in wanted else "date_asc"
         changed.append("sort")
-    m = re.search(r"\b(?:ordina|ordinali|sort)\b.*\b(data|date|recent|nome|name|alfabet|dimension|size|grand|"
-                  r"pertinen|relevan|importo|amount)", t)
+    m = re.search(rf"\b(?:{vocab.alt('refine.sort')})\b.*\b({_SORT_WORDS})", t)
     if m and not wanted:
         filters.sort = _sort_key(m.group(1))
         changed.append("sort")
@@ -78,10 +84,4 @@ def _amounts(filters: Filters, t: str) -> bool:
 
 
 def _sort_key(word: str) -> str:
-    if word in ("data", "date", "recent"):
-        return "date"
-    if word in ("nome", "name", "alfabet"):
-        return "name"
-    if word in ("dimension", "size", "grand"):
-        return "size"
-    return "relevance"
+    return next((key for key, words in _SORTS.items() if word in words), "relevance")

@@ -7,7 +7,7 @@ import io
 import json
 from pathlib import Path
 
-from .i18n import _
+from .i18n import _, category
 from .models import ScanResult, format_size
 
 FORMATS = ("json", "md", "csv")
@@ -37,39 +37,39 @@ def to_markdown(result: ScanResult) -> str:
     lines = [
         f"# Report folderIntelligence — `{result.root}`",
         "",
-        "_" + _("Scansione del {when}", when=result.scanned_at) + "_",
+        "_" + _("exporter.scan", when=result.scanned_at) + "_",
         "",
-        "## " + _("Riepilogo"),
+        "## " + _("exporter.summary"),
         "",
-        "| " + _("Voce") + " | " + _("Valore") + " |",
+        "| " + _("exporter.item") + " | " + _("exporter.value") + " |",
         "|---|---|",
-        f"| {_('File analizzati')} | {len(result.files)} |",
-        f"| {_('Spazio totale')} | {format_size(result.total_bytes)} |",
-        f"| {_('Gruppi di duplicati')} | {len(result.duplicates)} |",
-        f"| {_('Copie in eccesso')} | {result.duplicate_file_count} |",
-        f"| {_('Spazio recuperabile')} | {format_size(result.wasted_bytes)} |",
+        f"| {_("exporter.files_analyzed")} | {len(result.files)} |",
+        f"| {_("exporter.total_space")} | {format_size(result.total_bytes)} |",
+        f"| {_("exporter.duplicate_groups")} | {len(result.duplicates)} |",
+        f"| {_("exporter.extra_copies")} | {result.duplicate_file_count} |",
+        f"| {_("exporter.recoverable_space")} | {format_size(result.wasted_bytes)} |",
         "",
-        "## " + _("Categorie"),
+        "## " + _("exporter.categories"),
         "",
-        "| " + _("Categoria") + " | " + _("File") + " | " + _("Dimensione") + " |",
+        "| " + _("exporter.category") + " | " + _("exporter.files") + " | " + _("exporter.size") + " |",
         "|---|---:|---:|",
     ]
     for cat, files in result.by_category().items():
-        lines.append(f"| {_(cat)} | {len(files)} | {format_size(sum(f.size_bytes for f in files))} |")
+        lines.append(f"| {category(cat)} | {len(files)} | {format_size(sum(f.size_bytes for f in files))} |")
 
-    lines += ["", "## " + _("Duplicati"), ""]
+    lines += ["", "## " + _("exporter.duplicates"), ""]
     if not result.duplicates:
-        lines.append(_("Nessun duplicato trovato."))
+        lines.append(_("exporter.no_duplicates_found"))
     for i, g in enumerate(result.duplicates, 1):
         lines.append(f"### {i}. {g.keep.name} — {format_size(g.size_bytes)} × {len(g.files)}")
         lines.append("")
-        lines.append("- ✅ " + _("tieni: {path}", path=f"`{g.keep.path}`"))
+        lines.append("- ✅ " + _("exporter.keep", path=f"`{g.keep.path}`"))
         for f in g.extras:
-            lines.append("- 🚮 " + _("copia: {path}", path=f"`{f.path}`"))
+            lines.append("- 🚮 " + _("exporter.copy", path=f"`{f.path}`"))
         lines.append("")
 
     if result.errors:
-        lines += ["## " + _("Errori"), ""] + [f"- {e}" for e in result.errors]
+        lines += ["## " + _("exporter.errors"), ""] + [f"- {e}" for e in result.errors]
     return "\n".join(lines) + "\n"
 
 
@@ -79,7 +79,7 @@ def export(result: ScanResult, fmt: str, output: Path | None = None) -> Path:
         fmt = "md"
     renderers = {"json": to_json, "md": to_markdown, "csv": to_csv}
     if fmt not in renderers:
-        raise ValueError(_("Formato non supportato: {fmt} (usa {formats})", fmt=fmt, formats=", ".join(FORMATS)))
+        raise ValueError(_("exporter.unsupported_format_use", fmt=fmt, formats=", ".join(FORMATS)))
     if output is None:
         output = Path.cwd() / f"folder-report-{result.root.name or 'root'}.{fmt}"
     output = Path(output).expanduser()

@@ -6,9 +6,9 @@ from enum import Enum
 
 from ..i18n import N_, _
 
-_LABELS = {"clear": N_("il nome è già chiaro"), "unread": N_("contenuto non ancora capito (indicizza la cartella)"),
-           "same": N_("il nome va già bene"),
-           "weak": N_("non so abbastanza del contenuto per un nome migliore")}
+_LABELS = {"clear": N_("skip_reason.name_already_clear"), "unread": N_("skip_reason.content_not_understood_yet_index_folder"),
+           "same": N_("skip_reason.name_already_fine"),
+           "weak": N_("skip_reason.dont_know_enough_about_content")}
 
 
 class SkipReason(str, Enum):

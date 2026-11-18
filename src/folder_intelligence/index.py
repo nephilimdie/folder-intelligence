@@ -24,6 +24,7 @@ from typing import Any, Iterator
 
 from . import crypto
 from .audit import app_home
+from . import vocab
 
 PURPOSE = "index"
 FLUSH_EVERY_CHANGES = 50
@@ -74,16 +75,7 @@ CREATE TRIGGER IF NOT EXISTS docs_au AFTER UPDATE ON docs BEGIN
 END;
 """
 
-STOPWORDS = {
-    "il", "lo", "la", "i", "gli", "le", "un", "uno", "una", "di", "da", "in", "con", "su", "per",
-    "tra", "fra", "del", "della", "dei", "delle", "degli", "dello", "al", "alla", "ai", "alle",
-    "nel", "nella", "nei", "nelle", "sul", "sulla", "e", "o", "che", "chi", "cui", "non", "mi",
-    "ti", "si", "ci", "vi", "file", "files", "documento", "documenti", "trova", "cerca", "dove",
-    "mostrami", "sono", "the", "of", "and", "a", "an", "to", "my", "miei", "mie", "mio", "mia",
-    # forme elise ("dell'albergo", anche scritte senza apostrofo): con la ricerca per prefisso
-    # "dell" troverebbe "della" in qualsiasi documento
-    "l", "dell", "dall", "nell", "sull", "all", "coll", "un", "quest", "quell", "d", "c", "s",
-}
+STOPWORDS = set(vocab.words("common.stopwords"))   # articoli, preposizioni, forme elise ("dell")
 
 FIELDS = ("path", "name", "ext", "size", "mtime", "kind", "category", "title", "description",
           "tags", "text", "metadata", "engine", "analyzed_at", "error")

@@ -37,6 +37,7 @@ from . import history as enc_history
 from . import agenda
 from .i18n import N_, _, is_question
 from .jobs import CANCELLED, DONE, ERROR, Job, JobManager
+from . import vocab
 
 if TYPE_CHECKING:
     from .assistant import Assistant
@@ -47,10 +48,10 @@ PANEL_WIDTH = 42
 WIDE_MIN_COLUMNS = 100
 MAX_LINES = 4000
 SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
-PHASES = {"scan": N_("🔍 file"), "hash": N_("🧬 confronto"), "hash_full": N_("🧬 verifica"),
-          "classify": N_("🤖 classifico"), "analyze": N_("🔎 lettura"), "enrich": N_("🧠 comprensione"),
-          "fingerprint": N_("📷 impronte"), "compare": N_("🔗 confronto")}
-EXIT_WORDS = {"esci", "exit", "quit", "q", "basta", "chiudi", "bye", "close"}
+PHASES = {"scan": N_("tui.files"), "hash": N_("tui.comparing_2"), "hash_full": N_("tui.verifying"),
+          "classify": N_("tui.classifying"), "analyze": N_("tui.reading"), "enrich": N_("tui.understanding"),
+          "fingerprint": N_("tui.fingerprints"), "compare": N_("tui.comparing")}
+EXIT_WORDS = set(vocab.words("common.exit"))
 
 STYLE = Style.from_dict({
     "you": "bold",
@@ -201,7 +202,7 @@ class ChatTUI:
 
         # ------------------------------------------------------------- input
         self.input = TextArea(
-            height=1, prompt=_("Tu › "), multiline=False, wrap_lines=False,
+            height=1, prompt=_("common.text"), multiline=False, wrap_lines=False,
             completer=completion.prompt_toolkit_completer(lambda: self.assistant.directory),
             complete_while_typing=False, auto_suggest=AutoSuggestFromHistory(),
             history=enc_history.prompt_toolkit_history(), accept_handler=self._on_accept,
@@ -280,11 +281,11 @@ class ChatTUI:
         self._bg_cache: tuple[float, FormattedText] | None = None
         self.bg_window = Window(FormattedTextControl(self._render_background), wrap_lines=False,
                                 height=lambda: D.exact(self._content_height(self._render_background, 10)))
-        self.bg_panel = SoftFrame(self.bg_window, title=lambda: _("Indicizzazione automatica"))
+        self.bg_panel = SoftFrame(self.bg_window, title=lambda: _("common.automatic_indexing"))
         # in basso a destra: i comandi utili adesso (cambiano con ciò che si sta facendo)
         self.tips_window = Window(FormattedTextControl(self._render_tips), wrap_lines=True,
                                   height=lambda: D.exact(self._content_height(self._render_tips, 12)))
-        self.tips_panel = SoftFrame(self.tips_window, title=lambda: _("Comandi utili"))
+        self.tips_panel = SoftFrame(self.tips_window, title=lambda: _("tui.useful_commands"))
 
         conversation = HSplit([self.output, self.scroll_hint])
         # la riga di input sparisce mentre c'è una conferma: un solo posto dove agire
@@ -364,11 +365,13 @@ class ChatTUI:
         def _key11(e) -> None:
             self.scroll_by(-1)
 
-        # suggerimento grigio dalla cronologia: Tab lo accetta (se non c'è un menu di completamenti);
-        # → / Ctrl+E / Ctrl+F arrivano da load_auto_suggest_bindings più sotto
+        # suggerimento grigio dalla cronologia: Tab lo accetta SOLO se non c'è niente da completare
+        # (cartelle, comandi): il completamento viene prima. → / Ctrl+E lo accettano sempre
+        # (da load_auto_suggest_bindings più sotto)
         suggestion = Condition(lambda: bool(self.input.buffer.suggestion)
                                and self.input.buffer.document.is_cursor_at_the_end
-                               and self.input.buffer.complete_state is None)
+                               and self.input.buffer.complete_state is None
+                               and not self._has_completions())
 
         @kb.add("tab", filter=has_focus(self.input) & suggestion)
         def _key_accept(e) -> None:
@@ -462,9 +465,8 @@ class ChatTUI:
         return max(3, (info.window_height if info else 20) - 2)
 
     def _render_scroll_hint(self) -> FormattedText:
-        news = "  " + _("● nuovi messaggi") if self.unread else ""
-        return FormattedText([("class:warn", " " + _("▼ {n} righe più sotto{news} — rotella/PagGiù per scendere, "
-                                                     "Esc o Fine per tornare in fondo", n=self.scroll, news=news))])
+        news = "  " + _("tui.new_messages") if self.unread else ""
+        return FormattedText([("class:warn", " " + _("tui.lines_below_wheel_pgdn_scroll_down", n=self.scroll, news=news))])
 
     def _line_count(self) -> int:
         return len(self.lines)
@@ -502,12 +504,12 @@ class ChatTUI:
     def _jobs_title(self) -> str:
         waiting = sum(1 for j in self.jobs.list() if j.confirmation)
         n = len(self.jobs.active()) + waiting
-        return _("Attività · {n} in corso", n=n) if n else _("Attività")
+        return _("tui.activity_running", n=n) if n else _("tui.activity")
 
     @staticmethod
     def _agenda_title() -> str:
         n = len(agenda.pending())
-        return _("Agenda · {n}", n=n) if n else _("Agenda")
+        return _("tui.agenda_2", n=n) if n else _("tui.agenda")
 
     @staticmethod
     def _background_visible() -> bool:
@@ -543,12 +545,12 @@ class ChatTUI:
         recent = [j for j in self.jobs.list() if not j.active and (j.background or j.confirmation)][:4]
         out: list[tuple[str, str]] = []
         if not active and not recent:
-            return FormattedText([("class:muted", _("Nessuna attività in corso."))])
+            return FormattedText([("class:muted", _("tui.no_running_tasks"))])
         for j in active:
             spin = SPINNER[self.tick % len(SPINNER)]
             title = j.title if len(j.title) <= width + 8 else j.title[: width + 7] + "…"
             out += [("class:jobhead", f"#{j.id} {spin} {title}\n")]
-            phase = _(PHASES.get(j.phase, j.phase)) or (j.message[:width + 8] if j.message else _("avvio…"))
+            phase = _(PHASES.get(j.phase, j.phase)) or (j.message[:width + 8] if j.message else _("tui.starting"))
             count = f" {j.done}/{j.total}" if j.total else (f" {j.done}" if j.done else "")
             out += [("", f"   {phase}{count}\n   ")] + _bar(j.fraction, width) + [("class:muted", f" {_fmt_secs(j.elapsed)}\n")]
             if j.detail:
@@ -556,7 +558,7 @@ class ChatTUI:
                 out += [("class:muted", f"   {d[: width + 6]}\n")]
             out += [("", "\n")]
         if recent:
-            out += [("class:heading", _("Recenti") + "\n")]
+            out += [("class:heading", _("tui.recent") + "\n")]
             for j in recent:
                 icon = {DONE: "✅", ERROR: "❌", CANCELLED: "🛑 "}.get(j.status, "•")
                 if j.confirmation:
@@ -566,7 +568,7 @@ class ChatTUI:
                 title = j.title if len(j.title) <= room else j.title[: max(4, room - 1)] + "…"
                 out += [("", f"#{j.id} {icon} {title}"), ("class:muted", f" {secs}\n")]
         if active:
-            out += [("class:muted", "\n" + _("'ferma {id}' interrompe #{id}", id=active[0].id))]
+            out += [("class:muted", "\n" + _("tui.stop_stops", id=active[0].id))]
         return FormattedText(out)
 
     # ================================================================ agenda
@@ -577,8 +579,8 @@ class ChatTUI:
         todo = agenda.pending()
         done = agenda.recently_done(2)
         if not todo and not done:
-            return FormattedText([("class:muted", _("Niente in agenda.") + "\n"),
-                                  ("class:muted", _("Prova: ricordami di … domani alle 10"))])
+            return FormattedText([("class:muted", _("tui.nothing_agenda") + "\n"),
+                                  ("class:muted", _("tui.try_remind_me_tomorrow_10"))])
         out: list[tuple[str, str]] = []
         style = {"overdue": "class:overdue", "today": "class:today", "soon": "class:due", "later": "class:due"}
         dates = [agenda.format_due(i.when) for i in todo[:AGENDA_MAX_LINES]]
@@ -594,7 +596,7 @@ class ChatTUI:
             out += [(style.get(st, "class:muted") if mark != " " else "class:muted", head),
                     (style.get(st, ""), date_col), ("", text + "\n")]
         if len(todo) > AGENDA_MAX_LINES:
-            out.append(("class:muted", _("… e altri {n}", n=len(todo) - AGENDA_MAX_LINES) + "\n"))
+            out.append(("class:muted", _("tui.more_2", n=len(todo) - AGENDA_MAX_LINES) + "\n"))
         for item in done:
             text = item.text if len(item.text) <= width - 5 else item.text[: width - 6] + "…"
             out.append(("class:done", f"✓{item.id:>2} {text}\n"))
@@ -608,7 +610,7 @@ class ChatTUI:
 
     def open_results(self) -> None:
         if not self.results_area.focus():
-            self.write(_("Nessuna ricerca da mostrare: scrivi 'cerca …'."), "info")
+            self.write(_("tui.no_search_show_type_search"), "info")
 
     def focus_chat(self) -> None:
         self.app.layout.focus(self.input)
@@ -620,6 +622,14 @@ class ChatTUI:
         self.input.buffer.cursor_position = len(text)
         self.app.layout.focus(self.input)
         self._invalidate()
+
+    def _has_completions(self) -> bool:
+        """True se Tab ha qualcosa da completare (cartella o comando) nel punto in cui si sta scrivendo."""
+        try:
+            return bool(completion.complete(self.input.buffer.document.text_before_cursor,
+                                            Path(self.assistant.directory)))
+        except Exception:
+            return False
 
     def type_into_chat(self, text: str) -> None:
         """Lettere scritte mentre è selezionato un box: vanno nella chat, dove stavi scrivendo."""
@@ -637,16 +647,16 @@ class ChatTUI:
         if self._columns() >= WIDE_MIN_COLUMNS and not self.select_mode:
             return []
         if self.settings_open:
-            return [("↑/↓", _("scegli")), (_("Invio"), _("cambia")), ("Esc", _("chiudi"))]
+            return [("↑/↓", _("tui.choose")), (_("tui.enter"), _("tui.change")), ("Esc", _("tui.close"))]
         if self.results_area.focused_box():
-            return [(_("Invio"), _("apri")), ("Tab", _("box successivo")), ("Esc", _("chat"))]
+            return [(_("tui.enter"), _("tui.open")), ("Tab", _("tui.next_box")), ("Esc", _("tui.chat"))]
         if self.confirms:
-            return [("←/→", _("scegli")), (_("Invio"), _("conferma")), ("Esc", _("annulla"))]
+            return [("←/→", _("tui.choose")), (_("tui.enter"), _("tui.confirm")), ("Esc", _("tui.cancel"))]
         if self.select_mode:
-            return [(_("trascina"), _("seleziona")), ("⌘C", _("copia")), ("Ctrl+T/Esc", _("fine selezione"))]
+            return [(_("tui.drag"), _("tui.select")), ("⌘C", _("tui.copy")), ("Ctrl+T/Esc", _("tui.end_selection"))]
         if self.scroll:
-            return [("Esc", _("torna in fondo")), (_("PagSu/PagGiù"), _("scorri")), ("Ctrl+T", _("seleziona"))]
-        return [("Ctrl+T", _("seleziona testo")), ("Ctrl+Y", _("copia risposta")), (_("aiuto"), _("comandi"))]
+            return [("Esc", _("tui.back_bottom")), (_("tui.pgup_pgdn"), _("tui.scroll")), ("Ctrl+T", _("tui.select"))]
+        return [("Ctrl+T", _("tui.select_text_2")), ("Ctrl+Y", _("tui.copy_answer")), (_("common.help"), _("tui.commands"))]
 
     def _on_idle_change(self) -> None:
         self._bg_cache = None
@@ -660,7 +670,7 @@ class ChatTUI:
         try:
             text = FormattedText(self._background_lines())
         except Exception:  # un problema qui non deve mai rompere lo schermo
-            text = FormattedText([("class:muted", _("Stato non disponibile."))])
+            text = FormattedText([("class:muted", _("tui.status_not_available"))])
         self._bg_cache = (now, text)
         return text
 
@@ -676,41 +686,41 @@ class ChatTUI:
             else self._side_width() - 2
         out: list[tuple[str, str]] = []
         if not prefs.watched_folders:
-            return [("class:muted", _("Nessuna cartella sorvegliata.") + "\n"),
-                    ("class:muted", _("F3 → aggiungi una cartella"))]
+            return [("class:muted", _("tui.no_watched_folders") + "\n"),
+                    ("class:muted", _("tui.f3_add_folder"))]
         work = self.idle_indexer.state
         if not prefs.background_enabled:
-            out.append(("class:warn", _("○ spenta: F3 per attivarla") + "\n"))
+            out.append(("class:warn", _("tui.off_f3_turn") + "\n"))
         elif work.get("phase") == "enrich":
-            out.append(("class:today", _("● al lavoro: comprensione {done}/{total}", done=work.get("done", 0),
+            out.append(("class:today", _("tui.working_understanding", done=work.get("done", 0),
                                          total=work.get("total", 0)) + "\n"))
             if work.get("file"):
                 out.append(("class:muted", f"  {work['file']}"[:width] + "\n"))
         elif work.get("phase") == "scan":
-            out.append(("class:today", _("● al lavoro: controllo le cartelle") + "\n"))
+            out.append(("class:today", _("tui.working_checking_folders") + "\n"))
         elif work.get("phase") == "people":
-            out.append(("class:today", _("● al lavoro: persone e animali nelle foto ({n})",
+            out.append(("class:today", _("tui.working_people_animals_photos",
                                          n=work.get("remaining", 0)) + "\n"))
         elif work.get("phase") == "vectors":
-            out.append(("class:today", _("● al lavoro: ricerca per significato ({n} file)",
+            out.append(("class:today", _("tui.working_search_meaning_files",
                                          n=work.get("remaining", 0)) + "\n"))
         elif work.get("phase") == "done":
-            out.append(("class:today", _("✓ tutto letto e compreso") + "\n"))
+            out.append(("class:today", _("tui.everything_read_understood") + "\n"))
         elif work.get("phase") == "paused":
-            reason = {"battery": _("Mac a batteria"), "busy": _("Mac impegnato")}.get(work.get("reason"), "")
-            out.append(("class:muted", _("○ in pausa: {reason}", reason=reason) + "\n"))
+            reason = {"battery": _("tui.mac_battery"), "busy": _("tui.mac_busy")}.get(work.get("reason"), "")
+            out.append(("class:muted", _("tui.paused", reason=reason) + "\n"))
         elif work.get("phase") in ("waiting", "enrich-next") and self.jobs.active():
-            out.append(("class:muted", _("○ in attesa: la chat sta lavorando") + "\n"))
+            out.append(("class:muted", _("tui.waiting_chat_working") + "\n"))
         elif work.get("phase") in ("waiting", "enrich-next"):
             secs = max(0, int(self.idle_indexer.idle_seconds - (time.monotonic() - self.idle_indexer.last_activity)))
-            out.append(("class:muted", (_("○ riparte tra {n} s se non scrivi", n=secs) if secs
-                                        else _("○ sto per ripartire…")) + "\n"))
+            out.append(("class:muted", (_("tui.resumes_if_dont_type", n=secs) if secs
+                                        else _("tui.about_resume")) + "\n"))
         index = self.assistant.intelligence.index
         for folder in prefs.watched_folders[:4]:
             total, understood = index.progress(Path(folder))
             name = Path(folder).name or folder
             if not total:
-                line = f"{name[:width - 18]:<{max(4, width - 18)}} " + _("da leggere")
+                line = f"{name[:width - 18]:<{max(4, width - 18)}} " + _("tui.read")
                 out.append(("", line[:width] + "\n"))
                 continue
             pct = understood * 100 // total
@@ -722,9 +732,9 @@ class ChatTUI:
             out += [("", f"{shown:<{room}} "), ("class:today" if pct == 100 else "class:due", "█" * fill),
                     ("class:muted", "░" * (bar_w - fill)), ("class:muted", f" {pct:>3}% {label}\n")]
         if len(prefs.watched_folders) > 4:
-            out.append(("class:muted", _("… e altre {n}", n=len(prefs.watched_folders) - 4) + "\n"))
-        labels = {"scanned": _("+{n} file resi cercabili"), "enriched": _("+{n} file compresi dall'AI"),
-                  "tagged": _("+{n} file aggiunti alle etichette")}
+            out.append(("class:muted", _("tui.more", n=len(prefs.watched_folders) - 4) + "\n"))
+        labels = {"scanned": _("tui.files_made_searchable"), "enriched": _("tui.files_understood_ai"),
+                  "tagged": _("tui.files_added_tags")}
         for ev in reversed(snap["events"][-2:]):
             try:
                 at = datetime.fromisoformat(ev["at"]).strftime("%d/%m %H:%M")
@@ -744,27 +754,27 @@ class ChatTUI:
     def _tips(self) -> list[tuple[str, str]]:
         """Comandi utili nel contesto attuale: (tasto o frase da scrivere, a cosa serve)."""
         if self.settings_open:
-            return [("↑/↓", _("scegli una voce")), (_("Invio"), _("cambia il valore")),
-                    ("a", _("aggiungi una cartella")), ("Esc", _("chiudi le impostazioni"))]
+            return [("↑/↓", _("tui.pick_item")), (_("tui.enter"), _("tui.change_value")),
+                    ("a", _("tui.add_folder")), ("Esc", _("tui.close_settings"))]
         if self.confirms:
-            return [("←/→", _("scegli la risposta")), (_("Invio"), _("conferma")), ("Esc", _("annulla"))]
+            return [("←/→", _("tui.pick_answer")), (_("tui.enter"), _("tui.confirm")), ("Esc", _("tui.cancel"))]
         if self.select_mode:
-            return [(_("trascina"), _("seleziona il testo")), ("⌘C", _("copia")), ("Ctrl+T", _("fine selezione"))]
+            return [(_("tui.drag"), _("tui.select_text")), ("⌘C", _("tui.copy")), ("Ctrl+T", _("tui.end_selection"))]
         if self.results_area.focused_box():
-            return [(_("Invio/2 click"), _("apri il file")), (_("spazio"), _("anteprima Quick Look")),
-                    ("Ctrl+F", _("mostra nel Finder")), ("Ctrl+P", _("copia il percorso")),
-                    ("Ctrl+D", _("chiedi su questo file")), ("Tab", _("box successivo")),
-                    ("Ctrl+W", _("chiudi il box")), ("Esc", _("torna alla chat")),
-                    (_("scrivi"), _("il testo va nella chat"))]
+            return [(_("tui.enter_2_clicks"), _("tui.open_file")), (_("tui.space"), _("tui.quick_look_preview")),
+                    ("Ctrl+F", _("tui.show_finder")), ("Ctrl+P", _("tui.copy_path")),
+                    ("Ctrl+D", _("tui.ask_about_file")), ("Tab", _("tui.next_box")),
+                    ("Ctrl+W", _("tui.close_box")), ("Esc", _("tui.back_chat")),
+                    (_("tui.type"), _("tui.text_goes_chat"))]
         if self.assistant.last_results is not None:
-            return [("F4", _("vai ai risultati (o click)")), (_("solo i pdf"), _("filtra l'ultima ricerca")),
-                    (_("ordina per data"), _("riordina")),
-                    (_("etichetta questi risultati come …"), _("etichetta nel Finder")),
-                    (_("salva questa ricerca come …"), _("ritrovala dopo")), ("F3", _("impostazioni"))]
-        return [(_("cerca …"), _("trova file per contenuto")), (_("indicizza la cartella"), _("leggi i file")),
-                (_("trova i duplicati"), _("libera spazio")), (_("ricordami di …"), _("agenda")),
-                ("F3", _("impostazioni")), ("Ctrl+T", _("seleziona testo")), ("Ctrl+Y", _("copia risposta")),
-                (_("aiuto"), _("tutti i comandi"))]
+            return [("F4", _("tui.go_results_click")), (_("common.only_pdfs"), _("tui.filter_last_search")),
+                    (_("common.sort_date"), _("tui.re_sort")),
+                    (_("tui.tag_these_results"), _("tui.tag_finder")),
+                    (_("tui.save_search"), _("tui.find_again_later")), ("F3", _("common.settings"))]
+        return [(_("tui.search"), _("tui.find_files_content")), (_("common.index_folder"), _("tui.read_files")),
+                (_("tui.find_duplicates"), _("tui.free_up_space")), (_("tui.remind_me"), _("tui.agenda_3")),
+                ("F3", _("common.settings")), ("Ctrl+T", _("tui.select_text_2")), ("Ctrl+Y", _("tui.copy_answer")),
+                (_("common.help"), _("tui.all_commands"))]
 
     def _render_tips(self) -> FormattedText:
         from prompt_toolkit.utils import get_cwidth
@@ -797,8 +807,8 @@ class ChatTUI:
             if hint_w <= cols - 12 or len(pairs) == 1:
                 break
             pairs = pairs[:-1]
-        left = (" " + (_("📋 Selezione testo") if self.select_mode else short_path(self.assistant.directory))
-                + ("  " + _("⏳ {n} in corso", n=n) if n else "") + " ")
+        left = (" " + (_("tui.text_selection") if self.select_mode else short_path(self.assistant.directory))
+                + ("  " + _("tui.running", n=n) if n else "") + " ")
         room = cols - hint_w
         if get_cwidth(left) > room:  # prima si accorcia il percorso, le scorciatoie restano
             left = " " + short_path(self.assistant.directory, max(4, room - 3)) + " "
@@ -808,18 +818,17 @@ class ChatTUI:
     # ============================================================ selezione testo
     def toggle_select_mode(self) -> None:
         if not self.mouse:
-            self.write(_("Il mouse è già lasciato al terminale (--no-mouse): seleziona pure il testo."), "info")
+            self.write(_("tui.mouse_already_left_terminal_no_mouse"), "info")
             return
         entering = not self.select_mode
         if entering:
-            self.write(_("📋 Modalità selezione: lo schermo resta fermo, trascina per selezionare e ⌘C per copiare. "
-                         "Ctrl+T o Esc per tornare."), "info")
+            self.write(_("tui.selection_mode_screen_stays_still_drag"), "info")
             self.select_mode = True
         else:
             self.select_mode = False
             pending = getattr(self, "_frozen_changes", False)
             self._frozen_changes = False
-            self.write(_("👆 Rotellina di nuovo attiva.") + (" " + _("Aggiornato con le novità arrivate nel frattempo.")
+            self.write(_("tui.mouse_wheel_active_again") + (" " + _("tui.updated_what_arrived_meantime")
                                                             if pending else ""), "info")
         try:
             self.app.invalidate()  # un ridisegno per applicare il cambio (mouse, barra gialla)
@@ -830,13 +839,13 @@ class ChatTUI:
         import subprocess
 
         if not self.last_reply:
-            self.write(_("Non c'è ancora una risposta da copiare."), "info")
+            self.write(_("tui.there_no_answer_copy_yet"), "info")
             return
         try:
             subprocess.run(["pbcopy"], input=self.last_reply.encode(), check=True, timeout=5)
-            self.write(_("📋 Ultima risposta copiata negli appunti."), "info")
+            self.write(_("tui.last_answer_copied_clipboard"), "info")
         except (OSError, subprocess.SubprocessError):
-            self.write(_("Impossibile copiare negli appunti (pbcopy non disponibile)."), "err")
+            self.write(_("tui.unable_copy_clipboard_pbcopy_not_available"), "err")
 
     def _on_jobs_changed(self) -> None:
         self._invalidate()
@@ -861,7 +870,7 @@ class ChatTUI:
             out.append(("class:sel" if chosen else "class:opt", f" {'❯' if chosen else ' '} {label} "))
             out.append(("", "   "))
         if len(self.confirms) > 1:
-            out.append(("class:muted", _("(+{n} in attesa)", n=len(self.confirms) - 1)))
+            out.append(("class:muted", _("tui.waiting", n=len(self.confirms) - 1)))
         return FormattedText(out)
 
     def ask(self, question: str, options: list[tuple[Any, str]], default: int, on_answer, job: Job | None = None) -> None:
@@ -872,7 +881,7 @@ class ChatTUI:
 
     def _answer(self, value: Any) -> None:
         c = self.confirms.popleft()
-        label = next((lbl for v, lbl in c.options if v == value), _("No"))
+        label = next((lbl for v, lbl in c.options if v == value), _("common.no"))
         self.write(f"   → {label}", "info")
         if self.confirms:
             self.app.layout.focus(self.confirm_window)
@@ -891,9 +900,9 @@ class ChatTUI:
 
         def answered(value: Any) -> None:
             job.confirmation = None
-            self.run_text("sì" if value else "no", ctx=job.ctx, title=_("conferma #{id}", id=job.id), echo=False)
+            self.run_text("sì" if value else "no", ctx=job.ctx, title=_("tui.confirm_2", id=job.id), echo=False)
 
-        self.ask(info.get("question") or _("Confermi?"), options, default, answered, job)
+        self.ask(info.get("question") or _("common.confirm"), options, default, answered, job)
 
     # ================================================================ comandi
     def _on_accept(self, buff) -> bool:
@@ -916,17 +925,17 @@ class ChatTUI:
         low = text.lower().strip()
         m = re.match(r"^(?:ferma|stop|interrompi|annulla attivit[aà]|kill|cancel job)\s*#?(\d+)$", low)
         if m:
-            self.write(_("Tu › ") + text, "you")
+            self.write(_("common.text") + text, "you")
             job = self.jobs.cancel(m.group(1))
-            self.write(_("🛑 Interrompo #{id}…", id=m.group(1)) if job and job.active else
-                       _("Nessuna attività in corso con numero {id}.", id=m.group(1)), "warn")
+            self.write(_("tui.stopping_2", id=m.group(1)) if job and job.active else
+                       _("tui.no_running_task_number", id=m.group(1)), "warn")
             return True
         if low in ("attivita", "attività", "jobs", "job", "processi", "cosa stai facendo", "tasks", "activity",
                    "what are you doing"):
-            self.write(_("Tu › ") + text, "you")
+            self.write(_("common.text") + text, "you")
             act = self.jobs.active()
             if not act:
-                self.write(_("Nessuna attività in corso."), "reply")
+                self.write(_("tui.no_running_tasks"), "reply")
             for j in act:
                 self.write(f"#{j.id} {j.title} — {_(PHASES.get(j.phase, j.phase))} {j.done}/{j.total or '?'} "
                            f"({_fmt_secs(j.elapsed)})", "reply")
@@ -938,7 +947,7 @@ class ChatTUI:
         if echo:
             self.scroll_to_bottom()
             self.write("")
-            self.write(_("Tu › ") + text, "you")
+            self.write(_("common.text") + text, "you")
         base = ctx or self.assistant
         holder: dict[str, Job] = {}
 
@@ -967,7 +976,7 @@ class ChatTUI:
             done, _pending = await asyncio.wait({job.task}, timeout=FOREGROUND_SECONDS)  # type: ignore[arg-type]
             if not done:
                 job.background = True
-                self.write(_("⏳ #{id} continua in background (box Attività): puoi continuare a scrivere.",
+                self.write(_("tui.continues_background_activity_box_can_keep",
                              id=job.id), "info")
                 await job.task  # type: ignore[misc]
             self._show_result(job)
@@ -1015,14 +1024,14 @@ class ChatTUI:
         if active:
             j = active[0]  # la più recente
             self.jobs.cancel(j.id)
-            self.write(_("🛑 Interrompo #{id} ({title})…", id=j.id, title=j.title), "warn")
+            self.write(_("tui.stopping", id=j.id, title=j.title), "warn")
             return
         now = time.monotonic()
         if now - self.last_ctrl_c < 1.5:
             self._exit()
         else:
             self.last_ctrl_c = now
-            self.write(_("Premi di nuovo Ctrl+C (o Ctrl+D / 'esci') per uscire."), "info")
+            self.write(_("tui.press_ctrl_c_again_ctrld"), "info")
 
     def _request_exit(self) -> None:
         active = self.jobs.active()
@@ -1035,8 +1044,8 @@ class ChatTUI:
                 self.jobs.cancel_all()
                 self._exit()
 
-        self.ask(_("Ci sono {n} attività in corso. Uscire comunque (verranno interrotte)?", n=len(active)),
-                 [(True, _("Sì, esci")), (False, _("No, resta"))], 1, answered)
+        self.ask(_("tui.there_are_tasks_running_quit_anyway", n=len(active)),
+                 [(True, _("tui.yes_quit")), (False, _("tui.no_stay"))], 1, answered)
 
     def _exit(self) -> None:
         if self.app.is_running:

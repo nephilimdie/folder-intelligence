@@ -10,9 +10,9 @@ from .i18n import N_, _
 if TYPE_CHECKING:
     from .settings_page import SettingsPage
 
-OCR_LABELS = {"auto": N_("automatico (Apple Vision)"), "apple": N_("Apple Vision"), "tesseract": N_("Tesseract"),
-              "model": N_("modello locale ({model})")}
-RESTART = N_("Salvato. Vale dalla prossima apertura della chat.")
+OCR_LABELS = {"auto": N_("settings_models.automatic_apple_vision"), "apple": N_("settings_models.apple_vision"), "tesseract": N_("settings_models.tesseract"),
+              "model": N_("settings_models.local_model")}
+RESTART = N_("settings_models.saved_applies_next_time_open_chat")
 
 
 def _next(values: tuple, current: Any) -> Any:
@@ -22,16 +22,15 @@ def _next(values: tuple, current: Any) -> Any:
 def toggle_faces(page: "SettingsPage") -> None:
     people = page.tui.assistant.people
     people.enable(not people.enabled)
-    page.message = (_("Attivo: le foto vengono analizzate nelle pause, tutto resta sul Mac e cifrato. Per "
-                      "cancellare i dati: 'cancella i dati dei volti'.") if people.enabled
-                    else _("Spento: i nomi già dati restano finché non scrivi 'cancella i dati dei volti'."))
+    page.message = (_("settings_models.photos_are_analysed_during_breaks_everything") if people.enabled
+                    else _("settings_models.off_names_already_given_stay_until"))
 
 
 def toggle_descriptions(page: "SettingsPage") -> None:
     on = not settings.load().describe_photos
     settings.update(describe_photos=on)
     page.tui.assistant.intelligence.describe_photos = on
-    page.message = _("Salvato. Vale per le foto lette da ora in poi.")
+    page.message = _("settings_models.saved_applies_photos_read_now")
 
 
 def model_rows(page: "SettingsPage") -> list[dict[str, Any]]:
@@ -43,26 +42,25 @@ def model_rows(page: "SettingsPage") -> list[dict[str, Any]]:
 
     def change_embed() -> None:
         change(embed_model=_next(settings.EMBED_MODEL_CHOICES, s.embed_model))
-        page.message = _("Salvato. Alla prossima apertura i vettori della ricerca si ricalcolano un po' alla "
-                         "volta (la ricerca per parole funziona sempre).")
+        page.message = _("settings_models.saved_next_time_opens_search_vectors")
 
     return [
-        {"kind": "section", "label": _("Modelli e lettura")},
-        {"kind": "choice", "label": _("Modello della chat"), "value": s.chat_model,
+        {"kind": "section", "label": _("settings_models.models_reading")},
+        {"kind": "choice", "label": _("settings_models.chat_model"), "value": s.chat_model,
          "act": lambda: change(chat_model=_next(settings.CHAT_MODEL_CHOICES, s.chat_model))},
-        {"kind": "choice", "label": _("Modello per i riassunti"), "value": s.index_model,
+        {"kind": "choice", "label": _("settings_models.summary_model"), "value": s.index_model,
          "act": lambda: page.set_model(_next(settings.INDEX_MODEL_CHOICES, s.index_model))},
-        {"kind": "choice", "label": _("Lettura del testo (OCR)"),
+        {"kind": "choice", "label": _("settings_models.text_reading_ocr"),
          "value": _(OCR_LABELS[s.ocr_engine], model=s.ocr_model),
          "act": lambda: change(ocr_engine=_next(settings.OCR_ENGINE_CHOICES, s.ocr_engine))},
-        {"kind": "choice", "label": _("Modello per le foto"), "value": s.vision_model,
+        {"kind": "choice", "label": _("settings_models.model_photos"), "value": s.vision_model,
          "act": lambda: change(vision_model=_next(settings.VISION_MODEL_CHOICES, s.vision_model))},
-        {"kind": "choice", "label": _("Modello per i documenti"), "value": s.document_model,
+        {"kind": "choice", "label": _("settings_models.model_documents"), "value": s.document_model,
          "act": lambda: change(document_model=_next(settings.DOCUMENT_MODEL_CHOICES, s.document_model))},
-        {"kind": "choice", "label": _("Ricerca per significato"), "value": s.embed_model, "act": change_embed},
-        {"kind": "choice", "label": _("Descrivi le foto con l'AI"),
-         "value": _("sì (lento, ~10 s a foto)") if s.describe_photos else _("no: scena, persone e volti (veloce)"),
+        {"kind": "choice", "label": _("settings_models.search_meaning"), "value": s.embed_model, "act": change_embed},
+        {"kind": "choice", "label": _("settings_models.describe_photos_ai"),
+         "value": _("settings_models.yes_slow_10_per_photo") if s.describe_photos else _("settings_models.no_scene_people_faces_fast"),
          "act": lambda: toggle_descriptions(page)},
-        {"kind": "choice", "label": _("Riconoscimento volti e animali"),
-         "value": _("● attivo") if s.faces_enabled else _("○ spento"), "act": lambda: toggle_faces(page)},
+        {"kind": "choice", "label": _("settings_models.face_animal_recognition"),
+         "value": _("settings_models.text") if s.faces_enabled else _("settings_models.off"), "act": lambda: toggle_faces(page)},
     ]

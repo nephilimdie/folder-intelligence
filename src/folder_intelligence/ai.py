@@ -76,7 +76,7 @@ class AIEngine:
     def summary(self) -> str:
         """'qwen2.5:14b (llama.cpp) · immagini qwen3.5:9b (Ollama) · ricerca bge-m3 (llama.cpp)'"""
         parts = []
-        for cap, label in ((TEXT, ""), (VISION, _("immagini") + " "), (EMBED, _("ricerca") + " ")):
+        for cap, label in ((TEXT, ""), (VISION, _("ai.images") + " "), (EMBED, _("ai.search") + " ")):
             s = self.strategy(cap)
             if s:
                 parts.append(f"{label}{s.model_for(cap)} ({s.label})")
@@ -88,7 +88,7 @@ class AIEngine:
 
     def why_unavailable(self, capability: str = TEXT) -> str:
         s = self.strategy(capability)
-        return s.why_unavailable(capability) if s else _("nessun motore configurato")
+        return s.why_unavailable(capability) if s else _("ai.no_engine_configured")
 
     # ------------------------------------------------------------ disponibilità
     async def _available(self, capability: str) -> bool:
@@ -115,7 +115,7 @@ class AIEngine:
     def _need(self, capability: str) -> EngineStrategy:
         s = self.strategy(capability)
         if s is None:
-            raise EngineUnsupported(_("nessun motore configurato per: {capability}", capability=capability))
+            raise EngineUnsupported(_("ai.no_engine_configured_2", capability=capability))
         return s
 
     # ------------------------------------------------------------ operazioni
@@ -180,7 +180,7 @@ def _pick(requested: str, capability: str, model: str) -> str:
     requested = (requested or "auto").lower()
     if requested != "auto":
         if requested not in ENGINES:
-            raise ValueError(_("motore sconosciuto '{name}' (disponibili: {names})", name=requested, names=", ".join(ENGINES)))
+            raise ValueError(_("common.unknown_engine_available", name=requested, names=", ".join(ENGINES)))
         return requested
     if capability in (TEXT, EMBED):
         from .engines.llamacpp import LlamaCppEngine, resolve_gguf

@@ -24,11 +24,11 @@ from .i18n import N_, _, set_language
 if TYPE_CHECKING:
     from .tui import ChatTUI
 
-LOAD_LABELS = {"low": N_("solo se il Mac non sta facendo altro"), "medium": N_("anche se il Mac è un po' occupato"),
-               "any": N_("sempre (non controllare il carico)")}
-LANG_LABELS = {"auto": N_("come macOS"), "it": "italiano", "en": "English"}
-MCP_LABELS = {"sealed": N_("solo inventario (sealed)"), "summary": N_("riassunti ripuliti (summary)"),
-              "off": N_("niente (off)")}
+LOAD_LABELS = {"low": N_("settings_page.only_when_mac_isnt_doing"), "medium": N_("settings_page.even_if_mac_bit_busy"),
+               "any": N_("settings_page.always_dont_check_load")}
+LANG_LABELS = {"auto": N_("settings_page.same_macos"), "it": "italiano", "en": "English"}
+MCP_LABELS = {"sealed": N_("settings_page.inventory_only_sealed"), "summary": N_("settings_page.cleaned_summaries_summary"),
+              "off": N_("settings_page.nothing_off")}
 
 
 def _cycle(values: tuple, current: Any) -> Any:
@@ -77,49 +77,49 @@ class SettingsPage:
 
         self.control = FormattedTextControl(self.render, focusable=True, key_bindings=kb, show_cursor=False)
         self.path_input = TextArea(
-            height=1, prompt=_("Cartella da sorvegliare: "), multiline=False,
+            height=1, prompt=_("settings_page.folder_watch"), multiline=False,
             completer=completion.prompt_toolkit_completer(lambda: self.tui.assistant.directory),
             complete_while_typing=True, accept_handler=self._accept_folder)
         adding = Condition(lambda: self.adding)
         self.container = SoftFrame(HSplit([Window(self.control, wrap_lines=True),
                                            ConditionalContainer(self.path_input, filter=adding)]),
-                                   title=lambda: _("Impostazioni"), active=lambda: True)
+                                   title=lambda: _("settings_page.settings"), active=lambda: True)
 
     # ------------------------------------------------------------------ righe
     def rows(self) -> list[dict[str, Any]]:
         s = settings.load()
         rows: list[dict[str, Any]] = [
-            {"kind": "section", "label": _("Indicizzazione automatica")},
-            {"kind": "toggle", "key": "background_enabled", "label": _("Indicizza in background"),
-             "value": _("● attiva") if s.background_enabled else _("○ spenta"), "act": self.toggle_background},
+            {"kind": "section", "label": _("common.automatic_indexing")},
+            {"kind": "toggle", "key": "background_enabled", "label": _("settings_page.index_background"),
+             "value": _("settings_page.text") if s.background_enabled else _("settings_page.off"), "act": self.toggle_background},
         ]
         rows += [{"kind": "folder", "label": "  📁 " + _short(f), "value": f} for f in s.watched_folders]
-        rows.append({"kind": "action", "label": "  " + _("+ aggiungi una cartella… (a)"), "act": self.start_adding})
+        rows.append({"kind": "action", "label": "  " + _("settings_page.add_folder"), "act": self.start_adding})
         rows += [
-            {"kind": "choice", "label": _("Quando l'hai lasciato inattivo da"),
-             "value": _("{n} minuti", n=s.idle_minutes),
+            {"kind": "choice", "label": _("settings_page.whenve_left_idle"),
+             "value": _("settings_page.minutes", n=s.idle_minutes),
              "act": lambda: self.set(idle_minutes=_cycle(settings.IDLE_CHOICES, s.idle_minutes))},
-            {"kind": "choice", "label": _("Solo con l'alimentazione collegata"),
-             "value": _("sì") if s.require_ac_power else _("no"),
+            {"kind": "choice", "label": _("settings_page.only_when_plugged"),
+             "value": _("settings_page.yes") if s.require_ac_power else _("settings_page.no"),
              "act": lambda: self.set(require_ac_power=not s.require_ac_power)},
-            {"kind": "choice", "label": _("Carico del Mac"), "value": _(LOAD_LABELS[s.max_system_load]),
+            {"kind": "choice", "label": _("settings_page.mac_load"), "value": _(LOAD_LABELS[s.max_system_load]),
              "act": lambda: self.set(max_system_load=_cycle(settings.LOAD_CHOICES, s.max_system_load))},
         ]
         rows += model_rows(self)
         rows += [
-            {"kind": "section", "label": _("Integrazioni")},
-            {"kind": "choice", "label": _("Eventi nel Calendario"),
-             "value": _("no") if s.calendar.lower() == "off" else s.calendar,
+            {"kind": "section", "label": _("settings_page.integrations")},
+            {"kind": "choice", "label": _("settings_page.calendar_events"),
+             "value": _("settings_page.no") if s.calendar.lower() == "off" else s.calendar,
              "act": lambda: self.set(calendar="off" if s.calendar.lower() != "off" else "folderIntelligence")},
-            {"kind": "choice", "label": _("Lingua"), "value": _(LANG_LABELS[s.language]),
+            {"kind": "choice", "label": _("settings_page.language"), "value": _(LANG_LABELS[s.language]),
              "act": lambda: self.set_language(_cycle(settings.LANG_CHOICES, s.language))},
-            {"kind": "choice", "label": _("Memoria MCP condivisa"), "value": _(MCP_LABELS[s.mcp_mode]),
+            {"kind": "choice", "label": _("settings_page.shared_mcp_memory"), "value": _(MCP_LABELS[s.mcp_mode]),
              "act": lambda: self.set_mcp(_cycle(settings.MCP_CHOICES, s.mcp_mode))},
-            {"kind": "section", "label": _("Risultati delle ricerche")},
-            {"kind": "choice", "label": _("Mettili nel Finder come"), "value": _(DEST_LABELS[s.results_destination]),
+            {"kind": "section", "label": _("settings_page.search_results")},
+            {"kind": "choice", "label": _("settings_page.put_them_finder"), "value": _(DEST_LABELS[s.results_destination]),
              "act": lambda: self.set(results_destination=_cycle(settings.DESTINATION_CHOICES,
                                                                  s.results_destination))},
-            {"kind": "choice", "label": _("Cartella per gli alias"), "value": _short(s.aliases_folder),
+            {"kind": "choice", "label": _("settings_page.folder_aliases"), "value": _short(s.aliases_folder),
              "act": self.choose_aliases_folder},
         ]
         return rows
@@ -144,7 +144,7 @@ class SettingsPage:
             value = r.get("value", "") if r["kind"] != "folder" else ""
             line = f"{mark}{r['label']:<{label_w}}  {value}"[:width]
             out.append(("class:sel" if chosen else "", line + "\n"))
-        out.append(("class:muted", "\n" + _("↑/↓ scegli · Invio cambia · a aggiungi cartella · d togli · Esc chiudi")))
+        out.append(("class:muted", "\n" + _("settings_page.choose_enter_change_add_folderd")))
         if self.message:
             out.append(("class:warn", "\n" + self.message))
         return FormattedText(out)
@@ -156,11 +156,11 @@ class SettingsPage:
         if act:
             act()
         elif row["kind"] == "folder":
-            self.message = _("Premi d per non sorvegliare più questa cartella.")
+            self.message = _("settings_page.pressd_stop_watching_folder")
 
     def set(self, **changes: Any) -> None:
         settings.update(**changes)
-        self.message = _("Salvato.")
+        self.message = _("settings_page.saved")
 
     def set_model(self, model: str) -> None:
         self.set(index_model=model)
@@ -169,7 +169,7 @@ class SettingsPage:
     def set_language(self, code: str) -> None:
         self.set(language=code)
         set_language(None if code == "auto" else code)
-        self.message = _("Salvato. Alcuni testi cambiano al prossimo avvio.")
+        self.message = _("settings_page.saved_some_texts_change_next_start")
 
     def set_mcp(self, mode: str) -> None:
         self.set(mcp_mode=mode)
@@ -183,15 +183,14 @@ class SettingsPage:
             if s.background_enabled:
                 background.uninstall()
                 settings.update(background_enabled=False)
-                self.message = _("Servizio in background spento.")
+                self.message = _("settings_page.background_service_turned_off")
             else:
                 background.install()
                 settings.update(background_enabled=True)
-                self.message = (_("Servizio attivo: lavora quando il Mac è inattivo.") if s.watched_folders
-                                else _("Servizio attivo. Aggiungi le cartelle da indicizzare (a); intanto "
-                                       "completa quelle già indicizzate."))
+                self.message = (_("settings_page.service_works_when_mac_idle") if s.watched_folders
+                                else _("settings_page.service_add_folders_index_meanwhile_completes"))
         except Exception as e:  # noqa: BLE001
-            self.message = _("❗ Non riuscito: {error}", error=e)
+            self.message = _("common.failed", error=e)
 
     def start_adding(self) -> None:
         """Finestra nativa di macOS per scegliere la cartella (parte dalla home);
@@ -199,7 +198,7 @@ class SettingsPage:
         import asyncio
 
         async def pick() -> None:
-            folder = await asyncio.to_thread(choose_folder, _("Scegli una cartella da indicizzare in automatico"))
+            folder = await asyncio.to_thread(choose_folder, _("settings_page.choose_folder_index_automatically"))
             if folder is _UNAVAILABLE:
                 self.adding = True
                 self.path_input.text = ""
@@ -208,14 +207,14 @@ class SettingsPage:
                 self._add(folder)
             self.tui._invalidate()
 
-        self.message = _("Scegli la cartella nella finestra del Finder…")
+        self.message = _("settings_page.choose_folder_finder_window")
         asyncio.ensure_future(pick())
 
     def choose_aliases_folder(self) -> None:
         import asyncio
 
         async def pick() -> None:
-            folder = await asyncio.to_thread(choose_folder, _("Dove creare le cartelle di alias dei risultati"))
+            folder = await asyncio.to_thread(choose_folder, _("settings_page.where_create_folders_result_aliases"))
             if folder and folder is not _UNAVAILABLE:
                 self.set(aliases_folder=folder)
             self.tui._invalidate()
@@ -240,18 +239,18 @@ class SettingsPage:
         try:
             s = settings.add_folder(raw)
         except NotADirectoryError:
-            self.message = _("❗ La cartella {path} non esiste.", path=raw)
+            self.message = _("settings_page.folder_does_not_exist", path=raw)
             return
-        self.message = (_("Aggiunta. Verrà indicizzata in background quando il Mac è inattivo.")
+        self.message = (_("settings_page.added_will_indexed_background_when_mac")
                         if s.background_enabled else
-                        _("Aggiunta. Attiva 'Indicizza in background' perché venga indicizzata da sola."))
+                        _("settings_page.added_turn_index_background_so_gets"))
 
     def remove_folder(self, folder: str) -> None:
         settings.remove_folder(folder)
-        self.message = _("Cartella tolta (quanto già indicizzato resta cercabile).")
+        self.message = _("settings_page.folder_removed_what_already_indexed_stays")
 
 
-DEST_LABELS = {"tag": N_("etichetta del Finder"), "aliases": N_("cartella di alias")}
+DEST_LABELS = {"tag": N_("common.finder_tag"), "aliases": N_("common.folder_aliases")}
 _UNAVAILABLE = object()
 
 

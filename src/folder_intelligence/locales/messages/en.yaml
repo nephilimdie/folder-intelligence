@@ -1,0 +1,944 @@
+agenda:
+  agenda: '📅 Agenda:'
+  agenda_empty_add_something_remind_me: The agenda is empty. Add something with 'remind me to … on Friday'.
+  calendar_event_not_created: '❗ Calendar event not created: {error}'
+  day_month: '{month} {day}'
+  delete_reminder_2: delete reminder 2
+  done: '✅ Done: {text}'
+  done_2: done 2
+  done_2_marks_done_delete_reminder: '''done 2'' marks it as done · ''delete reminder 2'' removes it'
+  event_created_calendar: 📆 Event created in the «{name}» calendar.
+  event_not_created_allow_access_calendar: '❗ Event not created: allow access to Calendar in System Settings → Privacy & Security → Automation (Terminal → Calendar).'
+  marks_agenda_item_done_reopens: Marks an agenda item as done (or reopens it)
+  nothing_do: '  nothing to do 🎉'
+  recently_done: 'Recently done:'
+  removed_agenda: '🚮 Removed from the agenda: {text}'
+  removes_item_agenda: Removes an item from the agenda
+  reopened: '🔙 Reopened: {text}'
+  show_agenda: show the agenda
+  shows_agenda_things_do_their_date: 'Shows the agenda: things to do, with their date if any'
+  there_no_item_agenda_type_agenda: 'There is no item #{ref} in the agenda. Type ''agenda'' to see it.'
+  today: today
+  tomorrow: tomorrow
+  yesterday: yesterday
+ai:
+  images: images
+  no_engine_configured: no engine configured
+  no_engine_configured_2: 'no engine configured for: {capability}'
+  search: search
+api:
+  agenda_item_not_found: Agenda item not found
+  command_does_not_exist_see_get: Command '{name}' does not exist (see GET /commands)
+  file_not_found: File {path} not found
+  folder_does_not_exist: The folder {path} does not exist
+  folderintelligence_api_http_documentation_docs: '🤖 folderIntelligence API on http://{host}:{port}  (documentation: /docs)'
+  invalid_date: 'Invalid date: {value}'
+  job_not_found: Job not found
+  job_not_waiting_confirmation: This job is not waiting for a confirmation
+  missing_invalid_token: Missing or invalid token
+  no_operation_undo: No operation to undo
+  operation_already_undone: Operation already undone
+  operation_not_found: Operation not found
+  permission_denied: 'Permission denied: {path}'
+  permission_denied_grant_full_disk_access: 'Permission denied: {what}. Grant ''Full Disk Access''.'
+  plan_not_found_expired: Plan not found or expired
+  plan_not_found_expired_already_applied: Plan not found, expired or already applied
+  scan_not_found: Scan not found
+  token_header_authorization_bearer_token: '🔑 Token in {path}  →  header ''Authorization: Bearer <token>'''
+  warning_api_exposed_reachable_other_devices: '❗ Warning: API exposed on {host}, reachable from other devices on the network.'
+archive:
+  archive_contents: 'Archive contents:'
+  more_files: … and {n} more files
+ask:
+  answer: answer
+  answers_questions_about_content_documents_citing: Answers questions about the content of your documents, citing the files
+  cant_put_together_answer_ai: 'I can''t put together an answer (AI not available), but these files look relevant:'
+  cant_put_together_answer_ai_2: I can't put together an answer (AI not available).
+  found_no_documents_relevant_question: I found no documents relevant to the question.
+  how_much_did_pay_hotel_rome: how much did I pay for the hotel in Rome?
+  searching_documents: Searching the documents …
+  sources: 'Sources:'
+  type_question_after_colon_about_how: 'Type the question after the colon, e.g. about «{name}»: how much did I pay?'
+  when_does_rental_contract_expire: when does the rental contract expire?
+assistant:
+  about_hours: about {n} hours
+  about_minutes: about {n} minutes
+  after_answer_will_continue: 'After your answer I will continue with: {steps}.'
+  classifying_local_ai: Classifying with local AI ({model}) …
+  comparing_contents_find_duplicates: Comparing contents to find duplicates …
+  do_want_me_read_them_now: Do you want me to read them now? (yes/no)
+  entries_summaries_cleaned_personal_data: '{n} entries with summaries cleaned of personal data'
+  first_need_read_content_files: To {why} I first need to read the content of the files in {root}.
+  icloud_only_files_not_checked: ⛅ {n} iCloud-only files not checked
+  icloud_only_files_will_skipped: ⛅ {n} iCloud-only files will be skipped.
+  index: index {root}
+  inventory_without_contents: inventory without contents
+  less_than_minute_half: less than a minute and a half
+  mcp_memory_data_still_encrypted_local: '❗ MCP memory: {error} (the data is still in the encrypted local index).'
+  mcp_memory_updated_namespace: 🔐 MCP memory updated ({what}, namespace {ns}).
+  permission_denied_macos_grant_full_disk: 'Permission denied: {what}. On macOS grant ''Full Disk Access'' to Terminal (Settings → Privacy & Security).'
+  scanning: Scanning {root} …
+  step: 'Step {n}: {label} …'
+  stopping_here_following_steps_were_not: 'Stopping here: the following steps were not run.'
+  text: ' (of {total})'
+  there_are_no_files_readable_mac: There are no files readable on this Mac in {root} (they are all iCloud-only).
+  unreadable_files_locked_syncing_skipped: ⏳ {n} unreadable files (locked by syncing), skipped
+  will_do_order: '🧭 I will do, in order:'
+  would_analyze_most_recent_files_everything: 'I would analyze the {n} most recent files{of_total}: {eta}. Everything stays on the Mac and the index is encrypted.'
+audit:
+  done: done
+  failed: failed
+  partial: partial
+  partially_undone: partially undone
+  undone: undone
+base:
+  chat_not_supported: '{engine}: chat not supported'
+  embeddings_not_supported: '{engine}: embeddings not supported'
+  image_reading_not_supported: '{engine}: image reading not supported'
+  not_available: '{engine}: {capability} not available'
+  text_generation_not_supported: '{engine}: text generation not supported'
+bench_command:
+  already_exists_add_right_answers_there: '{path} already exists: add the right answers there.'
+  created_files_write_right_answers_each: 'Created {path} with {n} files. Write the right answers for each one (kind, date, amount, issuer, words), then run: folder-intelligence --bench {folder}'
+  missing_create_bench_init: '{path} is missing: create it with --bench-init {folder}'
+  no_files_right_answers: No files with the right answers in {path}.
+bench_report:
+  combination: combination
+  skipped_models_not_installed: 'Skipped (models not installed): {list}'
+  total: total
+  wrong_answers: 'Wrong answers:'
+cancel:
+  cancels_operation_waiting_confirmation: Cancels the operation waiting for confirmation
+  no_pending_operation_restore_last_one: 'No pending operation. (To restore the last one performed: ''undo the last operation''.)'
+  ok_operation_cancelled_didnt_touch: Ok, operation cancelled. I didn't touch any file.
+  ok_wont_read_files_whenever: 'Ok, I won''t read the files. Whenever you want: ''index the folder''.'
+category:
+  altro: other
+  archivi: archives
+  audio: audio
+  carte_certificati: ids & certificates
+  codice: code
+  documenti: documents
+  ebook: ebooks
+  fatture_ricevute: invoices & receipts
+  fogli_calcolo: spreadsheets
+  font: fonts
+  immagini: images
+  installer: installers
+  presentazioni: presentations
+  screenshot: screenshots
+  video: videos
+change_dir:
+  changes_working_folder: Changes the working folder
+  current_folder_tell_me_where_go: 'Current folder: {dir}. Tell me where to go, e.g. ''go to ~/Documents''.'
+  folder_does_not_exist: The folder {path} does not exist.
+  go_documents: go to ~/Documents
+  ok_now_working: Ok, now working on {path}.
+classifier:
+  classified: Classified by {reason}
+  extension: extension {ext}
+  file_name: file name
+  none: (none)
+classify:
+  classification_files: 'Classification of {n} files in {root}:'
+  classify_content_images_pdfs_too_index: '💡 To classify by content (images and PDFs too): ''index the folder''.'
+  classify_files: classify the files
+  do_want_me_organize_them_into: Do you want me to organize them into folders by category? Type 'organize the files'.
+  files_classified_reading_their_text_ai: 🤖 {n} files classified by reading their text with the AI.
+  files_classified_their_content_index: 🧠 {n} files classified by their content (index).
+  groups_files_category: Groups the files by category
+  no_files_classify: No files to classify.
+  text: e.g.
+  what_files_are_there: what files are there?
+cli:
+  actually_run_dedupe_organize: actually run --dedupe/--organize
+  ai: 'AI: {model}'
+  ai_engine_text_router_auto_llama: 'AI engine for text and router: auto (llama.cpp if available, otherwise Ollama), llamacpp (inside the app), ollama, mlx'
+  ai_off: AI off
+  ai_unavailable: AI unavailable
+  api_host_default_127_0_0: API host (default 127.0.0.1)
+  api_port_default_8765: API port (default 8765)
+  app_data_encrypted_aes_256_gcm: '🔐 app data encrypted (AES-256-GCM, key in: {where})'
+  background_service_files_completed_so_far: 'Background service: {state} · files completed so far: {n} · last work: {last}'
+  background_service_installed: ✅ Background service installed ({path}).
+  background_service_removed: Background service removed.
+  background_service_saving_its_work_one: ⏳ The background service is saving its work, one moment…
+  background_service_status: background service status
+  background_service_was_not_installed: The background service was not installed.
+  classify_files_rules_ai: classify the files (rules + AI)
+  classifying: 🤖 Classifying
+  comparing: 🔗 Comparing
+  comparing_contents: 🧬 Comparing contents
+  completes_understanding_files_when_mac_charging: 'It completes the understanding of your files when the Mac is charging and unused for {n} minutes; it stops by itself as soon as you come back or open the chat. To remove it: --uninstall-background.'
+  destination_folder_organize: destination folder for --organize
+  dont_capture_mouse_native_text: don't capture the mouse (native text selection; scroll with PgUp/PgDn)
+  dont_use_local_ai: don't use the local AI
+  dont_use_vision_model_faster: don't use the vision model (faster)
+  dry_run_add_apply_run: '(dry run: add --apply to run it)'
+  embedding_model_default: embedding model (default {model})
+  encryption_not_available: '❗ Encryption not available: {error}'
+  encryption_not_available_2: '❗ encryption not available: {error}'
+  engine_images_auto_ollama: engine for images (auto = Ollama)
+  engine_semantic_search_embeddings_auto_same: engine for semantic search embeddings (auto = same as --engine)
+  export_report_json_md_csv: export a report (json, md, csv)
+  finding_files: 🔍 Finding files
+  folder: FOLDER
+  folder_2: 'Folder: {dir}'
+  folder_analyze_default_downloads: 'folder to analyze (default: ~/Downloads)'
+  folder_does_not_exist: ❌ The folder {path} does not exist.
+  folderintelligence_find_duplicates_organize_folders_local: 🤖 folderIntelligence — find duplicates and organize your folders with local AI.
+  full_verification: 🧬 Full verification
+  help_lists_everything_long_operations_continue: '''help'' lists everything · long operations continue in the Activity box'
+  how_interpret_requests_ai_default_command: 'how to interpret requests: ai (default, command plan decided by the model) or rules'
+  image_model_default: image model (default {model})
+  install_service_completes_indexing_when_mac: install the service that completes indexing when the Mac is idle and charging
+  installation_failed: '❌ Installation failed: {error}'
+  installed_waiting: installed, waiting
+  interactive_chat_default_when_no_other: interactive chat (default when no other action is given)
+  language_interface_answers_default_macos_language: 'language of the interface and answers (default: macOS language; also FI_LANG)'
+  list_duplicates: list duplicates
+  local_ai: 'Local AI: {state}'
+  local_ai_isnt_responding_basic: 'The local AI isn''t responding: {why}. The basic features still work.'
+  maximum_files_analyzed_per_index_0: maximum files analyzed per 'index' (0 = all)
+  maximum_files_read_ai_per_scan: maximum files read by the AI per scan
+  mcp_memory: 'MCP memory: {state}'
+  mcp_memory_not_reachable_file_understanding: 'MCP memory not reachable: file understanding stays local only.'
+  memory_backend: memory backend
+  model_used_interpret_requests_default_model: model used to interpret requests (default = --model; e.g. qwen2.5:7b, faster)
+  move_duplicate_copies_trash_dry_run: move duplicate copies to the Trash (dry run without --apply)
+  names: NAMES
+  no_cancel: No, cancel
+  no_not_now: No, not now
+  not_available: 'not available ({model}, {engine}): {why}'
+  not_installed: not installed
+  not_reachable: not reachable
+  'off': 'off'
+  only_these_combinations_comma_separated_prima: only these combinations, comma separated (prima, apple-ocr, …)
+  organize_into_folders_category_dry_run: organize into folders by category (dry run without --apply)
+  output_file_export: output file for --export
+  photo_fingerprints: 📷 Photo fingerprints
+  question: QUESTION
+  question_about_content_indexed_documents: question about the content of the indexed documents
+  reachable: reachable
+  read_understand_content_files_index: read and understand the content of the files (index)
+  reading_text: 🔎 Reading text
+  remove_background_service: remove the background service
+  run_fi_debug_1_technical_details: (run with FI_DEBUG=1 for technical details)
+  search_hotel_receipt: search the hotel receipt
+  search_name_content_meaning: search by name, content and meaning
+  show_audit_file_changes: show the audit of file changes
+  simple_chat_without_activity_panel: simple chat, without the activity panel
+  start_local_http_api_mac_app: start the local HTTP API for the Mac app
+  tab_complete_folders_commands_previous_commands: 'Tab: complete folders and commands · ↑/↓: previous commands · Ctrl+C: interrupt'
+  test_bench_compare_ocr_models_files: 'test bench: compare OCR and models on the files in bench.json'
+  test_bench_create_bench_json_folder: 'test bench: create bench.json with the folder''s files, to fill in with the right answers'
+  text: TEXT
+  text_2: on — {summary}
+  text_model_ollama_name_qwen2_5: 'text model: Ollama name (e.g. qwen2.5:14b, also reused by llama.cpp) or .gguf file (default {model})'
+  type_help_commands_exit_quit: Type 'help' for the commands, 'exit' to quit.
+  understanding_ai: 🧠 Understanding with AI
+  undo_last_operation_given_one_id: undo the last operation, or the given one (id or history number)
+  unexpected_error: '❌ Unexpected error: {error}'
+  what_record_mcp_memory_sealed_default: 'what to record in the MCP memory: sealed (default, inventory only), summary, off'
+  while_werent_using_app_understood: 🌙 While you weren't using the app I understood {n} files in the background.
+  write_wayd_talk_example: 'Write the way you''d talk. For example:'
+  yes_go_ahead: Yes, go ahead
+  yes_move_trash: Yes, move to Trash
+  yes_organize: Yes, organize
+  yes_read_files: Yes, read the files
+commands:
+  all_commands_help_all_ctrlt: 'All commands: ''help all''. Ctrl+T selects text, Ctrl+Y copies the answer.'
+  analysis: 🔍 Analysis
+  cleanup_organization: 📂 Cleanup and organization
+  content_search: 🧠 Content search
+  here_what_can_do_write_natural: 'Here''s what I can do (write in natural language, even several requests at once:'
+  index_documents_then_find_similar_documents: '"index Documents and then find similar documents"):'
+  memory: 📝 Memory
+  other: 🧩 Other
+  system: 🔧 System
+  tab_completes_folders_commands_previous_commands: Tab completes folders and commands · ↑/↓ previous commands · Ctrl+C interrupts
+  write_wayd_talk_even_several: 'Write the way you''d talk, even several requests at once. The most used:'
+common:
+  active: active
+  automatic_indexing: Automatic indexing
+  cant_find_group_type_people: I can't find group {id}. Type 'people in my photos' for the list.
+  cant_find_saved_search_type: I can't find a saved search «{name}». Type 'saved searches' for the list.
+  confirm: Confirm?
+  date: date
+  duplicate_copies: duplicate copies
+  failed: '❗ Failed: {error}'
+  files: files
+  files_2: '{n} files'
+  find_duplicates: find duplicates
+  find_similar_photos: find similar photos
+  finder_tag: Finder tag
+  folder_aliases: folder of aliases
+  group: group {id}
+  help: help
+  index_folder: index the folder
+  interrupted_no_file_was_modified: 🛑 Interrupted. No file was modified.
+  more: '  … and {n} more'
+  most_relevant: Most relevant
+  name: name
+  'no': 'No'
+  only_pdfs: only the pdfs
+  reading: Reading {name} …
+  remind_me_pay_rent_friday_10: remind me to pay the rent on Friday at 10
+  report_saved: 📄 Report saved to {path}
+  search_receipt_hotel_rome: search the receipt of the hotel in Rome
+  see_soon: See you soon! 👋
+  settings: settings
+  show_me_10_largest_files: show me the 10 largest files
+  sort_date: sort by date
+  text: 'You › '
+  undo_last_operation: undo the last operation
+  unknown_engine_available: 'unknown engine ''{name}'' (available: {names})'
+  what_do_have_do: what do I have to do?
+completion:
+  command: command
+  folder: folder
+confirm:
+  confirms_pending_operation: Confirms the pending operation
+  failed: '❗ {n} failed:'
+  file_moved_trash:
+    one: '{n} file moved to the Trash'
+    other: '{n} files moved to the Trash'
+  file_organized:
+    one: '{n} file organized'
+    other: '{n} files organized'
+  file_renamed:
+    one: '{n} file renamed'
+    other: '{n} files renamed'
+  performing_moves: Performing {n} moves …
+  recorded_audit_operation_restore_undo_last: 'Recorded in the audit as operation {id}. To restore: ''undo the last operation'' (history: ''show the history'').'
+  text: '{kind} on {root}: {summary}'
+  there_no_operation_waiting_confirmation: There is no operation waiting for confirmation.
+constants:
+  relevance: relevance
+  size: size
+crypto:
+  invalid_master_key_32_bytes_required: Invalid master key (32 bytes required)
+  macos_keychain_service: macOS Keychain (service '{service}')
+  unable_decrypt_wrong_key_tampered_data: 'Unable to decrypt: wrong key or tampered data'
+  unencrypted_unknown_format: Unencrypted or unknown format
+dedupe:
+  before_moving_each_copy_check_again: Before moving each copy I check again that it is still identical to the original.
+  confirm_yes_no_can_always_undo: Confirm? (yes/no) — you can always undo with 'undo the last operation'.
+  delete_duplicates: delete the duplicates
+  more_files: '  … and {n} more files'
+  moves_duplicate_copies_trash_confirmation_audit: Moves duplicate copies to the Trash (with confirmation and audit)
+  there_are_no_duplicates_remove: There are no duplicates to remove. ✅
+  will_move_copies_trash_keeping_one: 'I will move {n} copies ({size}) to the Trash, keeping one original per group:'
+describe:
+  amount: amount
+  authors: authors
+  camera: camera
+  cant_find_try_full_path: I can't find '{ref}' in {root}. Try the full path or 'search {stem}'.
+  category_read: '   Category: {cat}   ·   read with: {engine}'
+  describe_img_2041_heic: describe IMG_2041.HEIC
+  downloaded: 'downloaded from: {src}'
+  duration: duration (s)
+  explains_what_file_contains_reads_text: Explains what a file contains (reads text, images, PDFs…)
+  found_several_similar_files_which_one: I found several similar files, which one do you mean?
+  pages: pages
+  resolution: resolution
+  what_invoice_pdf: what's in invoice.pdf?
+  which_file_what_invoice_pdf: Which file? E.g. 'what's in invoice.pdf?'
+duplicates:
+  are_there_duplicates_downloads_folder: are there duplicates in the Downloads folder?
+  copy: '    🚮 copy:   {path}'
+  downloads_desktop_documents_icloud_drive_watched: Downloads, Desktop, Documents, iCloud Drive and watched folders
+  finds_duplicate_files_same_content: Finds duplicate files (same content)
+  found_groups_duplicates_copies_recoverable: 'Found {groups} groups of duplicates in {root} ({copies} copies, {size} recoverable):'
+  hardlink_apfs_clone_takes_no_extra: '(hardlink/APFS clone: takes no extra space)'
+  how_do_want_proceed_delete_duplicates: 'How do you want to proceed? ''delete the duplicates'' (they go to the Trash), ''organize the files'' or ''export the report''. The {n} copies are also in the box on the right: you can tag them, e.g. ''tag these results as to-check''.'
+  keep: '    ✅ keep:   {path}'
+  more_copies: '    … and {n} more copies'
+  more_groups_use_export_report_full: … and {n} more groups (use 'export report' for the full list).
+  no_duplicate_files: No duplicate files in {root}. ✅
+exit:
+  closes_chat: Closes the chat
+  exit: exit
+export:
+  export_report_csv: export the report as csv
+  saves_report_folder_md_json_csv: Saves a report of the folder (md, json, csv)
+exporter:
+  categories: Categories
+  category: Category
+  copy: 'copy: {path}'
+  duplicate_groups: Duplicate groups
+  duplicates: Duplicates
+  errors: Errors
+  extra_copies: Extra copies
+  files: Files
+  files_analyzed: Files analyzed
+  item: Item
+  keep: 'keep: {path}'
+  no_duplicates_found: No duplicates found.
+  recoverable_space: Recoverable space
+  scan: Scan of {when}
+  size: Size
+  summary: Summary
+  total_space: Total space
+  unsupported_format_use: 'Unsupported format: {fmt} (use {formats})'
+  value: Value
+faces_switch:
+  delete_face_data: delete face data
+  delete_face_data_2: delete face data
+  deleted_faces_all_names_photos_were: 🗑 Deleted {n} faces and all names. The photos were not touched.
+  everything_happens_mac_face_prints_stay: 'Everything happens on the Mac: face prints stay in the encrypted index and nobody is recognised by name until you say so (also by picking from Contacts).'
+  face_recognition_finds_same_person_same: Face recognition finds the same person (or the same dog or cat) in several photos, so you can search 'photos of Marco' or 'photos with Marco and Giulia'.
+  face_recognition_off_no_longer_look: 'Face recognition off: I no longer look for faces in new photos. Names already given stay; to delete them: ''delete face data''.'
+  face_recognition_photos_already_indexed_are: '✅ Face recognition is on. Photos already indexed are analysed during breaks; when I find the same person in several photos I''ll ask you who it is. To delete everything: ''delete face data''.'
+  first_use_download_two_open_source: On first use I download two open-source OpenCV models (about 40 MB, verified).
+  ll_delete_all_face_prints_names: I'll delete all face prints and the names you gave (the photos stay). Go ahead? (yes/no)
+  ll_delete_face_data: I'll delete the face data
+  ll_turn_face_recognition: I'll turn on face recognition
+  ll_turn_off_face_recognition: I'll turn off face recognition
+  shall_turn_yes_no: Shall I turn it on? (yes/no)
+  turn_face_recognition: turn on face recognition
+  turn_face_recognition_2: turn on face recognition
+  turns_face_recognition_photos_off_deletes: Turns face recognition in photos on, off, or deletes its data
+filters:
+  only: only in {f}
+  text: by {s}
+  without: without {f}
+folder:
+  altro: Other
+  archivi: Archives
+  audio: Audio
+  carte_certificati: Documents/IDs and certificates
+  codice: Code
+  documenti: Documents
+  ebook: Books
+  fatture_ricevute: Documents/Invoices and receipts
+  fogli_calcolo: Documents/Spreadsheets
+  font: Fonts
+  immagini: Images
+  installer: Installers
+  presentazioni: Documents/Presentations
+  screenshot: Images/Screenshots
+  video: Videos
+generic:
+  file_type: 'File type: {kind}'
+help:
+  shows_available_commands: Shows the available commands
+history:
+  audit_history_all_changes_files: 'Audit: history of all changes to files'
+  history_file_changes_audit: 'History of file changes (audit):'
+  more_operations: '  … and {n} more operations'
+  no_file_changes_recorded_so_far: No file changes recorded so far.
+  organize: organize
+  remove_duplicates: remove duplicates
+  restore_one_undo_operation_2_undo: 'To restore one: ''undo operation 2'' or ''undo operation <id>''.'
+  show_history: show the history
+idle_indexer:
+  found_photos_group_who_type_show: 🙂 I found {what} in {n} photos (group {id}). Who is it? Type 'show me group {id}' to see it, then 'group {id} is …'.
+  same_animal: the same animal
+  same_person: the same person
+index_content:
+  ai_off_search_text_meaning_without: '  (AI off: search by text and meaning, without summaries.)'
+  already_indexed_unchanged: '  {n} already indexed and unchanged.'
+  analyze_content_files: analyze the content of the files
+  errors: '  ❗ {n} errors, e.g. {example}'
+  files_are_still_waiting_ai_understanding: '  {n} files are still waiting for AI understanding: search already finds them; they complete by repeating ''index'' or on their own with the background service (folder-intelligence --install-background).'
+  icloud_only_skipped_download_them_analyze: '  ⛅ {n} iCloud-only: skipped (download them to analyze them).'
+  not_analyzed_interrupted_unreadable_repeat_index: '  {n} not analyzed (interrupted or unreadable): repeat ''index'' to resume.'
+  now_can_search_content_search_hotel: 'Now you can search by content: e.g. ''search the hotel receipt'' or ask ''how much did I spend on bills?''.'
+  reading_files_text: Reading the files' text …
+  reads_understands_content_files_text_pdf: Reads and understands the content of files (text, PDF, images, Office, audio/video)
+  search_ready_files_can_already_search: '🔎 Search ready on {n} files in {root}: you can already search and ask questions.'
+  searchable_files_read_now: '🔎 {n} searchable files in {root} (read now: {new}, in {s}s).'
+  still_analyze_repeat_index_continue_most: '  {n} still to analyze: repeat ''index'' to continue (at most {limit} at a time).'
+  system_app_files_skipped_not_documents: '  {n} system or app files skipped (not documents).'
+  understanding_contents_ai: Understanding the contents with AI ({model}) …
+  understood_ai_files: '🧠 Understood with AI: {n} files in {s}s.'
+intelligence:
+  icloud_only_download_analyze: '{name} is iCloud-only: download it to analyze it'
+  meaning: meaning
+  reading_files: reading {n} files
+  spotlight: spotlight
+  text: text
+jobs:
+  error: '❌ Error: {error}'
+kind_labels:
+  bank_statement: Bank statement
+  bill: Bill
+  contract: Contract
+  id_document: ID document
+  invoice: Invoice
+  letter: Letter
+  payslip: Payslip
+  receipt: Receipt
+  ticket: Ticket
+largest:
+  icloud_only_not_downloaded_mac: ⛅ = iCloud-only (not downloaded on this Mac)
+  largest_files: 'The {n} largest files in {root}:'
+  lists_largest_files_instant_doesnt: 'Lists the largest files (instant: doesn''t read the files)'
+  no_files_found: No files found.
+llamacpp:
+  llama_cpp_not_installed_pip_install: 'llama.cpp not installed: pip install llama-cpp-python'
+  model_not_found_gguf_file_download: model '{model}' not found as a GGUF file (download it with `ollama pull {model}` or give the path of a .gguf file)
+  not_enough_gpu_memory_load_llama: not enough GPU memory to load {name} with llama.cpp. Close other heavy apps or check the models kept in memory by Ollama (`ollama ps`), or use --engine ollama.
+mcp_memory:
+  categories: 'Categories: {list}. '
+  content_inventory_analysis_files_included: 'Content inventory of {root} (analysis of {when}, {n} files included). '
+  details_are_folder_intelligence_encrypted_local: 'The details are in folder-intelligence''s encrypted local index: to search them use the folder-intelligence chat or API.'
+  document_types: 'Document types: {list}. '
+  mcp_memory_not_reachable: MCP memory not reachable at {url}
+  period: 'Period: {start}–{end}. '
+mlx:
+  mlx_engine_not_implemented_yet_use: 'the MLX engine is not implemented yet: use --engine llamacpp or ollama'
+new_search:
+  closes_current_search_look_something_else: Closes the current search to look for something else (the boxes stay)
+  new_search: new search
+  ok_search_closed_boxes_stay_right: OK, search closed (the boxes stay on the right). What are we looking for?
+ollama:
+  start_ollama_serve_download_model_ollama: start `ollama serve` and download the model with `ollama pull {model}`
+organize:
+  confirm_yes_no_can_undo_undo: Confirm? (yes/no) — you can undo with 'undo the last operation'.
+  duplicate_copies_excluded_remove_them_delete: '({n} duplicate copies excluded: remove them with ''delete the duplicates''.)'
+  examples: 'Examples:'
+  files_are_already_organized: The files are already organized. ✅
+  moves_files_into_folders_category_confirmation: Moves files into folders by category (with confirmation and audit)
+  organize_files: organize the files
+  organize_into_archive: organize into ~/Archive
+  plan_move_files_into_split_like: 'Plan: move {n} files into {target}, split like this:'
+organizer:
+  content_changed_after_scan_file_left: 'the content changed after the scan: file left in place'
+  copy: copy of {path}
+  file_no_longer_present: file no longer present
+  file_not_found_destination_moved_trash: file not found at the destination (moved or Trash emptied?)
+  modified_after_move_restored_anyway: '{name}: modified after the move, restored anyway'
+  original_no_longer_exists_copy_left: 'the original {name} no longer exists: copy left in place'
+overview:
+  can_ask_me_details_search_direct: You can ask me for details, e.g. 'search …' or a direct question.
+  categories: '   Categories: '
+  files_not_read_yet_index_folder: '({n} files not read yet: ''index the folder'' to continue.)'
+  files_read_out: '📚 {root}: {n} files read out of {total}.'
+  most_recent_documents: 'Most recent documents:'
+  preparing_summary: Preparing the summary …
+  summarize_content_folder: summarize the content of the folder
+  summarize_its_content: summarize its content
+  summary_folder_contents_topics_document_types: 'Summary of a folder''s contents: topics, document types, periods, important things'
+  types: '   Types: '
+  what_documents_folder_give_me_summary: what's in the Documents folder, give me a summary
+people_name:
+  done_group_photos: '🙂 Done: group {id} is {name} ({n} photos).'
+  group_3_marco_rossi: group 3 is Marco Rossi
+  linked_mac_contact: Linked to the Mac contact «{name}».
+  ll_name_group: I'll name group {id} «{name}»
+  names_person_animal_recognised_photos: Names a person or animal recognised in photos
+  now_can_type_photos_photos: Now you can type 'photos of {first}' or 'photos with {first} and …'.
+  what_name_group_marco_rossi: What's the name? E.g. 'group {id} is Marco Rossi'.
+  which_group_group_3_marco_rossi: 'Which group? E.g. ''group 3 is Marco Rossi'' (list: ''people in my photos'').'
+people_overview:
+  havent_found_faces_yet_index: 'I haven''t found faces yet: index a folder of photos or wait for the breaks.'
+  people_animals_name: 'People and animals with a name:'
+  people_animals_recognised_photos_groups_name: People and animals recognised in photos, and groups to name
+  people_my_photos: people in my photos
+  photos: ({n} photos)
+  photos_2: '{n} photos'
+  photos_still_analyse_do_during_breaks: '⏳ Photos still to analyse: {n} (I do it during breaks).'
+  recognise_same_person_animal_several_photos: 'To recognise (same person or animal in several photos):'
+  see_show_me_group_name_group: 'To see it: ''show me group {id}''. To name it: ''group {id} is Marco Rossi'' (I look the name up in Contacts).'
+  who_my_photos: who is in my photos?
+people_photos:
+  animals: animals
+  box_shows_most_recent_add_filter: 'The box shows the {shown} most recent: add a filter (e.g. ''from 2024'').'
+  dont_know_type_people_my: 'I don''t know: {names}. Type ''people in my photos'' to name the groups.'
+  finds_photos_recognised_people_number_people: Finds photos by recognised people, number of people or animals
+  least_people: at least {n} people
+  no_photos: No photos for «{title}».
+  photos: 📷 {n} photos for «{title}».
+  photos_animals: photos of animals
+  photos_least_2_people: photos with at least 2 people
+  there_are_still_photos_analyse_try: 'There are still {n} photos to analyse: try again later.'
+  which_photos_photos_marco_photos_least: Which photos? E.g. 'photos of Marco', 'photos with at least 2 people', 'photos of animals'.
+people_show:
+  group_photos_faces_quick_look: '🙂 Group {id}: {n} photos (faces in Quick Look). {who}'
+  show_me_group_2: show me group 2
+  shows_faces_photos_recognised_group: Shows the faces and photos of a recognised group
+  which_group_show_me_group_2: 'Which group? E.g. ''show me group 2'' (list: ''people in my photos'').'
+  who_type_group: Who is it? Type 'group {id} is …'
+recall:
+  here_what_remember: 'Here''s what I remember:'
+  memory_empty: The memory is empty.
+  shows_what_remember_notes_past_operations: Shows what I remember (notes and past operations)
+  what_do_remember: what do you remember?
+remember:
+  added_agenda: '📅 Added to the agenda (#{id}): {text} — {when}'
+  note_date_has_already_passed_change: '❗ Note: that date has already passed. To change it: ''delete reminder {id}'' and add it again with the right date.'
+  okll_remember: '📝 Ok, I''ll remember: "{note}"'
+  remind_me_sort_out_photos: remind me to sort out the photos
+  saves_reminder_agenda_date_time_6: Saves a reminder in the agenda (with date and time, or in 6 hours) or a note
+  what_should_remember: What should I remember?
+rename_files:
+  confirm_renaming_these_files_yes_no: Confirm renaming these {n} files? (yes/no) — you can undo with 'undo the last operation'.
+  ll_rename_files_based_their_content: I'll rename the files based on their content (I'll show you the new names first)
+  ll_rename_only_these_files_they: 'I''ll rename ONLY these {n} files in {where} (they stay in their folder):'
+  more_full_list_new_names_box: '  … and {n} more: the full list (with the new names) is in the box on the right.'
+  names_already_look_clear_rename_anyway: 'The names already look clear; to rename anyway: ''rename all the files''.'
+  nothing_rename: Nothing to rename in {where}.
+  rename: to rename
+  rename_files_odd_names: rename the files with odd names
+  rename_these_results: rename these results
+  renames_files_based_their_content_date: 'Renames files based on their content (date, type, issuer): first the meaningless names like IMG_1234; with ''all'' the others too. Preview, confirmation and undo'
+  wont_touch_files_know_too: I won't touch {n} files I know too little about for a better name (e.g. photos without text).
+  wont_touch_other_files_generic: 'I won''t touch {n} other files with generic names: I haven''t read them yet (''index the folder'' and try again).'
+results_box:
+  f4_click_select: F4 or click to select
+  no_files_these_filters_show_all: No files with these filters ('show all').
+  opening: Opening {name}…
+  path_copied: 📋 Path copied.
+  preview: Preview of {name}.
+  results: Results {n}
+  showing_finder: Showing {name} in Finder.
+results_finder:
+  created_folder_links_files_originals_stay: '📂 Created the folder «{name}» with {n} links to the files (the originals stay where they are): {folder}'
+  files_failed: ❗ {n} files failed, e.g. {example}
+  files_tagged_finder_no_file_moved: 📌 {n} files tagged «{name}» in Finder (no file moved). You find them in the Finder sidebar under Tags, or by searching the tag.
+  first_let_me_find_duplicates_type: 'First let me find the duplicates: type ''find duplicates'', then repeat the request (the tag will go only on the copies, not on the files to keep).'
+  ll_create_alias_folder_files_search: I'll create the alias folder «{name}» with {n} files of the search «{query}»
+  ll_put_finder_tag_files_search: I'll put the Finder tag «{name}» on {n} files of the search «{query}»
+  put_results_finder: put the results in Finder
+  put_results_finder_but_there_no: Put the results in Finder (but there is no search yet)
+  puts_results_finder_tag_folder_aliases: 'Puts the results in Finder: a tag (or a folder of aliases, see settings)'
+  search_saved_new_matching_files_will: 'Search saved as «{name}»: new matching files will be added on their own (with the background service). To remove it: ''remove the tag {name}''.'
+  tag_these_results_bills: tag these results as Bills
+results_refine:
+  all_files: '🔎 «{query}»: all {n} files.'
+  didnt_understand_how_filter_try: 'I didn''t understand how to filter. Try: ''only the pdfs'', ''from 2024'', ''exclude those in Downloads'', ''sort by date'', ''show all''.'
+  files: '🔎 «{query}»: {n} files ({filters}).'
+  filtersre_sorts_results_last_search: Filters or re-sorts the results of the last search (type, date, folder, order)
+results_reply:
+  if_have_newer_one_may_folder: 'If you have a newer one it may be in a folder not indexed yet (e.g. the Photos library or iCloud Drive): tell me where and I''ll look there.'
+  look_something_else_new_search: 'To look for something else: ''new search''.'
+  most_recent: 'The most recent: «{title}», from {date}.'
+  search_something_first_search_hotel_receipt: Search for something first, e.g. 'search the hotel receipt'.
+  still_search: Still on the search «{query}» ({filters}).
+results_save:
+  ll_save_search: I'll save the search «{query}» as «{name}»
+  save_search_trips: save this search as Trips
+  saves_last_search_name_find_again: Saves the last search with a name, to find it again and keep it updated
+  search_saved_reopen_open_search: '💾 Search saved as «{name}». To reopen it: ''open the search {name}''.'
+results_saved:
+  ll_delete_saved_search: I'll delete the saved search «{name}»
+  ll_remove_tag_files: I'll remove the tag «{name}» from the files
+  ll_reopen_search: I'll reopen the search «{name}»
+  ll_show_saved_searches: I'll show the saved searches
+  no_recent_searches: No recent searches.
+  no_saved_searches_after_search_save: 'No saved searches. After a search: ''save this search as …''.'
+  open_search_trips: open the search Trips
+  recent_searches: 'Recent searches:'
+  reopen_one_open_search_name: 'To reopen one: ''open the search <name>''.'
+  saved_recent_searches_list_reopen_delete: 'Saved and recent searches: list, reopen or delete'
+  saved_searches: 'Saved searches:'
+  saved_searches_2: saved searches
+  search_deleted_files_were_not_touched: Search «{name}» deleted (the files were not touched).
+  search_files: '🔎 Search «{name}»: {n} files.'
+  tag_removed_files: Tag «{name}» removed from {n} files.
+router:
+  ai_proposed_no_commands_using_rules: 'the AI proposed no commands: using the rules'
+  ai_router_not_available_using_rules: 'AI router not available ({error}): using the rules'
+  argument_ignored: 'argument ignored: {arg}'
+  several_file_operations_same_request_running: 'several file operations in the same request: running only the first one'
+  unknown_command_ignored: 'unknown command ignored: {name}'
+scan:
+  analyze_desktop: analyze ~/Desktop
+  analyze_downloads_folder: analyze the Downloads folder
+  analyzes_folder_fast_names_sizes_only: 'Analyzes a folder (fast: names and sizes only)'
+  scan_files: 'Scan of {root}: {n} files'
+scanner:
+  folder_does_not_exist_not_folder: The folder {root} does not exist or is not a folder.
+search:
+  content_files_has_not_been_read: 'The content of the files in {root} has not been read yet: type ''index the folder'' to search inside them too.'
+  files_results_f4_select: 🔎 {n} files for «{query}» → Results {box} (F4 to select it).
+  find_beach_photos: find the beach photos
+  found: '    found by: {sources}'
+  have_read_content_files_out_type: 'I have read the content of {n} files out of {total}: type ''index the folder'' to search the others too.'
+  no_file_has_its_name: No file has '{query}' in its name.
+  no_relevant_files: No relevant files for '{query}' in {root}.
+  results: 'Results for ''{query}'':'
+  search_inside_documents_pdfs_images: search inside documents, PDFs and images
+  searches_files_name_content_meaning_including: Searches files by name, content and meaning (including analyzed images and PDFs)
+  what_should_search_search_invoice_search: What should I search for? E.g. 'search invoice' or 'search the sea photos'.
+selector:
+  choose_enter_confirm_esc_cancel: ←/→ choose · Enter confirm · Esc cancel
+settings_cmd:
+  index_documents_automatically: index Documents automatically
+  'off': 'off'
+  opens_settings_folders_index_background_when: 'Opens the settings: folders to index in the background, when to do it, model, calendar, language'
+  settings_watched_folders_background_idle_minutes: '🔧 Settings: watched folders {n}, background {state}, idle for {idle} minutes.'
+  turn_index_background_settings_folder_intelligence: 'Turn on ''Index in the background'' in the settings (or: folder-intelligence --install-background).'
+  will_indexed_automatically_background: 📁 {path} will be indexed automatically in the background.
+settings_models:
+  apple_vision: Apple Vision
+  automatic_apple_vision: automatic (Apple Vision)
+  chat_model: Chat model
+  describe_photos_ai: Describe photos with AI
+  face_animal_recognition: Face and animal recognition
+  local_model: local model ({model})
+  model_documents: Model for documents
+  model_photos: Model for photos
+  models_reading: Models and reading
+  no_scene_people_faces_fast: 'no: scene, people and faces (fast)'
+  'off': ○ off
+  off_names_already_given_stay_until: 'Off: names already given stay until you type ''delete face data''.'
+  photos_are_analysed_during_breaks_everything: 'On: photos are analysed during breaks, everything stays on the Mac and encrypted. To delete the data: ''delete face data''.'
+  saved_applies_next_time_open_chat: Saved. Applies from the next time you open the chat.
+  saved_applies_photos_read_now: Saved. Applies to photos read from now on.
+  saved_next_time_opens_search_vectors: Saved. Next time it opens, the search vectors are recomputed a little at a time (search by words always works).
+  search_meaning: Search by meaning
+  summary_model: Summary model
+  tesseract: Tesseract
+  text: ● on
+  text_reading_ocr: Text reading (OCR)
+  yes_slow_10_per_photo: yes (slow, ~10 s per photo)
+settings_page:
+  add_folder: + add a folder… (a)
+  added_turn_index_background_so_gets: Added. Turn on 'Index in the background' so it gets indexed on its own.
+  added_will_indexed_background_when_mac: Added. It will be indexed in the background when the Mac is idle.
+  always_dont_check_load: always (don't check the load)
+  background_service_turned_off: Background service turned off.
+  calendar_events: Calendar events
+  choose_enter_change_add_folderd: ↑/↓ choose · Enter change · a add folder · d remove · Esc close
+  choose_folder_finder_window: Choose the folder in the Finder window…
+  choose_folder_index_automatically: Choose a folder to index automatically
+  cleaned_summaries_summary: cleaned summaries (summary)
+  even_if_mac_bit_busy: even if the Mac is a bit busy
+  folder_aliases: Folder for aliases
+  folder_does_not_exist: ❗ The folder {path} does not exist.
+  folder_removed_what_already_indexed_stays: Folder removed (what is already indexed stays searchable).
+  folder_watch: 'Folder to watch: '
+  index_background: Index in the background
+  integrations: Integrations
+  inventory_only_sealed: inventory only (sealed)
+  language: Language
+  mac_load: Mac load
+  minutes: '{n} minutes'
+  'no': 'no'
+  nothing_off: nothing (off)
+  'off': ○ off
+  only_when_mac_isnt_doing: only when the Mac isn't doing anything else
+  only_when_plugged: Only when plugged in
+  pressd_stop_watching_folder: Press d to stop watching this folder.
+  put_them_finder: Put them in Finder as
+  same_macos: same as macOS
+  saved: Saved.
+  saved_some_texts_change_next_start: Saved. Some texts change at the next start.
+  search_results: Search results
+  service_add_folders_index_meanwhile_completes: Service on. Add the folders to index (a); meanwhile it completes the ones already indexed.
+  service_works_when_mac_idle: 'Service on: it works when the Mac is idle.'
+  settings: Settings
+  shared_mcp_memory: Shared MCP memory
+  text: ● on
+  whenve_left_idle: When you've left it idle for
+  where_create_folders_result_aliases: Where to create the folders of result aliases
+  'yes': 'yes'
+shell:
+  command_not_found: 'command not found: {cmd}'
+similar:
+  are_there_almost_identical_documents: are there almost identical documents?
+  compare_content_documents: compare the content of the documents
+  documents: 'documents: {n}'
+  documents_2: documents
+  find_similar_items_documents: find similar items in Documents
+  finds_similar_but_not_identical_photos: Finds similar but not identical photos and documents (resized or repeated photos, the same document in different formats or versions)
+  found_similar: 'I found similar {what} in {root}:'
+  groups_documents: '{n} groups of documents'
+  groups_photos: '{n} groups of photos'
+  icloud_only_files_skipped: '{n} iCloud-only files skipped'
+  looking_similar: Looking for similar {what} in {root} …
+  more: '    … and {n} more'
+  more_groups_full_list_data_api: … and {n} more groups (the full list is in the data / the API).
+  no_similar_items_found: No similar items found in {root}. ✅
+  not_read_yet_compared_name_only: '{n} not read yet (compared by name only: type ''index the folder'' to compare their text too)'
+  older_photos_not_checked_limit: '{n} older photos not checked (limit {limit})'
+  photos: photos
+  photos_compared: 'photos compared: {n}'
+  photos_documents: photos and documents
+  text: ' and '
+  these_are_suggestions_dont_move: 'These are suggestions: I don''t move or delete anything. ⭐ = the one I would keep. Check and decide for yourself.'
+  unreadable_files: '{n} unreadable files'
+similarity:
+  best_quality: ⭐ best quality
+  bit_bmp_not_supported: '{bpp}-bit BMP not supported'
+  comparing_documents: comparing documents
+  comparing_fingerprints: comparing fingerprints
+  difference_64: difference {d}/64
+  identical_text: identical text
+  most_recent: ⭐ the most recent
+  one_contains_other_draft_excerpt: one contains the other (draft/excerpt)
+  one_document_contains_other_draft_excerpt: one document contains the other (draft/excerpt/update)
+  practically_identical: practically identical
+  practically_identical_photos: practically identical photos
+  same_document_different_versions_formats: same document in different versions or formats
+  similar_documents: similar documents
+  similar_photos_same_scene_crops_edits: similar photos (same scene, crops or edits)
+  text_more_same: text {pct}% or more the same
+  text_same: text {pct}% the same
+  unreadable_image: unreadable image
+  versions_same_document_name: versions of the same document (by name)
+  very_similar_photos: very similar photos
+skip_reason:
+  content_not_understood_yet_index_folder: content not understood yet (index the folder)
+  dont_know_enough_about_content: I don't know enough about the content for a better name
+  name_already_clear: the name is already clear
+  name_already_fine: the name is already fine
+sources:
+  duplicates: duplicates
+  faces: faces
+  photos: photos
+  rename: rename
+  versions: versions
+step_confirmation:
+  go_ahead_yes_no: '{what}. Go ahead? (yes/no)'
+summary:
+  can_find_duplicates_show_me_10: 'I can: ''find duplicates'', ''show me the 10 largest files'', ''index the folder'' (to search by content), ''organize the files''.'
+  categories: '  Categories: '
+  files_already_analyzed_content: '  🧠 {n} files already analyzed by content.'
+  files_total: '  {n} files, {size} in total.'
+  folder_contains_no_files_excluding_hidden: The folder {root} contains no files (excluding hidden ones).
+  folder_summary_files_space_categories: 'Folder summary: files, space, categories'
+  groups_duplicates_copies_recoverable: '  ❗ {groups} groups of duplicates: {copies} copies, {size} recoverable.'
+  how_much_space_does_take: how much space does it take?
+  icloud_only_files_not_downloaded: '  ⛅ {n} iCloud-only files (not downloaded).'
+  no_duplicates: '  ✅ No duplicates.'
+  summary: summary
+threads:
+  no_response_after: no response after {s}s
+  timeout_file_locked_icloud_network_sync: 'timeout: file locked (iCloud/network sync?)'
+tui:
+  about_resume: ○ about to resume…
+  activity: Activity
+  activity_running: Activity · {n} running
+  add_folder: add a folder
+  agenda: Agenda
+  agenda_2: Agenda · {n}
+  agenda_3: agenda
+  all_commands: all commands
+  ask_about_file: ask about this file
+  back_bottom: back to bottom
+  back_chat: back to the chat
+  cancel: cancel
+  change: change
+  change_value: change the value
+  chat: chat
+  choose: choose
+  classifying: 🤖 classifying
+  close: close
+  close_box: close the box
+  close_settings: close settings
+  commands: commands
+  comparing: 🔗 comparing
+  comparing_2: 🧬 comparing
+  confirm: confirm
+  confirm_2: 'confirm #{id}'
+  continues_background_activity_box_can_keep: '⏳ #{id} continues in the background (Activity box): you can keep typing.'
+  copy: copy
+  copy_answer: copy answer
+  copy_path: copy the path
+  drag: drag
+  end_selection: end selection
+  enter: Enter
+  enter_2_clicks: Enter/2 clicks
+  everything_read_understood: ✓ everything read and understood
+  f3_add_folder: F3 → add a folder
+  files: 🔍 files
+  files_added_tags: +{n} files added to tags
+  files_made_searchable: +{n} files made searchable
+  files_understood_ai: +{n} files understood by AI
+  filter_last_search: filter the last search
+  find_again_later: find it again later
+  find_duplicates: find duplicates
+  find_files_content: find files by content
+  fingerprints: 📷 fingerprints
+  free_up_space: free up space
+  go_results_click: go to results (or click)
+  last_answer_copied_clipboard: 📋 Last answer copied to the clipboard.
+  lines_below_wheel_pgdn_scroll_down: ▼ {n} lines below{news} — wheel/PgDn to scroll down, Esc or End to jump to the bottom
+  mac_battery: Mac on battery
+  mac_busy: Mac busy
+  more: … and {n} more
+  more_2: … and {n} more
+  mouse_already_left_terminal_no_mouse: 'The mouse is already left to the terminal (--no-mouse): go ahead and select text.'
+  mouse_wheel_active_again: 👆 Mouse wheel active again.
+  new_messages: ● new messages
+  next_box: next box
+  no_running_task_number: No running task with number {id}.
+  no_running_tasks: No running tasks.
+  no_search_show_type_search: 'No search to show: type ''search …''.'
+  no_stay: No, stay
+  no_watched_folders: No watched folders.
+  nothing_agenda: Nothing in the agenda.
+  off_f3_turn: '○ off: F3 to turn it on'
+  open: open
+  open_file: open the file
+  paused: '○ paused: {reason}'
+  pgup_pgdn: PgUp/PgDn
+  pick_answer: pick the answer
+  pick_item: pick an item
+  press_ctrl_c_again_ctrld: Press Ctrl+C again (or Ctrl+D / 'exit') to quit.
+  quick_look_preview: Quick Look preview
+  re_sort: re-sort
+  read: to read
+  read_files: read the files
+  reading: 🔎 reading
+  recent: Recent
+  remind_me: remind me to …
+  resumes_if_dont_type: ○ resumes in {n} s if you don't type
+  running: ⏳ {n} running
+  save_search: save this search as …
+  scroll: scroll
+  search: search …
+  select: select
+  select_text: select text
+  select_text_2: select text
+  selection_mode_screen_stays_still_drag: '📋 Selection mode: the screen stays still, drag to select and ⌘C to copy. Ctrl+T or Esc to go back.'
+  show_finder: show in Finder
+  space: space
+  starting: starting…
+  status_not_available: Status not available.
+  stop_stops: '''stop {id}'' stops #{id}'
+  stopping: '🛑 Stopping #{id} ({title})…'
+  stopping_2: '🛑 Stopping #{id}…'
+  tag_finder: tag in Finder
+  tag_these_results: tag these results as …
+  text_goes_chat: the text goes to the chat
+  text_selection: 📋 Text selection
+  there_are_tasks_running_quit_anyway: There are {n} tasks running. Quit anyway (they will be interrupted)?
+  there_no_answer_copy_yet: There is no answer to copy yet.
+  try_remind_me_tomorrow_10: 'Try: remind me to … tomorrow at 10'
+  type: type
+  unable_copy_clipboard_pbcopy_not_available: Unable to copy to the clipboard (pbcopy not available).
+  understanding: 🧠 understanding
+  updated_what_arrived_meantime: Updated with what arrived in the meantime.
+  useful_commands: Useful commands
+  verifying: 🧬 verifying
+  waiting: (+{n} waiting)
+  waiting_chat_working: '○ waiting: the chat is working'
+  working_checking_folders: '● working: checking the folders'
+  working_people_animals_photos: '● working: people and animals in photos ({n})'
+  working_search_meaning_files: '● working: search by meaning ({n} files)'
+  working_understanding: '● working: understanding {done}/{total}'
+  yes_quit: Yes, quit
+undo:
+  could_not_restored: '❗ {n} could not be restored:'
+  no_operation_history_type_show_history: No operation '{ref}' in the history. Type 'show the history'.
+  operation_has_already_been_undone: Operation {id} has already been undone.
+  operation_restored_files_their_original_location: '🔙 Operation {id}: restored {n} files to their original location.'
+  restores_last_operation_specific_one_history: Restores the last operation or a specific one from the history
+  there_are_no_operations_undo: There are no operations to undo.
+  undo_operation_2: undo operation 2
+unknown:
+  didnt_understand_try_find_duplicates: I didn't understand. Try 'find duplicates', 'search …', 'organize the files' or 'help'.
+  have_pending_operation_answer_yes_run: 'I have a pending operation: answer ''yes'' to run it or ''no'' to cancel it.'
+  unrecognized_request: Unrecognized request
+versions:
+  documents_several_versions_same_name_different: Documents with several versions (same name, different content) in the same folder
+  documents_several_versions_same_name_different_2: '📑 {n} documents with several versions (same name, different content — I won''t touch them, you decide):'
+  most_recent: most recent
+  no_documents_several_versions: No documents with several versions. ✅
+  show_me_file_versions: show me the file versions
+  versions: versions

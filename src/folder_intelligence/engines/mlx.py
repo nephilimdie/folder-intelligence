@@ -24,4 +24,4 @@ class MlxEngine(EngineStrategy):
         return False
 
     def why_unavailable(self, capability: str = TEXT) -> str:
-        return _("il motore MLX non è ancora implementato: usa --engine llamacpp oppure ollama")
+        return _("mlx.mlx_engine_not_implemented_yet_use")

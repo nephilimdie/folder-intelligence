@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import re
+from .. import vocab
 
-CURRENCIES = {"€": "EUR", "eur": "EUR", "euro": "EUR", "$": "USD", "usd": "USD", "£": "GBP", "gbp": "GBP",
-              "chf": "CHF", "fr.": "CHF"}
+CURRENCIES = vocab.table("common.currencies")
 _NUMBER = re.compile(r"-?\d{1,3}(?:[.,' ]\d{3})*(?:[.,]\d{1,2})?|-?\d+(?:[.,]\d{1,2})?")
 
 

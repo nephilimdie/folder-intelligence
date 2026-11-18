@@ -57,7 +57,7 @@ async def _with_timeout(fut: "asyncio.Future[T]", timeout: float) -> T:
     try:
         return await asyncio.wait_for(asyncio.shield(fut), timeout)
     except asyncio.TimeoutError as e:
-        raise Timeout(_("nessuna risposta dopo {s}s", s=f"{timeout:.0f}")) from e
+        raise Timeout(_("threads.no_response_after", s=f"{timeout:.0f}")) from e
 
 
 def call_with_timeout(fn: Callable[[], T], timeout: float) -> T:
@@ -75,7 +75,7 @@ def call_with_timeout(fn: Callable[[], T], timeout: float) -> T:
 
     threading.Thread(target=work, daemon=True).start()
     if not done.wait(timeout):
-        raise Timeout(_("nessuna risposta dopo {s}s", s=f"{timeout:.0f}"))
+        raise Timeout(_("threads.no_response_after", s=f"{timeout:.0f}"))
     if "e" in box:
         raise box["e"]
     return box["v"]
@@ -131,7 +131,7 @@ def parallel_map(
             for tid, (item, deadline) in list(inflight.items()):
                 if now > deadline:
                     del inflight[tid]
-                    yield item, None, _("timeout: file bloccato (sincronizzazione iCloud/rete?)")
+                    yield item, None, _("threads.timeout_file_locked_icloud_network_sync")
                     start_next()
             continue
         if tid not in inflight:

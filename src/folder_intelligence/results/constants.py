@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from ..i18n import N_
+from .. import vocab
 
 MAX_HITS = 100
 HISTORY = 15
@@ -17,11 +18,5 @@ TYPE_GROUPS = {
     "audio": {".mp3", ".m4a", ".wav", ".aac", ".flac", ".opus"},
     "email": {".eml", ".emlx", ".msg"},
 }
-TYPE_WORDS = {
-    "pdf": ("pdf", "scansion", "scan"),
-    "images": ("immagin", "foto", "image", "photo", "picture", "screenshot", "scansion", "scan"),
-    "documents": ("document", "testi", "word", "text"), "sheets": ("fogli", "excel", "spreadsheet", "tabell"),
-    "slides": ("presentazion", "slide", "keynote", "powerpoint"), "video": ("video", "filmat"),
-    "audio": ("audio", "musica", "registrazion", "music"), "email": ("email", "mail", "messagg"),
-}
-SORT_LABELS = {"relevance": N_("pertinenza"), "date": N_("data"), "name": N_("nome"), "size": N_("dimensione")}
+TYPE_WORDS = vocab.groups("refine.types")   # tipo di file → parole che lo nominano, in ogni lingua
+SORT_LABELS = {"relevance": N_("constants.relevance"), "date": N_("common.date"), "name": N_("common.name"), "size": N_("constants.size")}

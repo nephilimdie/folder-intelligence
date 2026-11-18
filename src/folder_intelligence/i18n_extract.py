@@ -1,76 +1,67 @@
-"""Estrae dal codice i testi da tradurre (argomenti di _(), _n(), N_()) e le categorie.
+"""Chiavi dei testi usate nel codice (argomenti di _(), _n(), N_()) e confronto con i file di lingua.
 
-    python -m folder_intelligence.i18n_extract            # elenco dei testi
-    python -m folder_intelligence.i18n_extract --missing en  # testi senza traduzione inglese
+    python -m folder_intelligence.i18n_extract               # chiavi usate e dove
+    python -m folder_intelligence.i18n_extract --missing en  # chiavi senza testo in inglese (YAML da completare)
+    python -m folder_intelligence.i18n_extract --stale it    # testi nei file di lingua non più usati
 """
 
 from __future__ import annotations
 
 import ast
-import json
 import sys
 from pathlib import Path
 
+import yaml
+
 PACKAGE = Path(__file__).parent
-WRAPPERS = {"_": 1, "N_": 1, "_n": 2}
+WRAPPERS = ("_", "N_", "_n")
 
 
-def messages() -> dict[str, list[str]]:
-    """{testo: [file:riga, …]} per ogni testo da tradurre."""
+def keys() -> dict[str, list[str]]:
+    """{chiave: [file:riga, …]} per ogni chiave letterale nel codice, più categorie e cartelle."""
     found: dict[str, list[str]] = {}
     for path in sorted(PACKAGE.rglob("*.py")):
         if path.name in ("i18n.py", "i18n_extract.py"):
             continue
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in WRAPPERS:
-                for arg in node.args[: WRAPPERS[node.func.id]]:
-                    text = _literal(arg)
-                    if text is not None:
-                        found.setdefault(text, []).append(f"{path.relative_to(PACKAGE)}:{node.lineno}")
+                if node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+                    found.setdefault(node.args[0].value, []).append(f"{path.relative_to(PACKAGE)}:{node.lineno}")
     from .classifier import CATEGORIES
 
-    for cat, folder in CATEGORIES.items():  # identificatori e nomi delle cartelle per categoria
-        found.setdefault(cat, []).append("classifier.py:CATEGORIES")
-        found.setdefault(folder, []).append("classifier.py:CATEGORIES")
+    for cat in CATEGORIES:  # usate in modo dinamico da i18n.category() e i18n.folder()
+        found.setdefault(f"category.{cat}", []).append("classifier.py:CATEGORIES")
+        found.setdefault(f"folder.{cat}", []).append("classifier.py:CATEGORIES")
     return found
 
 
-def _literal(node: ast.AST) -> str | None:
-    """Stringa costante (anche concatenazione implicita); None se dinamica."""
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return node.value
-    if isinstance(node, ast.JoinedStr):
-        return None
-    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
-        left, right = _literal(node.left), _literal(node.right)
-        return left + right if left is not None and right is not None else None
-    return None
-
-
 def dynamic_calls() -> list[str]:
-    """Chiamate _() con argomento non letterale (non estraibili): devono essere identificatori già tradotti."""
+    """_(variabile): ammesse solo con chiavi già dichiarate altrove con N_() (descrizioni, etichette)."""
     out = []
     for path in sorted(PACKAGE.rglob("*.py")):
         if path.name in ("i18n.py", "i18n_extract.py"):
             continue
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in WRAPPERS:
-                if node.args and _literal(node.args[0]) is None:
+                if node.args and not isinstance(node.args[0], ast.Constant):
                     out.append(f"{path.relative_to(PACKAGE)}:{node.lineno}")
     return out
 
 
 def main(argv: list[str]) -> int:
-    msgs = messages()
+    from .i18n import catalog
+
+    used = keys()
     if len(argv) == 2 and argv[0] == "--missing":
-        catalog = json.loads((PACKAGE / "locales" / f"{argv[1]}.json").read_text(encoding="utf-8"))
-        missing = {m: w for m, w in msgs.items() if m not in catalog}
-        print(json.dumps({m: "" for m in missing}, ensure_ascii=False, indent=2))
+        missing = {k: "" for k in used if k not in catalog(argv[1])}
+        print(yaml.safe_dump(missing, allow_unicode=True, sort_keys=True) if missing else "{}")
         return 1 if missing else 0
-    for m, where in msgs.items():
-        print(f"{where[0]:<40} {m!r}")
+    if len(argv) == 2 and argv[0] == "--stale":
+        stale = sorted(set(catalog(argv[1])) - set(used))
+        print("\n".join(stale))
+        return 1 if stale else 0
+    for key, where in used.items():
+        print(f"{where[0]:<40} {key}")
     return 0
 
 

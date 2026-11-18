@@ -69,6 +69,6 @@ def test_precise_search_returns_nothing_when_nothing_is_relevant(monkeypatch):
     monkeypatch.setattr("folder_intelligence.shell.mdfind", no_spotlight)
     assert asyncio.run(di.search("gatto", ROOT)) == []
     loose = asyncio.run(di.search("gatto", ROOT, precise=False))
-    assert loose and all("significato" in h.sources for h in loose)  # le domande restano larghe
+    assert loose and all("intelligence.meaning" in h.sources for h in loose)  # le domande restano larghe
     hits = asyncio.run(di.search("ricevuta albergo", ROOT))
     assert [Path(h.path).name for h in hits] == ["hotel.pdf"]

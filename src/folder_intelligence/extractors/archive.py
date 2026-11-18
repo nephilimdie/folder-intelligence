@@ -33,6 +33,6 @@ class ArchiveExtractor(Extractor):
         if not names:
             return None
         shown = names[:MAX_ENTRIES]
-        more = "\n" + _("… e altri {n} file", n=len(names) - MAX_ENTRIES) if len(names) > MAX_ENTRIES else ""
-        return Extraction(text=_("Contenuto dell'archivio:") + "\n" + "\n".join(shown) + more,
+        more = "\n" + _("archive.more_files", n=len(names) - MAX_ENTRIES) if len(names) > MAX_ENTRIES else ""
+        return Extraction(text=_("archive.archive_contents") + "\n" + "\n".join(shown) + more,
                           metadata={"entries": len(names)}, engine=self.name)

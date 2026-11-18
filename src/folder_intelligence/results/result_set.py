@@ -76,7 +76,7 @@ class ResultSet:
         by_folder: dict[str, list[Hit]] = {}
         for h in rest:
             by_folder.setdefault(str(Path(h.path).parent), []).append(h)
-        groups = [(_("Più pertinenti"), top)]
+        groups = [(_("common.most_relevant"), top)]
         groups += sorted(((f, hs) for f, hs in by_folder.items()), key=lambda g: -len(g[1]))
         return groups
 

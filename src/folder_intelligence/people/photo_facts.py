@@ -5,7 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from .scene_labels import to_italian
+from .scene_labels import translations
+from .. import vocab
 
 
 @dataclass(frozen=True)
@@ -16,13 +17,12 @@ class PhotoFacts:
     labels: tuple[str, ...] = field(default_factory=tuple)    # scena: "beach", "food"… (inglese)
 
     def search_terms(self) -> list[str]:
-        """Parole per la ricerca, in italiano e in inglese ("spiaggia", "beach")."""
-        words = [to_italian(a) for a in self.animals] + list(self.animals)
-        words += [w for label in self.labels for w in (to_italian(label), label)]
+        """Parole per la ricerca in ogni lingua ("spiaggia", "beach")."""
+        words = [w for name in (*self.animals, *self.labels) for w in translations(name)]
         if self.animals:
-            words += ["animale", "animali", "animal"]
+            words += vocab.words("scene.animals")
         if self.people:
-            words += ["persone", "people"]
+            words += vocab.words("scene.people")
         return list(dict.fromkeys(w.lower() for w in words))
 
     def to_dict(self) -> dict[str, Any]:

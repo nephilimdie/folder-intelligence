@@ -12,8 +12,10 @@ from .ocr_strategy import OcrStrategy
 if TYPE_CHECKING:
     from ..ai import AIEngine
 
-PROMPT = ("Transcribe all the text in this image exactly as written, keeping the line breaks and the "
-          "table rows. Output only the text, nothing else.")
+def _prompt() -> str:
+    from .. import prompts
+
+    return prompts.instruction("ocr.transcribe")
 
 
 class ModelOcr(OcrStrategy):
@@ -28,7 +30,7 @@ class ModelOcr(OcrStrategy):
 
     async def read(self, image: Path) -> OcrResult:
         try:
-            text = await self.ai.describe_image(image, PROMPT, model=self.model)  # type: ignore[union-attr]
+            text = await self.ai.describe_image(image, _prompt(), model=self.model)  # type: ignore[union-attr]
         except Exception:
             return OcrResult.empty(self.kind)
         return OcrResult(str(text or "").strip(), self.kind)

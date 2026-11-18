@@ -1,8 +1,9 @@
 import re
 from collections import Counter
 
-from ..i18n import N_, _, language_name
+from ..i18n import N_, _, category, language_name
 from ..intents import Intent
+from .. import vocab
 from .base import Command, CommandResult, Request
 
 FILE_REF = re.compile(r"[\w\-()]+\.[A-Za-z0-9]{2,5}\b")
@@ -12,16 +13,14 @@ MAX_DOCS = 80
 class OverviewCommand(Command):
     name = "overview"
     group = "analisi"
-    description = N_("Riassunto dei contenuti di una cartella: temi, tipi di documenti, periodi, cose importanti")
-    examples = (N_("cosa contiene la cartella Documents, fammi un riassunto"),
-                N_("riassumi il contenuto della cartella"))
+    description = N_("overview.summary_folder_contents_topics_document_types")
+    examples = (N_("overview.what_documents_folder_give_me_summary"),
+                N_("overview.summarize_content_folder"))
     priority = 29
 
     def match(self, req: Request):
-        asks_summary = req.has("riassunt", "riassumi", "panoramica dei contenuti", "di cosa parla la cartella",
-                               "cosa contiene la cartella", "cosa c'e nella cartella", "di cosa parlano",
-                               "summarize", "summarise", "give me a summary", "overview of")
-        asks_summary = asks_summary or bool(req.search(r"\bwhat(?:'s| is) in (?:the |my )?[\w~/.-]* ?folder\b"))
+        asks_summary = req.has(*vocab.words("overview.keywords"))
+        asks_summary = asks_summary or bool(req.search(rf"\b(?:{vocab.alt('overview.folder_question')})\b"))
         if asks_summary and not FILE_REF.search(req.text):
             return {}
         return None
@@ -30,7 +29,7 @@ class OverviewCommand(Command):
         scan = await ctx.get_scan(intent.path)
         if intent.path is not None:
             ctx.directory = scan.root
-        question = await ctx.require_index(scan, lambda: self.run(ctx, intent), _("riassumerne il contenuto"))
+        question = await ctx.require_index(scan, lambda: self.run(ctx, intent), _("overview.summarize_its_content"))
         if question:
             return question
         index = ctx.intelligence.index
@@ -39,14 +38,14 @@ class OverviewCommand(Command):
         docs = sorted((d for d in docs if d), key=lambda d: -(d.get("mtime") or 0))
         cats = Counter(d.get("category") or "altro" for d in docs)
         types = Counter((d.get("metadata") or {}).get("doc_type") for d in docs if (d.get("metadata") or {}).get("doc_type"))
-        lines = [_("📚 {root}: {n} file letti su {total}.", root=scan.root, n=len(docs), total=len(scan.files))]
-        lines.append(_("   Categorie: ") + ", ".join(f"{_(c)} {n}" for c, n in cats.most_common(6)))
+        lines = [_("overview.files_read_out", root=scan.root, n=len(docs), total=len(scan.files))]
+        lines.append(_("overview.categories") + ", ".join(f"{category(c)} {n}" for c, n in cats.most_common(6)))
         if types:
-            lines.append(_("   Tipi: ") + ", ".join(f"{t} {n}" for t, n in types.most_common(8)))
+            lines.append(_("overview.types") + ", ".join(f"{t} {n}" for t, n in types.most_common(8)))
 
         ai = ctx.ai
         if ai and await ai.is_available():
-            ctx.status(_("Preparo il riassunto …"))
+            ctx.status(_("overview.preparing_summary"))
             listing = "\n".join(f"- {d.get('title') or d.get('name')}: {(d.get('description') or '')[:160]}"
                                 + (f" [{(d.get('metadata') or {}).get('date')}]" if (d.get('metadata') or {}).get('date') else "")
                                 for d in docs[:MAX_DOCS])
@@ -64,11 +63,11 @@ class OverviewCommand(Command):
             except Exception:
                 pass
         else:
-            lines.append("\n" + _("Documenti più recenti:"))
+            lines.append("\n" + _("overview.most_recent_documents"))
             lines += [f"  • {d.get('title') or d.get('name')}" for d in docs[:10]]
         not_read = len(scan.files) - len(docs)
         if not_read > 0:
-            lines.append("\n" + _("({n} file non ancora letti: 'indicizza la cartella' per continuare.)", n=not_read))
-        lines.append(_("Puoi chiedermi dettagli, es. 'cerca …' o una domanda diretta."))
+            lines.append("\n" + _("overview.files_not_read_yet_index_folder", n=not_read))
+        lines.append(_("overview.can_ask_me_details_search_direct"))
         return CommandResult("\n".join(lines), {"root": str(scan.root), "documents": len(docs),
                              "files": len(scan.files), "categories": dict(cats), "doc_types": dict(types)})

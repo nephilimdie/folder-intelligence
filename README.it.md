@@ -43,11 +43,20 @@ possono scrivere in entrambe le lingue; la ricerca trova anche documenti scritti
 (gli embedding bge-m3 sono multilingua e la query viene espansa in italiano e inglese).
 Le API scelgono la lingua per richiesta con l'header `Accept-Language` (o `?lang=`).
 
-Le traduzioni sono in `src/folder_intelligence/locales/<lingua>.json` (il testo italiano nel codice
-fa da chiave, stile gettext: `_("Nessun file duplicato in {root}.", root=…)`). Per aggiungere una
-lingua: copia `en.json`, traduci i valori e aggiungi il codice a `SUPPORTED` in `i18n.py`;
-`tests/test_i18n.py` segnala testi mancanti, segnaposto diversi e traduzioni non più usate
-(`python -m folder_intelligence.i18n_extract --missing <lingua>` elenca cosa manca).
+Tutto il testo che dipende dalla lingua sta in file YAML in `src/folder_intelligence/locales/`, mai nel codice:
+
+- `languages.yaml`: lingue supportate e lingua di default;
+- `messages/<lingua>.yaml`: ogni testo dell'app per chiave neutra (`_("duplicates.keep", path=…)`, plurali
+  come `{one, other}`);
+- `vocab/<lingua>.yaml`: il **vocabolario interno**, cioè le parole che i comandi riconoscono
+  (`vocab.words("duplicates.words")`, `vocab.alt("search.verbs")`, `vocab.table("dates.months")`). Tutte le
+  lingue sono riconosciute insieme, quindi funzionano anche le frasi miste italiano/inglese;
+- `prompts/instructions.yaml` (in inglese, che i modelli locali seguono meglio) e
+  `prompts/examples/<lingua>.yaml` (esempi di ogni lingua, uniti).
+
+Per aggiungere una lingua: aggiungila a `languages.yaml` e crea i suoi file `messages`, `vocab` e
+`prompts/examples`. `tests/test_i18n.py`, `tests/test_vocab.py` e `tests/test_prompts.py` segnalano chiavi
+mancanti, segnaposto diversi e testi non più usati (`python -m folder_intelligence.i18n_extract --missing <lingua>`).
 
 ## Uso
 

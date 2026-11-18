@@ -31,4 +31,4 @@ def ask(ctx: "Assistant", intent: "Intent") -> CommandResult:
         return await ctx.run_intent(intent)
 
     ctx.pending = PendingAction(intent.type, go, what)
-    return CommandResult(_("{what}. Procedo? (sì/no)", what=what), {"confirm": intent.type})
+    return CommandResult(_("step_confirmation.go_ahead_yes_no", what=what), {"confirm": intent.type})

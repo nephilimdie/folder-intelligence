@@ -47,14 +47,14 @@ def status(msg: str) -> None:
 
 # --------------------------------------------------------------------- progress
 PHASE_LABELS = {
-    "scan": N_("🔍 Cerco i file"),
-    "hash": N_("🧬 Confronto i contenuti"),
-    "hash_full": N_("🧬 Verifica completa"),
-    "classify": N_("🤖 Classifico"),
-    "analyze": N_("🔎 Leggo i testi"),
-    "enrich": N_("🧠 Comprendo con l'AI"),
-    "fingerprint": N_("📷 Impronte delle foto"),
-    "compare": N_("🔗 Confronto"),
+    "scan": N_("cli.finding_files"),
+    "hash": N_("cli.comparing_contents"),
+    "hash_full": N_("cli.full_verification"),
+    "classify": N_("cli.classifying"),
+    "analyze": N_("cli.reading_text"),
+    "enrich": N_("cli.understanding_ai"),
+    "fingerprint": N_("cli.photo_fingerprints"),
+    "compare": N_("cli.comparing"),
 }
 
 
@@ -182,72 +182,69 @@ class LineReader:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="folder-intelligence",
-        description=_("🤖 folderIntelligence — trova duplicati e organizza le tue cartelle con AI locale."),
+        description=_("cli.folderintelligence_find_duplicates_organize_folders_local"),
     )
-    p.add_argument("directory", nargs="?", default="~/Downloads", help=_("cartella da analizzare (default: ~/Downloads)"))
-    p.add_argument("-i", "--interactive", action="store_true", help=_("chat interattiva (default se non indichi altre azioni)"))
+    p.add_argument("directory", nargs="?", default="~/Downloads", help=_("cli.folder_analyze_default_downloads"))
+    p.add_argument("-i", "--interactive", action="store_true", help=_("cli.interactive_chat_default_when_no_other"))
     p.add_argument("--lang", choices=SUPPORTED, default=None,
-                   help=_("lingua dell'interfaccia e delle risposte (default: lingua di macOS; anche FI_LANG)"))
-    p.add_argument("--full-scan", action="store_true", help=_("classifica i file (regole + AI)"))
-    p.add_argument("--duplicates", action="store_true", help=_("elenca i duplicati"))
-    p.add_argument("--dedupe", action="store_true", help=_("sposta nel Cestino le copie duplicate (dry-run senza --apply)"))
-    p.add_argument("--organize", action="store_true", help=_("organizza in cartelle per categoria (dry-run senza --apply)"))
-    p.add_argument("--target", help=_("cartella di destinazione per --organize"))
-    p.add_argument("--apply", action="store_true", help=_("esegue davvero --dedupe/--organize"))
-    p.add_argument("--history", action="store_true", help=_("mostra l'audit delle modifiche ai file"))
+                   help=_("cli.language_interface_answers_default_macos_language"))
+    p.add_argument("--full-scan", action="store_true", help=_("cli.classify_files_rules_ai"))
+    p.add_argument("--duplicates", action="store_true", help=_("cli.list_duplicates"))
+    p.add_argument("--dedupe", action="store_true", help=_("cli.move_duplicate_copies_trash_dry_run"))
+    p.add_argument("--organize", action="store_true", help=_("cli.organize_into_folders_category_dry_run"))
+    p.add_argument("--target", help=_("cli.destination_folder_organize"))
+    p.add_argument("--apply", action="store_true", help=_("cli.actually_run_dedupe_organize"))
+    p.add_argument("--history", action="store_true", help=_("cli.show_audit_file_changes"))
     p.add_argument("--undo", nargs="?", const="last", metavar="ID",
-                   help=_("annulla l'ultima operazione, o quella indicata (id o numero dello storico)"))
-    p.add_argument("--index", action="store_true", help=_("legge e comprende il contenuto dei file (indice)"))
-    p.add_argument("--search", metavar=_("TESTO"), help=_("cerca per nome, contenuto e significato"))
-    p.add_argument("--ask", metavar=_("DOMANDA"), help=_("domanda sul contenuto dei documenti indicizzati"))
-    p.add_argument("--export", choices=exporter.FORMATS, help=_("esporta un report (json, md, csv)"))
-    p.add_argument("-o", "--output", help=_("file di output per --export"))
-    p.add_argument("--classic", action="store_true", help=_("chat semplice, senza pannello attività"))
+                   help=_("cli.undo_last_operation_given_one_id"))
+    p.add_argument("--index", action="store_true", help=_("cli.read_understand_content_files_index"))
+    p.add_argument("--search", metavar=_("cli.text"), help=_("cli.search_name_content_meaning"))
+    p.add_argument("--ask", metavar=_("cli.question"), help=_("cli.question_about_content_indexed_documents"))
+    p.add_argument("--export", choices=exporter.FORMATS, help=_("cli.export_report_json_md_csv"))
+    p.add_argument("-o", "--output", help=_("cli.output_file_export"))
+    p.add_argument("--classic", action="store_true", help=_("cli.simple_chat_without_activity_panel"))
     p.add_argument("--no-mouse", action="store_true",
-                   help=_("non catturare il mouse (selezione testo nativa; si scorre con PagSu/PagGiù)"))
-    p.add_argument("--serve", action="store_true", help=_("avvia le API HTTP locali per l'app Mac"))
+                   help=_("cli.dont_capture_mouse_native_text"))
+    p.add_argument("--serve", action="store_true", help=_("cli.start_local_http_api_mac_app"))
     p.add_argument("--install-background", action="store_true",
-                   help=_("installa il servizio che completa l'indicizzazione quando il Mac è inattivo e in carica"))
-    p.add_argument("--uninstall-background", action="store_true", help=_("rimuove il servizio in background"))
-    p.add_argument("--background-status", action="store_true", help=_("stato del servizio in background"))
+                   help=_("cli.install_service_completes_indexing_when_mac"))
+    p.add_argument("--uninstall-background", action="store_true", help=_("cli.remove_background_service"))
+    p.add_argument("--background-status", action="store_true", help=_("cli.background_service_status"))
     p.add_argument("--background", action="store_true", help=argparse.SUPPRESS)  # lanciato da launchd
-    p.add_argument("--host", default="127.0.0.1", help=_("host API (default 127.0.0.1)"))
-    p.add_argument("--port", type=int, default=8765, help=_("porta API (default 8765)"))
-    p.add_argument("--memory", default="json", choices=["json", "inmemory", "lightrag"], help=_("backend memoria"))
-    p.add_argument("--no-ai", action="store_true", help=_("non usare l'AI locale"))
+    p.add_argument("--host", default="127.0.0.1", help=_("cli.api_host_default_127_0_0"))
+    p.add_argument("--port", type=int, default=8765, help=_("cli.api_port_default_8765"))
+    p.add_argument("--memory", default="json", choices=["json", "inmemory", "lightrag"], help=_("cli.memory_backend"))
+    p.add_argument("--no-ai", action="store_true", help=_("cli.dont_use_local_ai"))
     p.add_argument("--model", default=None,
-                   help=_("modello testuale: nome Ollama (es. qwen2.5:14b, riusato anche da llama.cpp) o file "
-                          ".gguf (default {model})", model=DEFAULT_OLLAMA_MODEL))
+                   help=_("cli.text_model_ollama_name_qwen2_5", model=DEFAULT_OLLAMA_MODEL))
     engines = ["auto", *ENGINES]
     p.add_argument("--engine", choices=engines, default=DEFAULT_ENGINE,
-                   help=_("motore AI per testo e router: auto (llama.cpp se disponibile, altrimenti Ollama), "
-                          "llamacpp (dentro l'app), ollama, mlx"))
+                   help=_("cli.ai_engine_text_router_auto_llama"))
     p.add_argument("--vision-engine", choices=engines, default=DEFAULT_VISION_ENGINE,
-                   help=_("motore per le immagini (auto = Ollama)"))
+                   help=_("cli.engine_images_auto_ollama"))
     p.add_argument("--embed-engine", choices=engines, default=DEFAULT_EMBED_ENGINE,
-                   help=_("motore per gli embedding della ricerca semantica (auto = come --engine)"))
+                   help=_("cli.engine_semantic_search_embeddings_auto_same"))
     p.add_argument("--router", choices=["ai", "rules"], default=None,
-                   help=_("come interpretare le frasi: ai (default, piano di comandi deciso dal modello) o rules"))
+                   help=_("cli.how_interpret_requests_ai_default_command"))
     p.add_argument("--router-model", default=None,
-                   help=_("modello per interpretare le frasi (default = --model; es. qwen2.5:7b, più veloce)"))
+                   help=_("cli.model_used_interpret_requests_default_model"))
     p.add_argument("--vision-model", default=None,
-                   help=_("modello per immagini (default {model})", model=DEFAULT_VISION_MODEL))
+                   help=_("cli.image_model_default", model=DEFAULT_VISION_MODEL))
     p.add_argument("--embed-model", default=None,
-                   help=_("modello embedding (default {model})", model=DEFAULT_EMBED_MODEL))
-    p.add_argument("--no-vision", action="store_true", help=_("non usare il modello visivo (più veloce)"))
-    p.add_argument("--bench-init", metavar=_("CARTELLA"),
-                   help=_("banco di prova: crea bench.json con i file della cartella, da completare con le "
-                          "risposte giuste"))
-    p.add_argument("--bench", metavar=_("CARTELLA"),
-                   help=_("banco di prova: confronta OCR e modelli sui file di bench.json"))
-    p.add_argument("--bench-configs", metavar=_("NOMI"),
-                   help=_("solo queste combinazioni, separate da virgola (prima, apple-ocr, …)"))
+                   help=_("cli.embedding_model_default", model=DEFAULT_EMBED_MODEL))
+    p.add_argument("--no-vision", action="store_true", help=_("cli.dont_use_vision_model_faster"))
+    p.add_argument("--bench-init", metavar=_("cli.folder"),
+                   help=_("cli.test_bench_create_bench_json_folder"))
+    p.add_argument("--bench", metavar=_("cli.folder"),
+                   help=_("cli.test_bench_compare_ocr_models_files"))
+    p.add_argument("--bench-configs", metavar=_("cli.names"),
+                   help=_("cli.only_these_combinations_comma_separated_prima"))
     p.add_argument("--index-limit", type=int, default=0,
-                   help=_("massimo file analizzati per 'indicizza' (0 = tutti)"))
+                   help=_("cli.maximum_files_analyzed_per_index_0"))
     p.add_argument("--mcp-mode", choices=MODES, default=None,
-                   help=_("cosa registrare nella memoria MCP: sealed (default, solo inventario), summary, off"))
+                   help=_("cli.what_record_mcp_memory_sealed_default"))
     p.add_argument("--ollama-url", default=DEFAULT_OLLAMA_URL)
-    p.add_argument("--ai-limit", type=int, default=50, help=_("massimo file letti dall'AI per scansione"))
+    p.add_argument("--ai-limit", type=int, default=50, help=_("cli.maximum_files_read_ai_per_scan"))
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return p
 
@@ -260,10 +257,10 @@ def build_ai(args: argparse.Namespace):
 
 async def ai_state_line(ai) -> str:
     if not ai:
-        return _("disattivata")
+        return _("cli.off")
     if await ai.is_available():
-        return _("attiva — {summary}", summary=ai.summary())
-    return _("non disponibile ({model}, {engine}): {why}", model=ai.model, engine=ai.engine_of("text"),
+        return _("cli.text_2", summary=ai.summary())
+    return _("cli.not_available", model=ai.model, engine=ai.engine_of("text"),
              why=ai.why_unavailable("text"))
 
 
@@ -324,14 +321,14 @@ async def run_batch(args: argparse.Namespace, assistant: Assistant, progress: Pr
                 out(await assistant.do_confirm(Intent("confirm")))
             else:
                 assistant.pending = None
-                out(_("(dry-run: aggiungi --apply per eseguire)"), style="yellow")
+                out(_("cli.dry_run_add_apply_run"), style="yellow")
     if args.export:
         with progress:
             scan = await assistant.get_scan()
             await assistant.get_duplicates(scan)
             await assistant.ensure_classified(scan)
         path = exporter.export(scan, args.export, Path(args.output) if args.output else None)
-        out("\n" + _("📄 Report salvato in {path}", path=path))
+        out("\n" + _("common.report_saved", path=path))
     return 0
 
 
@@ -345,30 +342,30 @@ async def header_lines(assistant: Assistant) -> list:
 
     ai = assistant.ai
     ai_ok = bool(ai) and await ai.is_available()
-    ai_label = (_("AI: {model}", model=ai.model) if ai_ok else _("AI non attiva") if not ai else _("AI non disponibile"))
+    ai_label = (_("cli.ai", model=ai.model) if ai_ok else _("cli.ai_off") if not ai else _("cli.ai_unavailable"))
     lines: list = [f"folderIntelligence {__version__}  ·  {short_path(assistant.directory)}  ·  {ai_label}"]
     if ai and not ai_ok:
-        lines.append(("warn", _("L'AI locale non risponde: {why}. Le funzioni base restano disponibili.",
+        lines.append(("warn", _("cli.local_ai_isnt_responding_basic",
                                 why=ai.why_unavailable("text"))))
     try:
         crypto.master_key()
     except Exception as e:  # noqa: BLE001
-        lines.append(("err", _("❗ Cifratura non disponibile: {error}", error=e)))
+        lines.append(("err", _("cli.encryption_not_available", error=e)))
     mcp = assistant.mcp
     if mcp.mode != "off" and not await mcp.available():
-        lines.append(("warn", _("Memoria MCP non raggiungibile: la comprensione dei file resta solo locale.")))
+        lines.append(("warn", _("cli.mcp_memory_not_reachable_file_understanding")))
     from . import background
 
     done_while_away = background.take_report()
     if done_while_away:
-        lines.append(("info", _("🌙 Mentre non usavi l'app ho compreso {n} file in background.", n=done_while_away)))
+        lines.append(("info", _("cli.while_werent_using_app_understood", n=done_while_away)))
     indexed = assistant.intelligence.index.stats(assistant.directory)["documents"]
-    starters = ([_("cerca la ricevuta dell'hotel"), _("trovami i duplicati"), _("cosa devo fare?")] if indexed
-                else [_("indicizza la cartella"), _("trovami i duplicati"), _("mostrami i 10 file più grandi")])
+    starters = ([_("cli.search_hotel_receipt"), _("common.find_duplicates"), _("common.what_do_have_do")] if indexed
+                else [_("common.index_folder"), _("common.find_duplicates"), _("common.show_me_10_largest_files")])
     lines.append("")
-    lines.append(("info", _("Scrivi come parleresti. Per esempio:")))
+    lines.append(("info", _("cli.write_wayd_talk_example")))
     lines += [("starter", f"  › {s}") for s in starters]
-    lines.append(("muted", _("'aiuto' elenca tutto · le operazioni lunghe continuano nel riquadro Attività")))
+    lines.append(("muted", _("cli.help_lists_everything_long_operations_continue")))
     return lines
 
 
@@ -388,16 +385,16 @@ async def run_chat(assistant: Assistant, progress: ProgressDisplay) -> int:
 
     try:
         crypto.master_key()
-        sec = _("🔐 dati dell'app cifrati (AES-256-GCM, chiave in: {where})", where=crypto.key_location())
+        sec = _("cli.app_data_encrypted_aes_256_gcm", where=crypto.key_location())
     except Exception as e:  # noqa: BLE001
-        sec = _("❗ cifratura non disponibile: {error}", error=e)
+        sec = _("cli.encryption_not_available_2", error=e)
     mcp = assistant.mcp
-    mcp_state = (_("disattivata") if mcp.mode == "off" else
-                 f"{mcp.mode} ({_('raggiungibile') if await mcp.available() else _('non raggiungibile')})")
-    header = (_("Cartella: {dir}", dir=assistant.directory) + "\n" + _("AI locale: {state}", state=ai_state)
-              + f"\n{sec}\n" + _("Memoria MCP: {state}", state=mcp_state) + "\n\n"
-              + _("Scrivi 'aiuto' per i comandi, 'esci' per uscire.") + "\n"
-              + _("Tab: completa cartelle e comandi · ↑/↓: comandi precedenti · Ctrl+C: interrompe"))
+    mcp_state = (_("cli.off") if mcp.mode == "off" else
+                 f"{mcp.mode} ({_("cli.reachable") if await mcp.available() else _("cli.not_reachable")})")
+    header = (_("cli.folder_2", dir=assistant.directory) + "\n" + _("cli.local_ai", state=ai_state)
+              + f"\n{sec}\n" + _("cli.mcp_memory", state=mcp_state) + "\n\n"
+              + _("cli.type_help_commands_exit_quit") + "\n"
+              + _("cli.tab_complete_folders_commands_previous_commands"))
     if _console:
         _console.print(Panel(header, title="🤖 folderIntelligence", border_style="cyan"))
     else:
@@ -407,9 +404,9 @@ async def run_chat(assistant: Assistant, progress: ProgressDisplay) -> int:
     interactive = reader.session is not None  # terminale vero con prompt_toolkit
     while True:
         try:
-            text = (await reader.read("\n" + _("Tu › "))).strip()
+            text = (await reader.read("\n" + _("common.text"))).strip()
         except (EOFError, KeyboardInterrupt):
-            out("\n" + _("A presto! 👋"))
+            out("\n" + _("common.see_soon"))
             return 0
         if not text:
             continue
@@ -442,18 +439,18 @@ def split_question(reply: str) -> tuple[str, str]:
         if is_question(lines[i]):
             body = "\n".join(lines[:i]).rstrip()
             return body, strip_question_marker(lines[i])
-    return reply, _("Confermi?")
+    return reply, _("common.confirm")
 
 
 def confirmation_options(kind: str) -> list[tuple[bool, str]]:
     """Etichette del selettore sì/no (condivise con l'interfaccia a pannelli)."""
     if kind == "index":
-        return [(True, _("Sì, leggi i file")), (False, _("No, non ora"))]
+        return [(True, _("cli.yes_read_files")), (False, _("cli.no_not_now"))]
     if kind == "dedupe":
-        return [(True, _("Sì, sposta nel Cestino")), (False, _("No, annulla"))]
+        return [(True, _("cli.yes_move_trash")), (False, _("cli.no_cancel"))]
     if kind == "organize":
-        return [(True, _("Sì, organizza")), (False, _("No, annulla"))]
-    return [(True, _("Sì, procedi")), (False, _("No"))]
+        return [(True, _("cli.yes_organize")), (False, _("cli.no_cancel"))]
+    return [(True, _("cli.yes_go_ahead")), (False, _("common.no"))]
 
 
 async def ask_confirmation(assistant: Assistant, question: str) -> bool:
@@ -496,7 +493,7 @@ async def execute(assistant: Assistant, progress: ProgressDisplay, text: str) ->
         with progress:
             return await task
     except (asyncio.CancelledError, KeyboardInterrupt):
-        return _("🛑 Interrotto. Nessun file è stato modificato.")
+        return _("common.interrupted_no_file_was_modified")
     finally:
         try:
             loop.remove_signal_handler(signal.SIGINT)
@@ -530,16 +527,16 @@ def main(argv: list[str] | None = None) -> int:
     try:
         code = _main(argv)
     except KeyboardInterrupt:
-        out("\n" + _("A presto! 👋"))
+        out("\n" + _("common.see_soon"))
         code = 130
     except Exception as e:  # errore inatteso: messaggio chiaro, niente traceback
-        out("\n" + _("❌ Errore inatteso: {error}", error=e), style="red")
+        out("\n" + _("cli.unexpected_error", error=e), style="red")
         if os.environ.get("FI_DEBUG"):
             import traceback
 
             traceback.print_exc()
         else:
-            out("   " + _("(avvia con FI_DEBUG=1 per i dettagli tecnici)"), style="dim")
+            out("   " + _("cli.run_fi_debug_1_technical_details"), style="dim")
         code = 1
     shutdown(code)
 
@@ -556,23 +553,22 @@ def background_command(args: argparse.Namespace) -> int:
             return 0
     if args.uninstall_background:
         removed = background.uninstall()
-        out(_("Servizio in background rimosso.") if removed else _("Il servizio in background non era installato."))
+        out(_("cli.background_service_removed") if removed else _("cli.background_service_was_not_installed"))
         return 0
     if args.install_background:
         try:
             path = background.install()
         except Exception as e:  # noqa: BLE001
-            out(_("❌ Installazione non riuscita: {error}", error=e), style="red")
+            out(_("cli.installation_failed", error=e), style="red")
             return 1
-        out(_("✅ Servizio in background installato ({path}).", path=path))
-        out(_("Completa la comprensione dei file quando il Mac è in carica e non lo usi da {n} minuti; "
-              "si ferma da solo appena torni o apri la chat. Per rimuoverlo: --uninstall-background.",
+        out(_("cli.background_service_installed", path=path))
+        out(_("cli.completes_understanding_files_when_mac_charging",
               n=int(background.idle_minutes_required())))
         return 0
     st = background.status()
-    out(_("Servizio in background: {state} · file completati finora: {n} · ultimo lavoro: {last}",
-          state=_("attivo") if st["running"] else _("installato, in attesa") if st["loaded"]
-          else _("non installato"), n=st["total_completed"], last=st["last_run"] or "—"))
+    out(_("cli.background_service_files_completed_so_far",
+          state=_("common.active") if st["running"] else _("cli.installed_waiting") if st["loaded"]
+          else _("cli.not_installed"), n=st["total_completed"], last=st["last_run"] or "—"))
     return 0
 
 
@@ -600,7 +596,7 @@ def _main(argv: list[str] | None = None) -> int:
     # lo storico legge solo il registro delle operazioni: non serve l'indice (né aspettare la chat)
     if not args.history:
         IndexLock().acquire(blocking=True, on_wait=lambda: out(
-            _("⏳ Il servizio in background sta salvando il suo lavoro, un attimo…"), style="dim"))
+            _("cli.background_service_saving_its_work_one"), style="dim"))
 
     if args.serve:
         from .api import serve
@@ -612,7 +608,7 @@ def _main(argv: list[str] | None = None) -> int:
 
     directory = Path(args.directory).expanduser()
     if not directory.is_dir() and not (args.undo or args.history):
-        out(_("❌ La cartella {path} non esiste.", path=directory), style="red")
+        out(_("cli.folder_does_not_exist", path=directory), style="red")
         return 2
     progress = ProgressDisplay()
     assistant = make_assistant(args, progress)

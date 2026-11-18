@@ -1,0 +1,7 @@
+# Lingue dell'app: codice → nome della lingua (nella lingua stessa).
+# Per aggiungerne una: una riga qui, poi i file messages/<codice>.yaml, vocab/<codice>.yaml e
+# prompts/examples/<codice>.yaml (i test controllano che non manchi nulla).
+default: en
+languages:
+  it: italiano
+  en: English
