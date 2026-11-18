@@ -55,7 +55,7 @@ def test_browse_files_duplicates_folders(client, sample_dir):
     f = client.get("/folders", params={"path": str(sample_dir)}, headers=H).json()
     assert [i["name"] for i in f["items"]] == ["sub"]
     c = client.get("/complete", params={"text": "analizza su", "cwd": str(sample_dir)}, headers=H).json()
-    assert c["items"][0]["text"] == "sub/"
+    assert c["items"][0]["text"].endswith("/sub")  # percorso completo della sottocartella
 
 
 def test_plan_apply_audit_undo(client, sample_dir):

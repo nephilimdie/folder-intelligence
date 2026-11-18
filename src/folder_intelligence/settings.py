@@ -30,7 +30,8 @@ VISION_MODEL_CHOICES = ("qwen3.5:9b", "qwen3-vl:8b")
 DOCUMENT_MODEL_CHOICES = ("qwen3-vl:8b", "qwen3.5:9b")
 OCR_ENGINE_CHOICES = ("auto", "apple", "tesseract", "model")
 EMBED_MODEL_CHOICES = ("bge-m3", "qwen3-embedding:0.6b", "qwen3-embedding:4b")
-DESTINATION_CHOICES = ("tag", "aliases")     # risultati nel Finder: etichetta o cartella di alias
+DESTINATION_CHOICES = ("tag", "aliases")
+HOME_DEPTH_CHOICES = (3, 4, 5)     # risultati nel Finder: etichetta o cartella di alias
 
 
 @dataclass
@@ -50,6 +51,8 @@ class Settings:
     ocr_model: str = "glm-ocr"             # modello OCR quando ocr_engine = "model"
     embed_model: str = "bge-m3"            # ricerca per significato (cambiarlo ricalcola i vettori)
     faces_enabled: bool = False            # riconoscimento di volti e animali (dati biometrici: si attiva)
+    home_folders: bool = True              # all'avvio: nomi delle cartelle della home per il completamento
+    home_folders_depth: int = 4            # livelli sotto la home (3–5)
     owner_name: str = ""                   # "mi chiamo …": il tuo nome non filtra le ricerche
     describe_photos: bool = False          # descrizione AI anche delle foto senza testo (lenta: ~10 s a foto)
     calendar: str = "folderIntelligence"   # "off" per non creare eventi
@@ -116,6 +119,8 @@ def validate(s: Settings) -> None:
         s.language = "auto"
     if s.mcp_mode not in MCP_CHOICES:
         s.mcp_mode = "sealed"
+    if s.home_folders_depth not in HOME_DEPTH_CHOICES:
+        s.home_folders_depth = 4
     if s.ocr_engine not in OCR_ENGINE_CHOICES:
         s.ocr_engine = "auto"
     for name, default in (("chat_model", "qwen2.5:14b"), ("vision_model", "qwen3.5:9b"),

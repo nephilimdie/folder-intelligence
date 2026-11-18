@@ -216,8 +216,11 @@ class DocumentIntelligence:
         st = path.stat()
         if st.st_flags & 0x40000000 if hasattr(st, "st_flags") else False:
             raise CloudOnly(path)
-        meta = await shell.mdls(path)
-        ex = Extraction(engine="metadata-only") if st.st_size > MAX_FILE_BYTES else await self.extract(path, vision)
+        spotlight = asyncio.ensure_future(shell.mdls(path))   # metadati in parallelo alla lettura
+        try:
+            ex = Extraction(engine="metadata-only") if st.st_size > MAX_FILE_BYTES else await self.extract(path, vision)
+        finally:
+            meta = await spotlight
         meta.update(ex.metadata)
         return path, st, meta, ex
 
@@ -328,8 +331,11 @@ class DocumentIntelligence:
         progress: Callable[..., None] | None = None, cancel: threading.Event | None = None,
         concurrency: int = 2, deep: bool = True, phase: str = "analyze",
     ) -> AnalyzeStats:
+        from .watching.moved_files import MovedFiles
+
         stats = AnalyzeStats()
         start = time.monotonic()
+        moved = MovedFiles(self.index)
         todo: list[Path] = []
         if not deep:
             concurrency = max(concurrency, 4)  # niente AI generativa: si può parallelizzare di più
@@ -342,8 +348,8 @@ class DocumentIntelligence:
                 stats.skipped_noncontent += 1
             elif getattr(st, "st_flags", 0) & 0x40000000:
                 stats.skipped_cloud += 1
-            elif not force and self.index.fresh(p, st.st_size, st.st_mtime):
-                stats.skipped_fresh += 1
+            elif not force and (self.index.fresh(p, st.st_size, st.st_mtime) or moved.adopt(p, st)):
+                stats.skipped_fresh += 1   # già analizzato (anche se spostato o rinominato)
             else:
                 todo.append(p)
         if limit is not None:

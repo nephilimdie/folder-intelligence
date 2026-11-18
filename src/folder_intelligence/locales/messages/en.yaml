@@ -452,6 +452,7 @@ index_content:
   still_analyze_repeat_index_continue_most: '  {n} still to analyze: repeat ''index'' to continue (at most {limit} at a time).'
   system_app_files_skipped_not_documents: '  {n} system or app files skipped (not documents).'
   understanding_contents_ai: Understanding the contents with AI ({model}) …
+  understanding_continues_later: '  The AI will understand the {n} files (summaries, photos) by itself while the chat is idle or the Mac is not in use: you can already search them. To do it now: ''index in depth'' (slow, seconds per file).'
   understood_ai_files: '🧠 Understood with AI: {n} files in {s}s.'
 intelligence:
   icloud_only_download_analyze: '{name} is iCloud-only: download it to analyze it'
@@ -678,6 +679,8 @@ settings_models:
   chat_model: Chat model
   describe_photos_ai: Describe photos with AI
   face_animal_recognition: Face and animal recognition
+  home_folders: Home folders in completion
+  home_folders_on: ● on, {depth} levels
   local_model: local model ({model})
   model_documents: Model for documents
   model_photos: Model for photos
@@ -824,6 +827,7 @@ tui:
   cancel: cancel
   change: change
   change_value: change the value
+  changes_while_closed: '🔄 Folders updated with the changes made while the app was closed: {updated} files read, {removed} removed from the index.'
   chat: chat
   choose: choose
   classifying: 🤖 classifying

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "folder-intelligence"
-version = "1.22.0"
+version = "1.25.1"
 description = "Local AI assistant for your Mac folders: understands your files, finds duplicates and similar photos, searches by meaning and tidies up safely."
 readme = "README.md"
 license = "MIT"
@@ -16,6 +16,7 @@ dependencies = ["pyyaml>=6", "aiohttp>=3.9.0", "rich>=13.0.0", "prompt_toolkit>=
 api = ["fastapi>=0.110", "uvicorn[standard]>=0.27"]
 llama = ["llama-cpp-python>=0.3.37"]
 mac = ["pyobjc-framework-Vision>=11", "pyobjc-framework-Quartz>=11", "pyobjc-framework-Contacts>=11",
+       "pyobjc-framework-FSEvents>=11",
        "opencv-python-headless>=4.9"]   # OCR, scena e volti con Apple Vision/OpenCV, nomi dai Contatti
 tables = ["docling>=2"]   # tabelle dei PDF in Markdown (grande: scarica torch e modelli)
 dev = ["pytest>=8", "pyte>=0.8", "httpx>=0.27", "fastapi>=0.110", "uvicorn[standard]>=0.27"]

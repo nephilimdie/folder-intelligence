@@ -20,7 +20,7 @@ from typing import Any, Callable
 
 CHAT_IDLE_SECONDS = 60
 BATCH = 8
-RESCAN_SECONDS = 600       # le cartelle sorvegliate si ricontrollano ogni 10 minuti
+RESCAN_SECONDS = 60        # ogni minuto si legge il registro delle modifiche di macOS (FSEvents)
 POWER_CHECK_SECONDS = 60
 
 
@@ -105,18 +105,23 @@ class IdleIndexer:
         self.cancel = cancel
         done = 0
         try:
-            # 1) cartelle sorvegliate: file nuovi o modificati diventano cercabili (passo veloce)
+            # 1) modifiche ai file dal registro di macOS (anche quelle fatte ad app chiusa); la prima volta,
+            #    o senza registro, si leggono per intero le cartelle sorvegliate
             if time.monotonic() - self._last_scan > RESCAN_SECONDS:
-                new = 0
-                for folder in settings.load().watched_folders:
-                    root = Path(folder)
-                    if cancel.is_set() or not root.is_dir():
-                        continue
-                    self._set(phase="scan", folder=root.name)
-                    scan = await run_blocking(scan_directory, root)
-                    stats = await di.analyze_many([f.path for f in scan.files], deep=False, cancel=cancel)
-                    di.index.remove_missing(root)
-                    new += stats.analyzed
+                from .watching import ChangeTracker
+
+                report = await ChangeTracker(di).catch_up(cancel)
+                new = report.updated
+                if report.first_run:
+                    for folder in settings.load().watched_folders:
+                        root = Path(folder)
+                        if cancel.is_set() or not root.is_dir():
+                            continue
+                        self._set(phase="scan", folder=root.name)
+                        scan = await run_blocking(scan_directory, root)
+                        stats = await di.analyze_many([f.path for f in scan.files], deep=False, cancel=cancel)
+                        di.index.remove_missing(root)
+                        new += stats.analyzed
                 if cancel.is_set():
                     return 0
                 self._last_scan = time.monotonic()

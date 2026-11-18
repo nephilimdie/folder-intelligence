@@ -42,7 +42,7 @@ class PendingAction:
         return True
 
 
-INDEX_SECONDS = {"image": 9.0, "pdf": 4.0, "media": 8.0, "other": 1.5}
+INDEX_SECONDS = {"image": 0.3, "pdf": 0.3, "media": 0.5, "other": 0.1}   # passo veloce (l'AI lavora dopo)
 
 
 class Assistant:
@@ -81,6 +81,9 @@ class Assistant:
         self.classifier = FileClassifier(self.ai)
         self.intelligence = intelligence or DocumentIntelligence(
             self.ai if isinstance(self.ai, AIEngine) else None, use_vision=use_vision)
+        from . import folders
+
+        folders.attach(self.intelligence.index)   # cartelle conosciute: completamento e nomi scritti
         self.registry = commands or registry()
         self.scans: dict[Path, ScanResult] = scan_cache if scan_cache is not None else {}
         self.pending: organizer.Plan | PendingAction | None = None
@@ -99,7 +102,12 @@ class Assistant:
             return self.directory
         p = path.expanduser()
         if not p.is_absolute():
-            p = (self.directory / p) if (self.directory / p).exists() else (Path.cwd() / p)
+            # dentro la cartella di lavoro, altrimenti una cartella conosciuta con quel nome ("Private")
+            from . import folders
+
+            inside = self.directory / p
+            known = None if inside.exists() or len(p.parts) > 1 else folders.directory().resolve(str(p), self.directory)
+            p = known or inside
         return p.resolve()
 
     _resolve = resolve  # compatibilità
@@ -168,15 +176,14 @@ class Assistant:
             return first + "\n\n" + await then()
 
         self.pending = PendingAction("index", go, _("assistant.index", root=scan.root))
-        vision = bool(self.ai and self.intelligence.use_vision)
         secs = 0.0
         for f in todo:
             ext = f.extension
             kind = ("image" if ext in {".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".tif", ".tiff", ".gif"}
                     else "pdf" if ext == ".pdf" else "media" if ext in {".mp4", ".mov", ".m4v", ".mkv", ".avi"}
                     else "other")
-            secs += INDEX_SECONDS[kind] if (vision or kind in ("pdf", "other")) else 1.0
-        secs /= 2  # due analisi in parallelo
+            secs += INDEX_SECONDS[kind]
+        secs /= 4  # quattro letture in parallelo
         eta = (_("assistant.about_hours", n=round(secs / 3600, 1)) if secs >= 5400
                else _("assistant.about_minutes", n=max(1, round(secs / 60))) if secs >= 90
                else _("assistant.less_than_minute_half"))

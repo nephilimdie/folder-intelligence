@@ -365,8 +365,8 @@ class ChatTUI:
         def _key11(e) -> None:
             self.scroll_by(-1)
 
-        # suggerimento grigio dalla cronologia: Tab lo accetta SOLO se non c'è niente da completare
-        # (cartelle, comandi): il completamento viene prima. → / Ctrl+E lo accettano sempre
+        # suggerimento grigio dalla cronologia: Tab lo accetta, tranne quando si sta scrivendo una cartella
+        # (allora completa la cartella). → / Ctrl+E lo accettano sempre
         # (da load_auto_suggest_bindings più sotto)
         suggestion = Condition(lambda: bool(self.input.buffer.suggestion)
                                and self.input.buffer.document.is_cursor_at_the_end
@@ -623,11 +623,36 @@ class ChatTUI:
         self.app.layout.focus(self.input)
         self._invalidate()
 
-    def _has_completions(self) -> bool:
-        """True se Tab ha qualcosa da completare (cartella o comando) nel punto in cui si sta scrivendo."""
+    async def _scan_home_folders(self) -> None:
+        """All'avvio (se attivo nelle impostazioni): le cartelle della home entrano nel completamento."""
+        from . import folders, settings
+
+        prefs = settings.load()
+        if prefs.home_folders:
+            try:
+                await asyncio.to_thread(folders.scan_home, prefs.home_folders_depth)
+            except Exception:
+                pass  # il completamento funziona comunque con le cartelle già conosciute
+        await self._catch_up_changes()
+
+    async def _catch_up_changes(self) -> None:
+        """Le modifiche fatte ai file mentre l'app era chiusa (registro di macOS): indice aggiornato e un avviso."""
+        from .watching import ChangeTracker
+
         try:
-            return bool(completion.complete(self.input.buffer.document.text_before_cursor,
-                                            Path(self.assistant.directory)))
+            report = await ChangeTracker(self.assistant.intelligence).catch_up()
+        except Exception:
+            return
+        if report.anything:
+            self.write(_("tui.changes_while_closed", updated=report.updated, removed=report.removed), "info")
+            self._bg_cache = None
+
+    def _has_completions(self) -> bool:
+        """True se nel punto del cursore si sta scrivendo una cartella: allora Tab completa quella,
+        altrimenti accetta il suggerimento grigio della cronologia."""
+        try:
+            return bool(completion.folder_completions(self.input.buffer.document.text_before_cursor,
+                                                      Path(self.assistant.directory)))
         except Exception:
             return False
 
@@ -1053,6 +1078,8 @@ class ChatTUI:
 
     async def run(self) -> int:
         ticker = asyncio.ensure_future(self._ticker())
+        asyncio.ensure_future(self._scan_home_folders())   # nomi delle cartelle, poi modifiche ad app chiusa
+        asyncio.ensure_future(self.assistant.router.warm_up())   # modello pronto prima della prima domanda
         idle_work = asyncio.ensure_future(self.idle_indexer.run_forever())
         try:
             await self.app.run_async()

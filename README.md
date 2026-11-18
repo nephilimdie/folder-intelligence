@@ -165,6 +165,20 @@ compared.
 content was really understood (photos without text keep their name). "rename these results", "rename all the files in Downloads". Files stay in their
 folder; preview old → new, confirmation, and "undo the last operation".
 
+**Changes while the app is closed.** macOS keeps a journal of file changes (FSEvents) even when the app
+is not running. The app saves a bookmark in that journal (encrypted, `watch.enc`); at launch it asks
+"what changed since then" under the watched folders and the folders with indexed files, reads new or
+modified files (fast pass) and drops deleted ones, then shows a one-line summary. While open (and in the
+background service) it checks the journal every minute. A newly watched folder is read once in full; if
+macOS lost part of the history, the folder is checked again with the usual size/date comparison.
+
+**Folder completion (Tab).** Tab completes folder names from the folders the app knows (watched,
+standard, with indexed files, inside the working folder) and, at launch, from a background scan of the
+home folder names (never files; depth 4 by default, skipping hidden folders, ~/Library, app bundles and
+code folders; kept only in memory). Prefix search uses a trie, typos are tolerated after "in"/"folder"
+(Levenshtein), most used folders come first. Settings → *Home folders in completion*. A folder written by
+name only ("the folder Private") is resolved the same way.
+
 **Search scope**: search looks **everywhere** by default (all indexed folders + Spotlight in your home,
 not inside ~/Library); naming a folder ("… in Documents") limits it. "My name is …" is remembered as the owner of the files: your own name is not used as a search filter (it appears in most of your documents). Follow-ups such as "is it an image or a pdf?" filter the last results.
 
@@ -352,8 +366,10 @@ Each result says *why* it was found.
 - **Indexing in two steps.** `index` first does a **fast pass** on all files (text, OCR,
   embeddings: ~0.1 s per file, e.g. 711 documents in 76 s) and announces "search ready" right away;
   then the **AI understanding** (summaries with `qwen2.5:7b`, `FI_INDEX_MODEL`; images with the vision
-  model) continues on files that are already searchable. `index fast` skips the second step.
-  `--index-limit N` limits the files.
+  model; seconds per file) runs right away only for up to 10 files or with `index in depth`; otherwise it
+  continues by itself while the chat is idle or the Mac is not in use. `index fast` skips it.
+  `--index-limit N` limits the files. Unchanged files (same size and date) are never read again, and
+  files moved or renamed in Finder keep their analysis.
 - Files that are not documents are never read: app libraries and backups (`.abbu` Contacts backups,
   Photos/Lightroom libraries…) are treated as packages; contact cards, lock files and internal
   fragments with id-like names are skipped.

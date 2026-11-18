@@ -63,6 +63,23 @@ def router_mode() -> str:
     return mode if mode in ("ai", "rules") else "ai"
 
 
+def _known(path: Path | None, text: str) -> Path | None:
+    """Il modello a volte inventa dove sta una cartella ("~/Documents/Lavoro" invece di
+    ~/Documents/Private/Lavoro): se non esiste e non l'hai scritta tu, conta il suo nome."""
+    from .intents import extract_paths
+
+    if path is None or path.exists():
+        return path
+    for found in extract_paths(text):   # la frase nomina una cartella vera con lo stesso nome
+        if found.exists() and found.name.lower() == path.name.lower():
+            return found
+    if "/" in text:
+        return path   # un percorso scritto da te resta com'è
+    from . import folders
+
+    return folders.directory().resolve(path.name) or path
+
+
 def _named_in(raw: Any, text: str) -> bool:
     """True se la cartella proposta dal modello è nominata nella frase (anche "Scaricati" per Downloads)."""
     from .intents import HOME_ALIASES, extract_paths, normalize
@@ -152,6 +169,17 @@ class Router:
         plan = self.validate(data, rules, text)
         return done(plan)
 
+    async def warm_up(self) -> None:
+        """Carica il modello e legge le istruzioni fisse in anticipo (all'apertura della chat):
+        la prima richiesta non aspetta il caricamento (~20 s) e le successive riusano le istruzioni lette."""
+        if self.mode == "rules" or not await self._ai_ready():
+            return
+        try:
+            await self.ai.generate_json("Request: ok", system=self.system_prompt(), schema=self.schema(),
+                                        model=self.model)
+        except Exception:
+            pass  # la prima richiesta lo caricherà come prima
+
     async def _ai_ready(self) -> bool:
         try:
             return bool(self.ai) and await self.ai.is_available()
@@ -192,6 +220,7 @@ class Router:
                 args = {**rules.args, **args}
             # una cartella vale solo se l'hai nominata tu: il modello la copia spesso dal contesto
             ai_path = self._path(raw.get("path")) if _named_in(raw.get("path"), text) or not text else None
+            ai_path = _known(ai_path, text)
             path = ai_path or (rules.path if rules.type == name else None)
             target = self._path(raw.get("target") or args.pop("target", None)) or \
                 (rules.target if rules.type == name else None)
@@ -252,6 +281,10 @@ class Router:
             return found[0]
         if not p.is_absolute() and (Path.home() / s).is_dir():
             return Path.home() / s
+        if not p.is_absolute() and not p.exists() and "/" not in s:
+            from . import folders  # solo il nome ("Private"): una delle cartelle che l'app conosce
+
+            return folders.directory().resolve(s) or p
         return p
 
 

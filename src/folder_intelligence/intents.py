@@ -52,8 +52,15 @@ def extract_paths(text: str, home: Path | None = None) -> list[Path]:
         word = normalize(m.group(1))
         if word in HOME_ALIASES:
             p = home / HOME_ALIASES[word] if HOME_ALIASES[word] else home
-            if p.is_dir() and p not in found:
-                found.append(p)
+        elif re.match(rf"(?:{vocab.alt('common.folder')})\b", normalize(m.group(0))):
+            # "cartella Private": una cartella conosciuta con quel nome (non "in Roma" di una ricerca)
+            from . import folders
+
+            p = folders.directory().resolve(m.group(1)) or home / "\0"
+        else:
+            continue
+        if p.is_dir() and p not in found:
+            found.append(p)
     return found
 
 

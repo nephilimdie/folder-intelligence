@@ -45,7 +45,7 @@ def test_commands_at_line_start_and_folder_aliases(tmp_path):
     assert [c.text for c in complete("trovam", home, home)] == ["trovami i duplicati"]
     assert {c.display for c in complete("canc", home, home)} == {"cancella i duplicati"}
     after = complete("analizza la cartella Dow", home, home)
-    assert after and after[0].text == "Downloads"
+    assert after and after[0].text == str(home / "Downloads")  # percorso completo, non solo il nome
     assert intents.parse("analizza la cartella Downloads", home=home).path == home / "Downloads"
     start = complete("", home, home)
     assert len(start) > 10

@@ -98,39 +98,59 @@ def complete_path(token: str, cwd: Path, home: Path | None = None) -> list[Compl
     return result
 
 
-def complete(text_before_cursor: str, cwd: Path, home: Path | None = None) -> list[Completion]:
-    """Completamenti per la riga corrente."""
+def folder_completions(text_before_cursor: str, cwd: Path, home: Path | None = None) -> list[Completion]:
+    """Solo le cartelle: percorso scritto, dopo "in"/"cartella"…, o una parola che inizia come una
+    cartella vera ("indicizza Downl"). Vuoto se nel punto del cursore non si sta scrivendo una cartella."""
     home = home or Path.home()
     token = current_token(text_before_cursor)
     before = text_before_cursor[: len(text_before_cursor) - len(token)]
-    prev_words = re.findall(r"\w+", before.lower())
-    prev = prev_words[-1] if prev_words else ""
-
-    # 1) percorso esplicito
     if token.startswith(("~", "/", "./", "../")) or "/" in token:
         return complete_path(token, cwd, home)
+    if not before.strip():
+        return []   # prima parola della riga: è un comando, non una cartella
+    prev_words = re.findall(r"\w+", before.lower())
+    prev = prev_words[-1] if prev_words else ""
+    if prev not in FOLDER_TRIGGERS and len(token) < 2:
+        return []
+    out: list[Completion] = []
+    tl = token.lower()
+    seen: set[str] = set()
+    for alias, real in HOME_ALIASES.items():   # "Scrivania" → ~/Desktop
+        shown = f"~/{real}" if home == Path.home() else str(home / real)
+        if real and token and alias.startswith(tl) and (home / real).is_dir() and shown not in seen:
+            seen.add(shown)
+            out.append(Completion(escape_path(shown), -len(token), real, shown))
+    # cartelle conosciute (sorvegliate, indicizzate, standard, di lavoro): prefisso con un Trie e, dopo
+    # "in"/"cartella", anche con errori di battitura (Levenshtein); le più usate prima
+    from . import folders
 
-    # 2) inizio riga → frasi di comando
+    directory = folders.directory()
+    known = (directory.suggest(token, cwd) if prev in FOLDER_TRIGGERS else directory.starting_with(token, cwd)) \
+        if token else []
+    for f in known:
+        if f.display not in seen:
+            seen.add(f.display)
+            out.append(Completion(escape_path(f.display), -len(token), f.name, f.display))
+    if prev in FOLDER_TRIGGERS:
+        out += [c for c in complete_path(token, cwd, home) if c.meta not in seen]
+    return out[:MAX_RESULTS]
+
+
+def complete(text_before_cursor: str, cwd: Path, home: Path | None = None) -> list[Completion]:
+    """Completamenti per la riga corrente: prima le cartelle, poi le frasi di comando."""
+    folders = folder_completions(text_before_cursor, cwd, home)
+    if folders:
+        return folders
+    token = current_token(text_before_cursor)
+    before = text_before_cursor[: len(text_before_cursor) - len(token)]
+
+    # inizio riga → frasi di comando
     if not before.strip():
         low = text_before_cursor.lower()
         return [Completion(c, -len(text_before_cursor), c.strip(), _("completion.command"))
                 for c in commands() if c.startswith(low) and c != low]
 
-    # 3) dopo "cartella"/"in"/... → alias (Downloads, Scrivania…) + sottocartelle
-    if prev in FOLDER_TRIGGERS:
-        out: list[Completion] = []
-        tl = token.lower()
-        seen: set[str] = set()
-        for alias, real in HOME_ALIASES.items():
-            if real and alias.startswith(tl) and (home / real).is_dir() and real not in seen:
-                seen.add(real)
-                out.append(Completion(real, -len(token), real, f"~/{real}"))
-        out += complete_path(token, cwd, home)
-        if token:
-            out += [c for c in complete_path("~/" + token, cwd, home) if c.display.rstrip("/") not in seen]
-        return out[:MAX_RESULTS]
-
-    # 4) altrove: le frasi intere che iniziano come la riga scritta
+    # altrove: le frasi intere che iniziano come la riga scritta
     low = text_before_cursor.lower()
     return [Completion(c, -len(text_before_cursor), c.strip(), _("completion.command"))
             for c in commands() if c.startswith(low) and c != low]

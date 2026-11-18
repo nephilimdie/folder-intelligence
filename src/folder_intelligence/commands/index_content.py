@@ -4,6 +4,9 @@ from .. import vocab
 from .base import Command, CommandResult, Request
 
 
+ENRICH_NOW = 10   # fino a tanti file la comprensione con l'AI si fa subito
+
+
 class IndexCommand(Command):
     name = "index"
     group = "ricerca"
@@ -11,7 +14,8 @@ class IndexCommand(Command):
     examples = (N_("common.index_folder"), N_("index_content.analyze_content_files"))
     keywords = vocab.words("index.keywords")
     priority = 33
-    params = ("limit",)
+    params = ("limit", "deep")
+    param_docs = {"deep": "true — understand every file with the AI now (slow), instead of in the background"}
 
     def match(self, req: Request):
         if not req.has(*self.keywords):
@@ -22,6 +26,8 @@ class IndexCommand(Command):
             args["limit"] = int(m.group(1))
         if req.has(*vocab.words("index.fast")):
             args["fast"] = True
+        if req.has(*vocab.words("index.deep")):
+            args["deep"] = True
         return args
 
     async def run(self, ctx, intent: Intent) -> str:
@@ -45,7 +51,10 @@ class IndexCommand(Command):
 
         deep = None
         ai_ok = bool(ai) and await ai.is_available()
-        if ai_ok and not intent.args.get("fast"):
+        # la comprensione con l'AI costa secondi per file: subito solo se sono pochi o se lo chiedi,
+        # altrimenti continua da sola quando la chat è ferma o il Mac è inattivo
+        waiting = len(engine.pending_enrichment(scan.root))
+        if ai_ok and not intent.args.get("fast") and (intent.args.get("deep") or waiting <= ENRICH_NOW):
             ctx.status(_("index_content.understanding_contents_ai", model=engine.index_model or ai.model))
             deep = await engine.enrich(scan.root, progress=ctx.progress, cancel=ctx.cancel)
         pending = len(engine.pending_enrichment(scan.root))
@@ -54,7 +63,9 @@ class IndexCommand(Command):
                    new=fast.analyzed, s=f"{fast.seconds:.0f}")]
         if deep is not None:
             lines.append(_("index_content.understood_ai_files", n=deep.analyzed, s=f"{deep.seconds:.0f}"))
-        if pending:
+        if pending and deep is None and ai_ok:
+            lines.append(_("index_content.understanding_continues_later", n=pending))
+        elif pending:
             lines.append(_("index_content.files_are_still_waiting_ai_understanding", n=pending))
         if fast.skipped_fresh:
             lines.append(_("index_content.already_indexed_unchanged", n=fast.skipped_fresh))

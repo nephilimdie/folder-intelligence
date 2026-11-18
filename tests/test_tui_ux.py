@@ -148,6 +148,10 @@ def test_tab_completes_folders_before_accepting_a_history_suggestion(tmp_path):
     ui.input.buffer.text = "vai in Documenti_l"
     ui.input.buffer.cursor_position = len(ui.input.buffer.text)
     assert ui._has_completions()  # c'è una cartella: Tab la completa, il suggerimento aspetta
-    ui.input.buffer.text = "xyz qualcosa di nuovo"
+    for text in ("xyz qualcosa di nuovo", "cerca", "trov"):   # nessuna cartella: Tab accetta il suggerimento
+        ui.input.buffer.text = text
+        ui.input.buffer.cursor_position = len(text)
+        assert not ui._has_completions(), text
+    ui.input.buffer.text = "indicizza Documenti_l"   # anche senza "in": è l'inizio di una cartella vera
     ui.input.buffer.cursor_position = len(ui.input.buffer.text)
-    assert not ui._has_completions()  # niente da completare: Tab accetta il suggerimento
+    assert ui._has_completions()

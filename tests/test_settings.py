@@ -1,4 +1,5 @@
 import asyncio
+import time
 
 from folder_intelligence import background, settings
 from folder_intelligence.assistant import Assistant
@@ -217,6 +218,7 @@ def test_open_but_idle_chat_indexes_watched_folders(tmp_path, monkeypatch):
     worker.touch()  # hai scritto: niente lavoro finché la chat non resta ferma
     assert asyncio.run(worker.step()) == 0 and a.intelligence.index.get(folder.resolve() / "nuova.txt") is None
     worker.idle_seconds = 0
+    time.sleep(1.5)   # il registro delle modifiche di macOS (FSEvents) annota con un piccolo ritardo
     assert asyncio.run(worker.step()) == 1  # ferma di nuovo: il file nuovo viene letto e compreso
 
 

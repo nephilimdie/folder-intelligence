@@ -190,7 +190,10 @@ async def run_service(once: bool = False, ai=None) -> int:
             di = DocumentIntelligence(ai, index=index)
             # 1) cartelle scelte nelle impostazioni: file nuovi o modificati (anche dal Finder)
             #    diventano subito cercabili; i file cancellati escono dall'indice
-            new = await _refresh_watched(di, stop)
+            from .watching import ChangeTracker
+
+            report = await ChangeTracker(di).catch_up(stop)   # modifiche dal registro di macOS
+            new = report.updated + (await _refresh_watched(di, stop) if report.first_run else 0)
             if new:
                 _log(f"cartelle sorvegliate: {new} file nuovi o modificati resi cercabili")
                 _event("scanned", new)

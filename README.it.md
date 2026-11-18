@@ -168,6 +168,20 @@ DOC_19884, scan0001, "ChatGPT Image …") in base al contenuto capito: "2025-02-
 solo se il contenuto è stato capito davvero (le foto senza testo restano come sono). "rinomina questi risultati", "rinomina tutti i file in Downloads". I file
 restano nella loro cartella; anteprima vecchio → nuovo, conferma e "annulla l'ultima operazione".
 
+**Modifiche ad app chiusa.** macOS tiene un registro delle modifiche ai file (FSEvents) anche quando l'app non
+è aperta. L'app vi salva un segnalibro (cifrato, `watch.enc`); all'avvio chiede "cosa è cambiato da allora"
+nelle cartelle sorvegliate e in quelle con file indicizzati, legge i file nuovi o modificati (passo veloce) e
+toglie quelli cancellati, poi lo dice con una riga. Mentre è aperta (e nel servizio in background) ricontrolla
+il registro ogni minuto. Una cartella appena sorvegliata viene letta per intero una volta; se macOS ha perso
+una parte della storia, la cartella viene ricontrollata con il solito confronto per dimensione e data.
+
+**Completamento delle cartelle (Tab).** Tab completa i nomi delle cartelle che l'app conosce (sorvegliate,
+standard, con file indicizzati, dentro quella di lavoro) e, all'avvio, quelle trovate scansionando in background
+i nomi delle cartelle della home (mai i file; 4 livelli di default, saltando cartelle nascoste, ~/Library,
+pacchetti delle app e cartelle di codice; solo in memoria). Ricerca per prefisso con un trie, errori di
+battitura tollerati dopo "in"/"cartella" (Levenshtein), prima le cartelle più usate. Impostazioni → *Cartelle
+della home nel completamento*. Una cartella scritta solo per nome ("la cartella Private") si trova allo stesso modo.
+
 **Dove cerca**: la ricerca guarda **ovunque** per default (tutte le cartelle indicizzate + Spotlight nella
 home, non dentro ~/Library); se nomini una cartella ("… in Documenti") cerca solo lì. "Mi chiamo …" viene ricordato come proprietario dei file: il tuo nome non fa da filtro nelle ricerche (è in quasi tutti i tuoi documenti). Le domande di seguito come "è un'immagine o un pdf?" filtrano gli ultimi risultati.
 
@@ -357,8 +371,11 @@ gli estrattori locali.
   altre cartelle indicizzate e lo dicono.
 - **Indicizzazione in due tempi.** `indicizza` fa prima un **passo veloce** su tutti i file (testo,
   OCR, embedding: ~0,1 s a file, es. 711 documenti in 76 s) e annuncia subito "ricerca pronta"; poi la
-  **comprensione con l'AI** (riassunti con `qwen2.5:7b`, `FI_INDEX_MODEL`; immagini col modello visivo)
-  continua sui file già cercabili. `indicizza veloce` salta il secondo passo. `--index-limit N` limita i file.
+  **comprensione con l'AI** (riassunti con `qwen2.5:7b`, `FI_INDEX_MODEL`; immagini col modello visivo;
+  secondi per file) si fa subito solo fino a 10 file o con `indicizza in profondità`; altrimenti continua da
+  sola quando la chat è ferma o il Mac è inattivo. `indicizza veloce` la salta. `--index-limit N` limita i
+  file. I file non cambiati (stessa dimensione e data) non vengono mai riletti, e quelli spostati o
+  rinominati nel Finder conservano la loro analisi.
 - I file che non sono documenti non vengono mai letti: librerie e backup di app (backup della Rubrica
   `.abbu`, librerie Foto/Lightroom…) sono trattati come pacchetti; schede contatto, file di lock e
   frammenti interni con nomi-identificativo sono saltati.

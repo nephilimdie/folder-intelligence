@@ -452,6 +452,7 @@ index_content:
   still_analyze_repeat_index_continue_most: '  {n} ancora da analizzare: ripeti ''indicizza'' per continuare (massimo {limit} per volta).'
   system_app_files_skipped_not_documents: '  {n} file di sistema o di app saltati (non sono documenti).'
   understanding_contents_ai: Comprendo i contenuti con l'AI ({model}) …
+  understanding_continues_later: '  L''AI capirà i {n} file (riassunti, foto) da sola, quando la chat è ferma o il Mac è inattivo: puoi già cercarli. Per farlo subito: ''indicizza in profondità'' (lento, secondi per file).'
   understood_ai_files: '🧠 Compresi con l''AI: {n} file in {s}s.'
 intelligence:
   icloud_only_download_analyze: '{name} è solo su iCloud: scaricalo per analizzarlo'
@@ -678,6 +679,8 @@ settings_models:
   chat_model: Modello della chat
   describe_photos_ai: Descrivi le foto con l'AI
   face_animal_recognition: Riconoscimento volti e animali
+  home_folders: Cartelle della home nel completamento
+  home_folders_on: ● sì, {depth} livelli
   local_model: modello locale ({model})
   model_documents: Modello per i documenti
   model_photos: Modello per le foto
@@ -824,6 +827,7 @@ tui:
   cancel: annulla
   change: cambia
   change_value: cambia il valore
+  changes_while_closed: '🔄 Cartelle aggiornate con le modifiche fatte mentre l''app era chiusa: {updated} file letti, {removed} tolti dall''indice.'
   chat: chat
   choose: scegli
   classifying: 🤖 classifico

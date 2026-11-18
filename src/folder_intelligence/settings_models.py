@@ -26,6 +26,18 @@ def toggle_faces(page: "SettingsPage") -> None:
                     else _("settings_models.off_names_already_given_stay_until"))
 
 
+def toggle_home_folders(page: "SettingsPage") -> None:
+    """Spenta → livelli 3 → 4 → 5 → spenta."""
+    s = settings.load()
+    if not s.home_folders:
+        settings.update(home_folders=True, home_folders_depth=settings.HOME_DEPTH_CHOICES[0])
+    elif s.home_folders_depth == settings.HOME_DEPTH_CHOICES[-1]:
+        settings.update(home_folders=False)
+    else:
+        settings.update(home_folders_depth=_next(settings.HOME_DEPTH_CHOICES, s.home_folders_depth))
+    page.message = _(RESTART)
+
+
 def toggle_descriptions(page: "SettingsPage") -> None:
     on = not settings.load().describe_photos
     settings.update(describe_photos=on)
@@ -58,6 +70,9 @@ def model_rows(page: "SettingsPage") -> list[dict[str, Any]]:
         {"kind": "choice", "label": _("settings_models.model_documents"), "value": s.document_model,
          "act": lambda: change(document_model=_next(settings.DOCUMENT_MODEL_CHOICES, s.document_model))},
         {"kind": "choice", "label": _("settings_models.search_meaning"), "value": s.embed_model, "act": change_embed},
+        {"kind": "choice", "label": _("settings_models.home_folders"),
+         "value": _("settings_models.home_folders_on", depth=s.home_folders_depth) if s.home_folders
+         else _("settings_models.off"), "act": lambda: toggle_home_folders(page)},
         {"kind": "choice", "label": _("settings_models.describe_photos_ai"),
          "value": _("settings_models.yes_slow_10_per_photo") if s.describe_photos else _("settings_models.no_scene_people_faces_fast"),
          "act": lambda: toggle_descriptions(page)},
