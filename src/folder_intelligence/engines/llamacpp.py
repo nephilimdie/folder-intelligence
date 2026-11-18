@@ -328,6 +328,13 @@ class LlamaCppEngine(EngineStrategy):
 
         return parse_json(await self._run(model or self.model, False, call))
 
+    async def prefill(self, system: str, model: str | None = None) -> None:
+        """Modello in memoria e istruzioni già lette: la richiesta vera riusa questo inizio (stessi token).
+        Se il modello è già pronto con queste istruzioni costa una frazione di secondo."""
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": ""}]
+        await self._run(model or self.model, False,
+                        lambda llm: llm.create_chat_completion(messages=messages, max_tokens=1, temperature=0))
+
     async def chat(self, messages: list[dict[str, str]], model: str | None = None) -> str:
         def call(llm) -> str:
             out = llm.create_chat_completion(messages=self._fit(llm, messages), temperature=0.2,

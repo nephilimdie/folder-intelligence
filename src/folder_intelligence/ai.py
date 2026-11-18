@@ -133,6 +133,9 @@ class AIEngine:
                             model: str | None = None) -> dict[str, Any]:
         return await self._text_for(model).generate_json(prompt, system=system, schema=schema, model=model)
 
+    async def prefill(self, system: str, model: str | None = None) -> None:
+        await self._text_for(model).prefill(system, model=model)
+
     async def chat(self, messages: list[dict[str, str]], model: str | None = None) -> str:
         return await self._text_for(model).chat(messages, model=model)
 

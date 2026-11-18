@@ -169,16 +169,20 @@ class Router:
         plan = self.validate(data, rules, text)
         return done(plan)
 
+    _warming = False
+
     async def warm_up(self) -> None:
         """Carica il modello e legge le istruzioni fisse in anticipo (all'apertura della chat):
         la prima richiesta non aspetta il caricamento (~20 s) e le successive riusano le istruzioni lette."""
-        if self.mode == "rules" or not await self._ai_ready():
+        if self._warming or self.mode == "rules" or not await self._ai_ready():
             return
+        self._warming = True
         try:
-            await self.ai.generate_json("Request: ok", system=self.system_prompt(), schema=self.schema(),
-                                        model=self.model)
+            await self.ai.prefill(self.system_prompt(), model=self.model)
         except Exception:
             pass  # la prima richiesta lo caricherà come prima
+        finally:
+            self._warming = False
 
     async def _ai_ready(self) -> bool:
         try:

@@ -277,7 +277,7 @@ class ChatTUI:
         self.idle_indexer = IdleIndexer(assistant, busy=lambda: bool(self.jobs.active() or self.confirms),
                                         on_change=self._on_idle_change,
                                         on_message=lambda msg: self.write(msg, "info"))
-        self.input.buffer.on_text_changed += lambda _b: self.idle_indexer.touch()
+        self.input.buffer.on_text_changed += lambda _b: self._typing()
         self._bg_cache: tuple[float, FormattedText] | None = None
         self.bg_window = Window(FormattedTextControl(self._render_background), wrap_lines=False,
                                 height=lambda: D.exact(self._content_height(self._render_background, 10)))
@@ -622,6 +622,17 @@ class ChatTUI:
         self.input.buffer.cursor_position = len(text)
         self.app.layout.focus(self.input)
         self._invalidate()
+
+    def _typing(self) -> None:
+        """Stai scrivendo: il lavoro in background si ferma e, alla prima lettera, il modello che capisce
+        le frasi si prepara (se nel frattempo era stato scaricato lo ricarica mentre finisci di scrivere)."""
+        self.idle_indexer.touch()
+        text = self.input.buffer.text
+        if len(text) == 1 and not text.startswith("/"):
+            try:
+                asyncio.get_running_loop().create_task(self.assistant.router.warm_up())
+            except RuntimeError:
+                pass  # nessun ciclo attivo (test): niente da preparare
 
     async def _scan_home_folders(self) -> None:
         """All'avvio (se attivo nelle impostazioni): le cartelle della home entrano nel completamento."""

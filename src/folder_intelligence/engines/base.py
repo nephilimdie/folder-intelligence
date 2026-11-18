@@ -96,6 +96,9 @@ class EngineStrategy(ABC):
                             model: str | None = None) -> dict[str, Any]:
         raise EngineUnsupported(_("base.text_generation_not_supported", engine=self.name))
 
+    async def prefill(self, system: str, model: str | None = None) -> None:
+        """Carica il modello e legge in anticipo le istruzioni fisse (dove il motore lo permette)."""
+
     async def chat(self, messages: list[dict[str, str]], model: str | None = None) -> str:
         raise EngineUnsupported(_("base.chat_not_supported", engine=self.name))
 
