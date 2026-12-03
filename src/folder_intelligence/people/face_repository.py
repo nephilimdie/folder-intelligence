@@ -35,6 +35,9 @@ class FaceRepository:
         self.index = index
         with self.index.conn() as c:
             c.executescript(_SCHEMA)
+            columns = {r["name"] for r in c.execute("PRAGMA table_info(people)").fetchall()}
+            if "portrait" not in columns:   # il volto scelto come foto di riferimento (indici più vecchi)
+                c.execute("ALTER TABLE people ADD COLUMN portrait INTEGER")
 
     # ------------------------------------------------------------ scrittura
     def save_photo(self, path: str, facts: PhotoFacts, faces: list[DetectedFace] | tuple,
@@ -115,12 +118,47 @@ class FaceRepository:
                              "ORDER BY json_extract(f.box, '$[2]') DESC LIMIT ?", (group, limit)).fetchall()
         return [(r["path"], json.loads(r["box"])) for r in rows]
 
-    def person_samples(self, person: int, limit: int = 1) -> list[tuple[str, list[float]]]:
-        """(foto, rettangolo) dei volti più grandi di una persona con nome: il suo ritratto."""
+    def person_faces(self, person: int, limit: int = 12) -> list[tuple[int, str, list[float]]]:
+        """(volto, foto, rettangolo): prima quello scelto come foto di riferimento, poi i più grandi."""
         with self.index.conn() as c:
-            rows = c.execute("SELECT d.path, f.box FROM faces f JOIN docs d ON d.id = f.doc WHERE f.person = ? "
-                             "ORDER BY json_extract(f.box, '$[2]') DESC LIMIT ?", (person, limit)).fetchall()
-        return [(r["path"], json.loads(r["box"])) for r in rows]
+            rows = c.execute("SELECT f.id, d.path, f.box FROM faces f JOIN docs d ON d.id = f.doc "
+                             "LEFT JOIN people p ON p.id = f.person WHERE f.person = ? "
+                             "ORDER BY f.id = p.portrait DESC, json_extract(f.box, '$[2]') DESC LIMIT ?",
+                             (person, limit)).fetchall()
+        return [(r["id"], r["path"], json.loads(r["box"])) for r in rows]
+
+    def person_samples(self, person: int, limit: int = 1) -> list[tuple[str, list[float]]]:
+        """(foto, rettangolo) del ritratto di una persona: il volto scelto, altrimenti il più grande."""
+        return [(path, box) for _id, path, box in self.person_faces(person, limit)]
+
+    def set_portrait(self, person: int, face: int) -> bool:
+        """Sceglie la foto di riferimento tra i volti della persona."""
+        with self.index.conn() as c:
+            mine = c.execute("SELECT 1 FROM faces WHERE id = ? AND person = ?", (face, person)).fetchone()
+            if mine:
+                c.execute("UPDATE people SET portrait = ? WHERE id = ?", (face, person))
+        return bool(mine)
+
+    def remove_from_person(self, person: int, path: str) -> int:
+        """"Non è lui/lei": i volti di quella persona in quella foto perdono il nome e vanno in un gruppo
+        tutto loro, così il prossimo raggruppamento non li rimette con lei. Restituisce quanti."""
+        with self.index.conn() as c:
+            faces = [r["id"] for r in c.execute(
+                "SELECT f.id FROM faces f JOIN docs d ON d.id = f.doc WHERE f.person = ? AND d.path = ?",
+                (person, path)).fetchall()]
+            group = c.execute("SELECT COALESCE(MAX(cluster), 0) + 1 g FROM faces").fetchone()["g"]
+            for i, face in enumerate(faces):
+                c.execute("UPDATE faces SET person = NULL, cluster = ? WHERE id = ?", (group + i, face))
+            c.execute("UPDATE people SET portrait = NULL WHERE id = ? AND portrait IN (%s)"
+                      % ",".join("?" * len(faces)), (person, *faces)) if faces else None
+        return len(faces)
+
+    def link_contact(self, person: int, contact: str | None, name: str | None = None) -> None:
+        """Collega (o scollega) la persona a un contatto del Mac; il nome del contatto diventa il suo."""
+        with self.index.conn() as c:
+            c.execute("UPDATE people SET contact = ? WHERE id = ?", (contact, person))
+            if name and not c.execute("SELECT 1 FROM people WHERE name = ? AND id != ?", (name, person)).fetchone():
+                c.execute("UPDATE people SET name = ? WHERE id = ?", (name, person))
 
     def photos_of(self, person_ids: list[int] | None = None, group: int | None = None) -> list[str]:
         """Foto in cui ci sono TUTTE le persone indicate (o il gruppo)."""

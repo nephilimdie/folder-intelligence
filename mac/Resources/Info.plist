@@ -16,6 +16,7 @@
     <key>LSUIElement</key><true/>
     <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
     <key>NSHumanReadableCopyright</key><string>Local build. Everything stays on this Mac.</string>
+    <key>NSContactsUsageDescription</key><string>To link the people recognised in your photos to your contacts. Nothing leaves this Mac.</string>
     <key>FIEngineCommand</key><string>__ENGINE__</string>
     <key>NSServices</key>
     <array>

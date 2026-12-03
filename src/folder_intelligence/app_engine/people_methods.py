@@ -21,7 +21,8 @@ class PeopleMethods:
     def methods(self) -> dict[str, Method]:
         return {"people": self.people, "people_enable": self.enable, "people_name": self.name,
                 "people_photos": self.photos, "people_forget": self.forget, "face": self.face,
-                "people_analyze": self.analyze}
+                "people_analyze": self.analyze, "people_faces": self.faces, "people_portrait": self.portrait,
+                "people_link": self.link, "people_remove": self.remove}
 
     @property
     def service(self):
@@ -72,11 +73,41 @@ class PeopleMethods:
         return CommandResult(_("app.people_analyzed", n=done), {"people_analyzed": done})
 
     async def name(self, params: dict[str, Any]) -> dict[str, Any]:
-        named = self.service.name_group(int(params.get("group", -1)), str(params.get("name", "")).strip())
+        named = self.service.name_group(int(params.get("group", -1)), str(params.get("name", "")).strip(),
+                                        params.get("contact") or None)
         if named is None or not str(params.get("name", "")).strip():
             raise ValueError("unknown group or empty name")
         person, linked = named
         return {"person": {"id": person.id, "name": person.name}, "contact": linked}
+
+    async def faces(self, params: dict[str, Any]) -> dict[str, Any]:
+        """I volti più nitidi di una persona, per scegliere la foto di riferimento."""
+        from ..threads import run_blocking
+
+        found = self.service.repository.person_faces(int(params.get("person", -1)), 12)
+        crops = [await run_blocking(self._portrait, (path, box)) for _face, path, box in found]
+        return {"faces": [{"face": face, "jpeg": jpeg} for (face, _p, _b), jpeg in zip(found, crops) if jpeg]}
+
+    async def portrait(self, params: dict[str, Any]) -> dict[str, Any]:
+        ok = self.service.repository.set_portrait(int(params.get("person", -1)), int(params.get("face", -1)))
+        if not ok:
+            raise ValueError("not a face of this person")
+        return {"ok": True}
+
+    async def remove(self, params: dict[str, Any]) -> dict[str, Any]:
+        """L'algoritmo ha sbagliato: in questa foto non c'è questa persona."""
+        removed = self.service.repository.remove_from_person(int(params.get("person", -1)), str(params.get("path", "")))
+        return {"removed": removed}
+
+    async def link(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Collega la persona al contatto scelto nell'app (o lo scollega con contact vuoto)."""
+        from ..people import name_cache
+
+        name = str(params.get("name") or "").strip() or None
+        self.service.repository.link_contact(int(params.get("person", -1)), params.get("contact") or None, name)
+        if name:
+            name_cache.remember([name])
+        return await self.people({})
 
     async def photos(self, params: dict[str, Any]) -> dict[str, Any]:
         from ..results import ResultSet

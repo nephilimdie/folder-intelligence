@@ -22,15 +22,20 @@ final class PhotosStore: ObservableObject {
     @Published private(set) var pending = 0
     @Published private(set) var people: [PersonItem] = []
     @Published private(set) var groups: [FaceGroupItem] = []
-    @Published private(set) var portraits: [String: NSImage] = [:]
-    @Published private(set) var shownPerson: PersonItem?
-    @Published private(set) var personPhotos: [FileHit] = []
+    @Published var portraits: [String: NSImage] = [:]
+    @Published var shownPerson: PersonItem?
+    @Published var personPhotos: [FileHit] = []
     @Published private(set) var background: BackgroundWork?
     @Published private(set) var waitingReason = ""
     @Published private(set) var analysisJob: String?
     @Published private(set) var analysis: EngineJob.Progress?
+    // a person's page: contacts to link, faces to choose the reference photo from
+    @Published var contacts: [ContactItem] = []
+    @Published var contactsDenied = false
+    @Published var personFaces: [(face: Int, image: NSImage)] = []
+    let contactsBook = ContactsBook()
 
-    private let engine: SearchStore
+    let engine: SearchStore
     private var pasted: URL?
     private var subscriptions = Set<AnyCancellable>()
 
@@ -171,10 +176,13 @@ final class PhotosStore: ObservableObject {
         }
     }
 
-    func name(_ group: FaceGroupItem, _ name: String) {
-        let trimmed = name.trimmingCharacters(in: .whitespaces)
+    /// Names a face; with a contact chosen from the suggestions, the person is linked to it.
+    func name(_ group: FaceGroupItem, _ name: String, contact: ContactItem? = nil) {
+        let trimmed = (contact?.name ?? name).trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return }
-        engine.request("people_name", ["group": group.id, "name": trimmed]) { [weak self] _ in
+        var params: [String: Any] = ["group": group.id, "name": trimmed]
+        if let contact { params["contact"] = contact.id }
+        engine.request("people_name", params) { [weak self] _ in
             self?.refreshPeople()
         }
     }

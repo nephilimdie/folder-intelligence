@@ -70,12 +70,16 @@ class PeopleService:
     def groups_to_name(self, limit: int = 8) -> list[FaceGroup]:
         return [g for g in self.repository.groups(unnamed_only=True, limit=limit) if g.photos >= MIN_GROUP_PHOTOS]
 
-    def name_group(self, group_id: int, name: str) -> tuple[Person, bool] | None:
-        """Dà un nome al gruppo; per le persone cerca il contatto del Mac. (persona, collegata ai Contatti)."""
+    def name_group(self, group_id: int, name: str, contact_id: str | None = None) -> tuple[Person, bool] | None:
+        """Dà un nome al gruppo; per le persone cerca il contatto del Mac (o usa quello scelto nell'app).
+        (persona, collegata ai Contatti)"""
         group = self.repository.group(group_id)
         if group is None:
             return None
-        contact = None if group.kind.is_pet else self.contacts.match(name)
+        if contact_id:   # scelto nell'app, che ha il permesso dei Contatti
+            contact = (name.strip(), contact_id)
+        else:
+            contact = None if group.kind.is_pet else self.contacts.match(name)
         person = self.repository.name_group(group_id, contact[0] if contact else name.strip(), group.kind,
                                             contact[1] if contact else None)
         name_cache.remember([person.name, name])

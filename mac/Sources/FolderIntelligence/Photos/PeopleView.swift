@@ -111,22 +111,15 @@ struct PeopleView: View {
 
     private func photos(of person: PersonItem) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 14) {
-                Button { store.show(nil) } label: { Label(String(localized: "People"), systemImage: "chevron.left") }
-                    .buttonStyle(.borderless)
-                PortraitView(store: store, person: person.id, size: 44)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(person.name).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
-                    Text(String(localized: "\(person.photos) photos"))
-                        .font(.system(size: 11.5, design: .monospaced)).foregroundStyle(Palette.muted)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
+            PersonHeader(store: store, person: person)
+            Text(String(localized: "Choose a photo and use “Not \(person.name)” if it was recognised by mistake."))
+                .font(.system(size: 12))
+                .foregroundStyle(Palette.muted)
+                .padding(.horizontal, 20)
             PhotoGrid(files: store.personPhotos, preview: preview, findPhoto: { file in
                 store.tab = .search
                 store.load(file.url)
-            })
+            }, remove: (String(localized: "Not \(person.name)"), { store.remove($0, from: person) }))
         }
     }
 }

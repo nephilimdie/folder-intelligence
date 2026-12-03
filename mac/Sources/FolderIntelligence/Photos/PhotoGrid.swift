@@ -6,6 +6,8 @@ struct PhotoGrid: View {
     let files: [FileHit]
     let preview: ([FileHit], Int) -> Void
     var findPhoto: ((FileHit) -> Void)?
+    /// On a person's photos: "Not <name>" takes the photo off them.
+    var remove: (label: String, action: (FileHit) -> Void)?
 
     @State private var selection: Int?
 
@@ -76,6 +78,23 @@ struct PhotoGrid: View {
         .onDrag { NSItemProvider(contentsOf: file.url) ?? NSItemProvider() }
         .contextMenu {
             FileMenu(hit: file, open: { FileActions.open(file) }, preview: { preview(files, index) }, findPhoto: findPhoto)
+            if let remove {
+                Divider()
+                Button(remove.label) { remove.action(file) }
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if let remove, chosen {
+                Button { remove.action(file) } label: {
+                    Label(remove.label, systemImage: "person.crop.circle.badge.xmark")
+                        .font(.system(size: 11, weight: .medium))
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(.regularMaterial, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .padding(12)
+            }
         }
         .help(file.path)
         .accessibilityElement(children: .combine)

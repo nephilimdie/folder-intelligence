@@ -145,3 +145,40 @@ def test_face_box_from_opencv_numbers_can_be_saved():
 
     box = FaceBox(*(np.float32(v) for v in (0.1, 0.2, 0.3, 0.4)))
     assert json.loads(json.dumps(box.to_list())) == [0.1, 0.2, 0.3, 0.4]
+
+
+def test_reference_photo_and_contact_link(tmp_path):
+    """La foto di riferimento si sceglie tra i volti della persona; il contatto scelto nell'app vale."""
+    from folder_intelligence.index import Index
+    from folder_intelligence.people.face_repository import FaceRepository
+
+    index = Index(tmp_path / "i.db.enc")
+    repo = FaceRepository(index)
+    with index.conn() as c:
+        for i in (1, 2):
+            c.execute("INSERT INTO docs(id, path, name, ext) VALUES (?, ?, ?, '.jpg')", (i, f"/f/{i}.jpg", f"{i}.jpg"))
+            c.execute("INSERT INTO faces(id, doc, kind, box, cluster) VALUES (?, ?, 'person', ?, 7)",
+                      (i, i, "[0.1, 0.1, %s, 0.2]" % (0.4 if i == 1 else 0.2)))
+    person = repo.name_group(7, "Marco", SubjectKind.PERSON)
+    assert [f for f, _p, _b in repo.person_faces(person.id)] == [1, 2]        # il volto più grande
+    assert repo.set_portrait(person.id, 2) and not repo.set_portrait(person.id, 99)
+    assert repo.person_faces(person.id)[0][0] == 2                            # ora quello scelto
+    repo.link_contact(person.id, "ABC-123", "Marco Rossi")
+    assert [(p.name, p.contact) for p in repo.people()] == [("Marco Rossi", "ABC-123")]
+
+
+def test_a_wrong_photo_leaves_the_person_and_does_not_come_back(tmp_path):
+    from folder_intelligence.index import Index
+    from folder_intelligence.people.face_clusterer import FaceClusterer
+    from folder_intelligence.people.face_repository import FaceRepository
+
+    index = Index(tmp_path / "i.db.enc")
+    repo = FaceRepository(index)
+    with index.conn() as c:
+        for i in (1, 2, 3):
+            c.execute("INSERT INTO docs(id, path, name, ext) VALUES (?, ?, ?, '.jpg')", (i, f"/f/{i}.jpg", f"{i}.jpg"))
+            c.execute("INSERT INTO faces(id, doc, kind, box, cluster) VALUES (?, ?, 'person', '[0,0,0.2,0.2]', 7)", (i, i))
+    person = repo.name_group(7, "Marco", SubjectKind.PERSON)
+    assert repo.remove_from_person(person.id, "/f/2.jpg") == 1
+    FaceClusterer(repo).run()
+    assert sorted(repo.photos_of([person.id])) == ["/f/1.jpg", "/f/3.jpg"]
