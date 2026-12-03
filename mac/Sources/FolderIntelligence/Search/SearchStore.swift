@@ -17,6 +17,8 @@ final class SearchStore: ObservableObject {
     @Published private(set) var notice: String?
     @Published private(set) var version = ""
     @Published private(set) var focusRequest = 0
+    @Published private(set) var chatModel = ""
+    @Published private(set) var modelChoices: [String] = []
 
     /// A request finished (job, seconds it took): the app may notify when the panel is closed.
     var onJobFinished: (EngineJob, Double) -> Void = { _, _ in }
@@ -36,6 +38,30 @@ final class SearchStore: ObservableObject {
     func stop() { engine.stop() }
     func restartEngine() { engine.restart() }
     func requestFocus() { focusRequest += 1 }
+
+    /// The model that understands requests (also used by the terminal chat), and the choices.
+    func loadModels() {
+        engine.request("models") { [weak self] result in
+            guard case .success(let reply) = result else { return }
+            self?.chatModel = reply["chat_model"] as? String ?? ""
+            self?.modelChoices = reply["choices"] as? [String] ?? []
+        }
+    }
+
+    /// Saves the choice, then restarts the engine so it loads the new model.
+    func setModel(_ model: String) {
+        guard model != chatModel else { return }
+        engine.request("set_model", ["model": model]) { [weak self] result in
+            guard let self, case .success = result else { return }
+            self.chatModel = model
+            self.engine.restart()
+        }
+    }
+
+    /// The panel opened: the engine loads the AI model while you type.
+    func warm() {
+        if isReady { engine.request("warm") }
+    }
 
     // MARK: - What the panel shows
 
@@ -81,8 +107,17 @@ final class SearchStore: ObservableObject {
         if query != question { query = question }
         quickWork?.cancel()
         selection = nil
-        engine.request("ask", ["text": question]) { [weak self] result in
-            guard let self, self.turn?.id == fresh.id else { return }
+        if isReady {
+            send(fresh)
+        } else {
+            turn?.progress = EngineJob.Progress(phase: nil, done: nil, total: nil, fraction: nil, message: statusText)
+        }
+    }
+
+    /// The question leaves for the engine; asked while it was starting or waiting, it leaves when ready.
+    private func send(_ asked: Turn) {
+        engine.request("ask", ["text": asked.question]) { [weak self] result in
+            guard let self, self.turn?.id == asked.id else { return }
             switch result {
             case .success(let reply): self.turn?.jobId = reply["job"] as? String
             case .failure(let error): self.fail(error.message)
@@ -131,6 +166,7 @@ final class SearchStore: ObservableObject {
         switch event {
         case "ready":
             version = body["version"] as? String ?? ""
+            loadModels()
         case "jobs":
             jobs = JSONBridge.decode([EngineJob].self, from: body["jobs"]) ?? jobs
             idlePhase = (body["idle"] as? [String: Any])?["phase"] as? String ?? ""
@@ -156,7 +192,17 @@ final class SearchStore: ObservableObject {
     private func statusChanged(_ status: EngineClient.Status) {
         self.status = status
         if status == .ready && !query.isEmpty { queryChanged() }   // text typed while it was starting
-        if status != .ready && status != .starting && isAnswering {
+        guard let turn, !turn.done else { return }
+        if turn.jobId == nil {   // asked before the engine was ready: it goes now, or keeps waiting
+            if status == .ready {
+                send(turn)
+            } else if case .failed = status {
+                fail(statusText)
+            } else {
+                self.turn?.progress = EngineJob.Progress(phase: nil, done: nil, total: nil, fraction: nil,
+                                                         message: statusText)
+            }
+        } else if status != .ready && status != .starting {
             fail(statusText)
         }
     }

@@ -50,8 +50,10 @@ class AskCommand(Command):
                 return CommandResult(answer or _("ask.cant_put_together_answer_ai_2"),
                                      {"question": question, "answer": answer, "file": target})
         scan = await ctx.get_scan(intent.path)
-        # cartella non indicizzata ma altre sì: rispondiamo con tutto l'indice invece di chiedere
-        everywhere = ctx.globally_indexed(scan.root)
+        # come "cerca": senza una cartella nominata si risponde con tutto l'indice (la cartella di
+        # lavoro non fa da confine); anche una cartella non indicizzata, se altre lo sono
+        anything = bool(ctx.intelligence.index.stats()["documents"])
+        everywhere = (intent.path is None and anything) or ctx.globally_indexed(scan.root)
         if not everywhere:
             question_text = await ctx.require_index(scan, lambda: self.run(ctx, intent), _("ask.answer"))
             if question_text:

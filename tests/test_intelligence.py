@@ -196,3 +196,27 @@ def test_index_question_can_be_declined_and_overview(docs):
         assert "5 file cercabili" in r and "file letti su" in r and "Categorie" in r
 
     run(flow())
+
+
+def test_a_question_without_a_folder_reads_every_indexed_folder(docs, tmp_path):
+    """Nell'app (e in chat) la cartella di lavoro non fa da confine: "di cosa parla il contratto?"
+    trova il contratto anche se sta in un'altra cartella indicizzata."""
+    other = tmp_path / "Altro"
+    other.mkdir()
+    (other / "appunti.txt").write_text("Appunti sparsi sulla spesa della settimana.")
+    a = Assistant(docs, memory=create_memory("inmemory"), use_ai=False)
+
+    async def flow():
+        await a.handle("indicizza la cartella")
+        await a.handle(f"indicizza la cartella {other}")   # ora la cartella di lavoro è Altro
+        r = await a.handle("quanto costa l'affitto?")
+        assert "contratto.docx" in r or "spese.xlsx" in r
+
+    run(flow())
+
+
+def test_expanded_keywords_accept_term_pairs():
+    from folder_intelligence.intelligence import _keywords
+
+    pairs = [{"term": "contratto", "equivalent": "contract"}, {"term": "Enel", "equivalent": "Enel"}, "bolletta"]
+    assert _keywords(pairs) == ["contratto", "contract", "Enel", "bolletta"]

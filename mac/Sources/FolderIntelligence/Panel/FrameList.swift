@@ -4,6 +4,8 @@ import SwiftUI
 struct FrameList: View {
     @ObservedObject var store: SearchStore
     let open: (FileHit) -> Void
+    let preview: () -> Void
+    var minHeight: CGFloat = 0
 
     private static let rowHeight: CGFloat = 64
     private static let maxHeight: CGFloat = 400
@@ -14,6 +16,10 @@ struct FrameList: View {
         return store.hits.filter { $0.hint == hint }.count == 1
     }
 
+    static func height(rows: Int, minHeight: CGFloat) -> CGFloat {
+        max(minHeight, min(CGFloat(rows) * rowHeight + 12, maxHeight))
+    }
+
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -21,7 +27,8 @@ struct FrameList: View {
                     ForEach(Array(store.hits.enumerated()), id: \.element.id) { index, hit in
                         FrameRow(hit: hit, number: index + 1, showsHint: telling(hit),
                                  selected: store.selection == index,
-                                 select: { store.selection = index }, open: { open(hit) })
+                                 select: { store.selection = index }, open: { open(hit) },
+                                 preview: { store.selection = index; preview() })
                             .frame(height: Self.rowHeight)
                             .id(index)
                     }
@@ -29,7 +36,7 @@ struct FrameList: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
             }
-            .frame(height: min(CGFloat(store.hits.count) * Self.rowHeight + 12, Self.maxHeight))
+            .frame(height: Self.height(rows: store.hits.count, minHeight: minHeight))
             .onChange(of: store.selection) { _, selection in
                 guard let selection else { return }
                 withAnimation(.easeOut(duration: 0.15)) { proxy.scrollTo(selection) }

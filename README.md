@@ -18,7 +18,8 @@ Local AI (optional, recommended):
 
 ```bash
 pip install llama-cpp-python # in-app engine for text and search (see "AI engines")
-ollama pull qwen2.5:14b      # download the models (llama.cpp reuses the same files)
+ollama pull gemma4:e4b       # the model that understands requests (alternatives: qwen3.5:4b, qwen2.5:14b)
+ollama pull qwen2.5:7b       # summaries while indexing (llama.cpp reuses the same files)
 ollama pull bge-m3
 ollama pull qwen3.5:9b       # images: needs `ollama serve` running
 ```
@@ -27,7 +28,7 @@ Models used (all optional, configurable with `--model`, `--vision-model`, `--emb
 
 | Role | Default | Used for |
 |---|---|---|
-| text | `qwen2.5:14b` | category, description, tags, answers to questions, request router |
+| text | `gemma4:e4b` (via Ollama) | answers to questions, request router; changeable in Settings |
 | vision | `qwen3.5:9b` | describing photos, screenshots, scans, video frames |
 | embeddings | `bge-m3` | search by meaning (multilingual) |
 
@@ -142,7 +143,7 @@ group 4?", you answer "group 4 is Marco Rossi" and the name is matched to your M
 for permission). Then: "photos of Marco", "photos with Marco and Giulia", "show me group 2" (faces in Quick
 Look). Face prints and names stay in the encrypted index; "delete face data" removes them all.
 
-**The model interprets every request.** Each sentence goes to the AI router (qwen2.5:14b by default) with
+**The model interprets every request.** Each sentence goes to the AI router (gemma4:e4b by default) with
 the conversation context: the active search and its first results, the other result boxes, the last
 answer, a pending yes/no question, your name. So follow-ups ("one that is recent?", "is it a pdf?", "only
 those above 100 €") continue the active search, and a new subject ("and the passport?") starts a new one;
@@ -150,7 +151,8 @@ if the model picks a filter but the sentence contains none, it becomes a new sea
 used for yes/no/exit/help and as a fallback when the AI is not available. Actions on your files or data
 (Finder tags, saved searches, face recognition, names) proposed by the model always ask first: "I'll put
 the Finder tag «X» on 6 files… Go ahead? (yes/no)". Measured on real sentences with context: 18/18, and
-9/10 on unseen sentences (qwen2.5:14b, ~1.5 s per sentence; qwen3.5:9b 8/10, ~1.9 s).
+9/10 on unseen sentences. On 40 real sentences (8 following an active search): gemma4:e4b 40/40 in ~0.3 s,
+qwen2.5:14b 40/40 in ~1.7 s, qwen3.5:4b 38/40 in ~0.7 s with half the memory.
 
 **Duplicates everywhere.** "find duplicates" compares Downloads, Desktop, Documents, iCloud Drive (downloaded
 files), the watched folders and the working folder together, so a PDF saved both in Downloads and Documents

@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import faulthandler
+import signal
 
 from .channel import Channel
 from .engine_server import EngineServer
@@ -17,6 +19,8 @@ __all__ = ["Channel", "EngineServer", "JobView", "run"]
 
 def run(args: argparse.Namespace) -> int:
     channel = Channel.take_stdout()   # prima di tutto: niente stampe sul canale del protocollo
+    # `kill -USR1 <pid>` scrive nel registro dell'app dove si trova il motore (se sembra fermo)
+    faulthandler.register(signal.SIGUSR1, all_threads=True)
     from ..locks import IndexLock
 
     # un solo processo scrive l'indice cifrato: se la chat nel terminale è aperta, l'app aspetta

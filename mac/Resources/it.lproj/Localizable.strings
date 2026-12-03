@@ -50,3 +50,10 @@
 "space" = "spazio";
 "Searching…" = "Cerco…";
 "No frames for “%@” · ↵ asks the assistant" = "Nessun fotogramma per «%@» · ↵ chiede all'assistente";
+"Quick Look (space)" = "Anteprima (spazio)";
+"AI model" = "Modello AI";
+"Understands requests" = "Capisce le richieste";
+"Loaded when you open the search, freed after 3 idle minutes. The terminal chat uses the same choice." = "Si carica quando apri la ricerca e si libera dopo 3 minuti di inattività. La chat nel terminale usa la stessa scelta.";
+"Light · Qwen 3.5 4B · about 4 GB" = "Leggero · Qwen 3.5 4B · circa 4 GB";
+"Recommended · Gemma 4 E4B · fast, about 9 GB" = "Consigliato · Gemma 4 E4B · veloce, circa 9 GB";
+"Accurate but slow · Qwen 2.5 14B · about 9 GB" = "Accurato ma lento · Qwen 2.5 14B · circa 9 GB";

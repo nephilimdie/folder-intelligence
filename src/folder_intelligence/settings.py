@@ -25,7 +25,9 @@ LOAD_CHOICES = ("low", "medium", "any")     # quanto deve essere "libero" il Mac
 LANG_CHOICES = ("auto", "it", "en")
 MCP_CHOICES = ("sealed", "summary", "off")
 INDEX_MODEL_CHOICES = ("qwen2.5:7b", "qwen3.5:9b", "qwen2.5:14b")
-CHAT_MODEL_CHOICES = ("qwen2.5:14b", "qwen3.5:9b")
+# misurati sulle frasi del router (40, con seguiti): gemma4:e4b 40/40 e ~6× più veloce del 14b ·
+# qwen3.5:4b 38/40 con metà memoria · qwen2.5:14b 40/40 ma lento (qwen3.5:9b 35/40: escluso)
+CHAT_MODEL_CHOICES = ("gemma4:e4b", "qwen3.5:4b", "qwen2.5:14b")
 VISION_MODEL_CHOICES = ("qwen3.5:9b", "qwen3-vl:8b")
 DOCUMENT_MODEL_CHOICES = ("qwen3-vl:8b", "qwen3.5:9b")
 OCR_ENGINE_CHOICES = ("auto", "apple", "tesseract", "model")
@@ -44,7 +46,7 @@ class Settings:
     max_system_load: str = "low"           # "low": il Mac non sta facendo altro; "medium"; "any"
     # AI e integrazioni
     index_model: str = "qwen2.5:7b"
-    chat_model: str = "qwen2.5:14b"        # chat, domande e router dei comandi
+    chat_model: str = "gemma4:e4b"         # chat, domande e router dei comandi
     vision_model: str = "qwen3.5:9b"       # foto
     document_model: str = "qwen3-vl:8b"    # documenti fotografati/scansionati (se installato)
     ocr_engine: str = "auto"               # auto = Apple Vision, riserva Tesseract
@@ -126,7 +128,7 @@ def validate(s: Settings) -> None:
         s.home_folders_depth = 4
     if s.ocr_engine not in OCR_ENGINE_CHOICES:
         s.ocr_engine = "auto"
-    for name, default in (("chat_model", "qwen2.5:14b"), ("vision_model", "qwen3.5:9b"),
+    for name, default in (("chat_model", "gemma4:e4b"), ("vision_model", "qwen3.5:9b"),
                           ("document_model", "qwen3-vl:8b"), ("ocr_model", "glm-ocr"), ("embed_model", "bge-m3")):
         setattr(s, name, str(getattr(s, name) or default).strip())
     if s.results_destination not in DESTINATION_CHOICES:

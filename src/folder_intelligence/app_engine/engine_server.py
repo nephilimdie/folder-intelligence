@@ -5,7 +5,8 @@ Risposta   {"id": 1, "result": {...}}  oppure  {"id": 1, "error": {"message": ".
 Eventi     {"event": "jobs", ...} avanzamento · {"event": "job_done", "job": {...}} risposta completa
            · {"event": "notice", "text": ...} messaggi intermedi · {"event": "ready", ...} all'avvio
 
-Metodi: hello, ask, answer (sì/no a una domanda in sospeso), cancel, quick (risultati mentre
+Metodi: hello, warm (pannello aperto: carica il modello AI), models / set_model (modello che capisce
+le richieste), ask, answer (sì/no a una domanda in sospeso), cancel, quick (risultati mentre
 si scrive, solo dall'indice: niente modello AI), shutdown.
 """
 
@@ -39,7 +40,8 @@ class EngineServer:
         self._reader: asyncio.StreamReader | None = None
         self._methods: dict[str, Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]] = {
             "hello": self.hello, "ask": self.ask, "answer": self.answer, "cancel": self.cancel,
-            "quick": self.quick, "shutdown": self.shutdown,
+            "quick": self.quick, "warm": self.warm, "models": self.models, "set_model": self.set_model,
+            "shutdown": self.shutdown,
         }
         from ..idle_indexer import IdleIndexer
 
@@ -57,7 +59,7 @@ class EngineServer:
         # l'app che si chiude (o il Mac che si spegne) manda SIGTERM: si esce salvando l'indice
         self._loop.add_signal_handler(signal.SIGTERM, reader.feed_eof)
         self.channel.event("ready", version=__version__, language=lang(), ai=self.assistant.ai is not None)
-        warm = asyncio.ensure_future(self.assistant.router.warm_up())
+        # il modello AI (≈10 GB) si carica solo quando apri il pannello: vedi warm()
         idle = asyncio.ensure_future(self.idle.run_forever())
         yielding = asyncio.ensure_future(self._yield_to_chat())
         try:
@@ -65,7 +67,7 @@ class EngineServer:
                 asyncio.ensure_future(self._dispatch(line))
         finally:   # l'app si è chiusa (o ha chiuso il canale): finiamo e salviamo
             self.jobs.cancel_all()
-            for task in (warm, idle, yielding):
+            for task in (idle, yielding):
                 task.cancel()
         return 0
 
@@ -88,6 +90,27 @@ class EngineServer:
     async def hello(self, _params: dict[str, Any]) -> dict[str, Any]:
         return {"version": __version__, "language": lang(), "ai": self.assistant.ai is not None,
                 "folder": str(self.assistant.directory)}
+
+    async def warm(self, _params: dict[str, Any]) -> dict[str, Any]:
+        """Il pannello si è aperto: carichiamo il modello mentre scrivi (si libera da solo se resti fermo)."""
+        asyncio.ensure_future(self.assistant.router.warm_up())
+        return {"ok": True}
+
+    async def models(self, _params: dict[str, Any]) -> dict[str, Any]:
+        """Il modello che capisce le richieste (chat e router) e quelli tra cui scegliere."""
+        from .. import settings
+
+        return {"chat_model": settings.chat_model(), "choices": list(settings.CHAT_MODEL_CHOICES)}
+
+    async def set_model(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Salva la scelta (vale anche per la chat nel terminale); l'app riavvia il motore per usarla."""
+        from .. import settings
+
+        model = str(params.get("model", ""))
+        if model not in settings.CHAT_MODEL_CHOICES:
+            raise ValueError(f"unknown model: {model}")
+        settings.update(chat_model=model)
+        return {"chat_model": model, "restart": True}
 
     async def ask(self, params: dict[str, Any]) -> dict[str, Any]:
         text = str(params.get("text", "")).strip()

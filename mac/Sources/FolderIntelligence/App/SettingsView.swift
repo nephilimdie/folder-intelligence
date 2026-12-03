@@ -25,6 +25,16 @@ struct SettingsView: View {
                         openAtLogin = LoginItem.isEnabled
                     }
             }
+            Section(String(localized: "AI model")) {
+                Picker(String(localized: "Understands requests"), selection: Binding(
+                    get: { store.chatModel }, set: { store.setModel($0) })) {
+                    ForEach(store.modelChoices, id: \.self) { Text(ModelLabel.of($0)).tag($0) }
+                }
+                .disabled(store.modelChoices.isEmpty)
+                Text(String(localized: "Loaded when you open the search, freed after 3 idle minutes. The terminal chat uses the same choice."))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
             Section(String(localized: "Engine")) {
                 LabeledContent(String(localized: "Status"), value: store.statusText)
                 if !store.version.isEmpty {

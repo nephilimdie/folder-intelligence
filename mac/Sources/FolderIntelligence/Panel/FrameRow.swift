@@ -9,6 +9,7 @@ struct FrameRow: View {
     let selected: Bool
     let select: () -> Void
     let open: () -> Void
+    let preview: () -> Void
 
     @State private var hovering = false
     @State private var drawn: CGFloat = 0
@@ -31,7 +32,7 @@ struct FrameRow: View {
                 HStack(spacing: 0) {   // where it is, always; what it says, when that helps choosing
                     Text(hit.shortFolder)
                         .truncationMode(.head)
-                        .layoutPriority(showsHint ? 0 : 1)
+                        .layoutPriority(2)   // the folder first; the hint takes what is left
                     if showsHint, let hint = hit.hint {
                         Text("  ·  " + hint)
                             .truncationMode(.tail)
@@ -43,6 +44,18 @@ struct FrameRow: View {
                 .lineLimit(1)
             }
             Spacer(minLength: 10)
+            if hovering || selected {
+                Button(action: preview) {
+                    Image(systemName: "eye")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(Palette.muted)
+                        .frame(width: 28, height: 28)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(String(localized: "Quick Look (space)"))
+                .accessibilityLabel(Text(String(localized: "Quick Look")))
+            }
             facts
         }
         .padding(.leading, 14)
@@ -71,7 +84,7 @@ struct FrameRow: View {
             withAnimation(.easeOut(duration: 0.32)) { drawn = 1 }
         }
         .onDrag { NSItemProvider(contentsOf: hit.url) ?? NSItemProvider() }
-        .contextMenu { FileMenu(hit: hit, open: open) }
+        .contextMenu { FileMenu(hit: hit, open: open, preview: preview) }
         .help(hit.path)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? .isSelected : [])

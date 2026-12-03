@@ -1,7 +1,7 @@
 """Motore AI dell'app: facciata (Context dello strategy pattern) sopra uno o più motori.
 
 Tre capacità, ognuna servita da una strategia (vedi `engines/`):
-- testo     → ragionamento, JSON, router dei comandi (default qwen2.5:14b)
+- testo     → ragionamento, JSON, router dei comandi (default gemma4:e4b, via Ollama)
 - immagini  → descrizione/lettura immagini (default qwen3.5:9b)
 - embedding → vettori per la ricerca semantica (default bge-m3)
 

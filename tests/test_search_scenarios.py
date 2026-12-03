@@ -20,9 +20,15 @@ def make_docs(tmp_path):
     return docs, downloads
 
 
-def test_index_a_folder_then_search_without_saying_where(tmp_path):
+def test_index_a_folder_then_search_without_saying_where(tmp_path, monkeypatch):
     """Il caso segnalato: 'indicizza Documents' e poi 'cerca …' partiva da Downloads (non indicizzata)
     e chiedeva di leggere i file invece di cercare in Documents."""
+    from folder_intelligence import shell
+
+    async def no_spotlight(*_a, **_k):   # i veri "estratti conto" della home non devono scalzare quelli del test
+        return []
+
+    monkeypatch.setattr(shell, "mdfind", no_spotlight)
     docs, downloads = make_docs(tmp_path)
     a = Assistant(downloads, memory=create_memory("inmemory"), use_ai=False)
 

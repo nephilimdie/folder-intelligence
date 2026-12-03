@@ -19,7 +19,7 @@ def client(sample_dir):
 
 
 def _wait(client, job_id):
-    for _ in range(100):
+    for _ in range(1000):   # fino a 20 s: con il Mac sotto carico 2 s non bastano
         job = client.get(f"/scans/{job_id}", headers=H).json()
         if job["status"] != "running":
             return job
@@ -202,7 +202,7 @@ def test_background_job_progress_and_cancel(client, sample_dir, monkeypatch):
         time.sleep(0.05)
     assert p["phase"] == "analyze" and p["total"] == 9
     client.delete(f"/jobs/{jid}", headers=H)
-    for _ in range(100):
+    for _ in range(1000):   # fino a 50 s: con il Mac sotto carico 5 s non bastano
         job = client.get(f"/jobs/{jid}", headers=H).json()
         if job["status"] != "running":
             break

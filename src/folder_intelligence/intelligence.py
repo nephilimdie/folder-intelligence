@@ -526,7 +526,7 @@ class DocumentIntelligence:
             try:
                 data = await self.ai.generate_json(query, system=expand_system())
                 kw = data.get("keywords")
-                words = [str(w) for w in kw][:10] if isinstance(kw, list) else []
+                words = _keywords(kw)[:10]
             except Exception:
                 words = []
         self._expansions[key] = words
@@ -559,6 +559,19 @@ class DocumentIntelligence:
         except Exception:
             answer = ""
         return answer, hits[:6]
+
+
+def _keywords(raw: Any) -> list[str]:
+    """Le parole proposte dal modello: alcuni rispondono con stringhe, altri con coppie
+    {"term": …, "equivalent": …}; prendiamo le parole, mai la struttura."""
+    words: list[str] = []
+    for item in raw if isinstance(raw, list) else []:
+        values = item.values() if isinstance(item, dict) else [item]
+        for value in values:
+            text = str(value).strip()
+            if text and text.lower() not in (w.lower() for w in words):
+                words.append(text)
+    return words
 
 
 _TEMP_DIRS: list[Path] = []

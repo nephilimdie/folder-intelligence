@@ -38,6 +38,8 @@ enum EngineLocator {
         let extra = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
         env["PATH"] = extra + ":" + (env["PATH"] ?? "")
         env["PYTHONUNBUFFERED"] = "1"
+        // the app stays open all day: free the AI model's memory (~10 GB) after 3 idle minutes
+        env["FI_LLAMA_IDLE"] = env["FI_LLAMA_IDLE"] ?? "180"
         return env
     }
 

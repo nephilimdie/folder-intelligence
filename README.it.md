@@ -18,7 +18,8 @@ AI locale (opzionale, consigliata):
 
 ```bash
 pip install llama-cpp-python # motore dentro l'app per testo e ricerca (vedi "Motori AI")
-ollama pull qwen2.5:14b      # scarica i modelli (llama.cpp riusa gli stessi file)
+ollama pull gemma4:e4b       # il modello che capisce le richieste (alternative: qwen3.5:4b, qwen2.5:14b)
+ollama pull qwen2.5:7b       # riassunti durante l'indicizzazione (llama.cpp riusa gli stessi file)
 ollama pull bge-m3
 ollama pull qwen3.5:9b       # immagini: serve `ollama serve` attivo
 ```
@@ -27,7 +28,7 @@ Modelli usati (tutti opzionali, configurabili con `--model`, `--vision-model`, `
 
 | Ruolo | Default | Serve per |
 |---|---|---|
-| testo | `qwen2.5:14b` | categoria, descrizione, tag, risposte alle domande |
+| testo | `gemma4:e4b` (con Ollama) | risposte alle domande, router delle richieste; si cambia nelle Impostazioni |
 | visione | `qwen3.5:9b` | descrivere foto, screenshot, scansioni, fotogrammi video |
 | embedding | `bge-m3` | ricerca per significato (multilingue) |
 
@@ -145,15 +146,16 @@ cercato nei **Contatti** del Mac (macOS chiede il permesso). Poi: "foto di Marco
 "mostrami il gruppo 2" (volti in Quick Look). Impronte e nomi restano nell'indice cifrato; "cancella i dati
 dei volti" li elimina tutti.
 
-**Le richieste le interpreta il modello.** Ogni frase va al router AI (qwen2.5:14b di default) insieme al
+**Le richieste le interpreta il modello.** Ogni frase va al router AI (gemma4:e4b di default) insieme al
 contesto della conversazione: la ricerca attiva con i primi risultati, gli altri box, l'ultima risposta, una
 domanda sì/no in sospeso, il tuo nome. Così i seguiti ("un documento che sia recente?", "è un pdf?", "solo
 quelle sopra 100 €") continuano la ricerca attiva e un argomento nuovo ("e la patente?") ne apre un'altra; se il
 modello sceglie un filtro ma la frase non ne contiene, diventa una ricerca nuova. Le parole chiave servono solo
 per sì/no/esci/aiuto e come riserva quando l'AI non c'è. Le azioni sui tuoi file o dati (etichette, ricerche
 salvate, volti, nomi) proposte dal modello chiedono sempre prima: "Metto l'etichetta del Finder «X» su 6 file…
-Procedo? (sì/no)". Misurato su frasi vere con contesto: 18/18, e 9/10 su frasi mai viste (qwen2.5:14b, ~1,5 s a
-frase; qwen3.5:9b 8/10, ~1,9 s).
+Procedo? (sì/no)". Misurato su frasi vere con contesto: 18/18, e 9/10 su frasi mai viste. Su 40 frasi vere (8 che
+continuano una ricerca): gemma4:e4b 40/40 in ~0,3 s, qwen2.5:14b 40/40 in ~1,7 s, qwen3.5:4b 38/40 in ~0,7 s
+con metà memoria.
 
 **Duplicati ovunque.** "trova i duplicati" confronta insieme Downloads, Scrivania, Documenti, iCloud Drive
 (file scaricati), le cartelle sorvegliate e la cartella di lavoro: un PDF salvato sia in Downloads sia in

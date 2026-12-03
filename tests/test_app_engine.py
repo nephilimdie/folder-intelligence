@@ -52,3 +52,16 @@ def test_job_view_turns_the_final_question_into_buttons():
     assert view["text"] == "Sposto 3 file."
     assert view["needs_confirmation"]["yes_label"] and view["needs_confirmation"]["no_label"]
     assert "text" not in JobView.of(job, full=False)
+
+
+def test_engine_lists_and_saves_the_request_model(sample_dir):
+    from folder_intelligence import settings
+
+    messages = _engine(sample_dir, [{"id": 1, "method": "models"},
+                                    {"id": 2, "method": "set_model", "params": {"model": "gemma4:e4b"}},
+                                    {"id": 3, "method": "set_model", "params": {"model": "gpt-9"}}])
+    by_id = {m["id"]: m for m in messages if "id" in m}
+    assert "gemma4:e4b" in by_id[1]["result"]["choices"]
+    assert by_id[2]["result"] == {"chat_model": "gemma4:e4b", "restart": True}
+    assert "unknown model" in by_id[3]["error"]["message"]
+    assert settings.load().chat_model == "gemma4:e4b"

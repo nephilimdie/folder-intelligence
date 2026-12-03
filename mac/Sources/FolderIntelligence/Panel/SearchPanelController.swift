@@ -5,7 +5,7 @@ import SwiftUI
 /// Shows the contact sheet over whatever app is in front, like Spotlight: in the upper third of the
 /// screen with the pointer, gone when you click elsewhere or press esc.
 final class SearchPanelController: NSObject, NSWindowDelegate {
-    private static let size = NSSize(width: 776, height: 660)
+    static let size = NSSize(width: 1176, height: 660)
 
     private let store: SearchStore
     private let quickLook = QuickLookCoordinator()
@@ -15,6 +15,7 @@ final class SearchPanelController: NSObject, NSWindowDelegate {
         self.store = store
         super.init()
         quickLook.onClose = { [weak self] in self?.panel.makeKeyAndOrderFront(nil) }
+        quickLook.onMove = { [weak self] step in self?.store.moveSelection(step) }
     }
 
     var isVisible: Bool { panel.isVisible }
@@ -28,6 +29,7 @@ final class SearchPanelController: NSObject, NSWindowDelegate {
         NSApp.activate(ignoringOtherApps: true)
         panel.makeKeyAndOrderFront(nil)
         store.requestFocus()
+        store.warm()
     }
 
     func hide() {
@@ -44,9 +46,19 @@ final class SearchPanelController: NSObject, NSWindowDelegate {
         quickLook.toggle(urls: store.hits.map(\.url), index: index)
     }
 
+    /// While the preview is open it shows the selected frame.
+    func followSelection() {
+        guard QuickLookCoordinator.isVisible, let index = store.selection, !store.hits.isEmpty else { return }
+        quickLook.show(urls: store.hits.map(\.url), index: index)
+    }
+
     func windowDidResignKey(_ notification: Notification) {
-        if QuickLookCoordinator.isVisible { return }   // the loupe is open over the sheet
-        hide()
+        // decided a moment later: when the preview opens it takes the keyboard just before it shows
+        DispatchQueue.main.async { [weak self] in
+            guard let self, !self.panel.isKeyWindow else { return }
+            if QuickLookCoordinator.isVisible || NSApp.keyWindow is QLPreviewPanel { return }   // the loupe is open
+            self.hide()
+        }
     }
 
     private func makePanel() -> SearchPanel {
@@ -64,7 +76,8 @@ final class SearchPanelController: NSObject, NSWindowDelegate {
         panel.quickLook = quickLook
         panel.delegate = self
         let view = SearchView(store: store, hide: { [weak self] in self?.hide() },
-                              quickLook: { [weak self] in self?.quickLookSelection() })
+                              quickLook: { [weak self] in self?.quickLookSelection() },
+                              followSelection: { [weak self] in self?.followSelection() })
         panel.contentView = NSHostingView(rootView: view)
         return panel
     }

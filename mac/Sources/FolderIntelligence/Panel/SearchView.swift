@@ -6,8 +6,16 @@ struct SearchView: View {
     @ObservedObject var store: SearchStore
     let hide: () -> Void
     let quickLook: () -> Void
+    let followSelection: () -> Void
+
+    static let loupeWidth: CGFloat = 400
+    static let loupeHeight: CGFloat = 360
 
     @FocusState private var focused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The chosen frame, shown in the loupe beside the list.
+    private var loupe: FileHit? { store.selectedHit }
     @State private var dropTargeted = false
 
     var body: some View {
@@ -18,7 +26,17 @@ struct SearchView: View {
                 AnswerView(store: store)
             }
             if !store.hits.isEmpty {
-                FrameList(store: store, open: open)
+                HStack(alignment: .top, spacing: 0) {
+                    FrameList(store: store, open: open, preview: quickLook, minHeight: loupe == nil ? 0 : Self.loupeHeight)
+                    if let loupe {
+                        LoupeView(url: loupe.url)
+                            .frame(width: Self.loupeWidth,
+                                   height: FrameList.height(rows: store.hits.count, minHeight: Self.loupeHeight))
+                            .background(Palette.print)
+                            .overlay(alignment: .leading) { Rectangle().fill(Palette.hairline).frame(width: 1) }
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
+                    }
+                }
             } else if store.query.isEmpty {
                 SuggestionList(store: store)
             } else if !store.showsTurn && !store.searching && store.isReady {
@@ -31,7 +49,8 @@ struct SearchView: View {
             }
             HintBar(selecting: store.selection != nil, hasText: !store.query.isEmpty)
         }
-        .frame(width: 728)
+        .frame(width: loupe == nil ? 728 : 728 + Self.loupeWidth)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: loupe == nil)
         .background(Palette.paper)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay {
@@ -40,10 +59,12 @@ struct SearchView: View {
         }
         .shadow(color: .black.opacity(0.32), radius: 26, x: 0, y: 16)
         .padding(24)
-        .frame(width: 776, height: 660, alignment: .top)
+        .frame(width: SearchPanelController.size.width, height: SearchPanelController.size.height,
+               alignment: .top)
         .onDrop(of: [.fileURL], isTargeted: $dropTargeted, perform: dropped)
         .onAppear { focused = true }
         .onChange(of: store.focusRequest) { focused = true }
+        .onChange(of: store.selection) { followSelection() }   // the open preview follows ↑ ↓
     }
 
     private var showsAnswer: Bool {
