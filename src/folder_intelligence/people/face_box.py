@@ -13,7 +13,8 @@ class FaceBox:
     h: float
 
     def to_list(self) -> list[float]:
-        return [round(v, 4) for v in (self.x, self.y, self.w, self.h)]
+        # float(): OpenCV dà numeri numpy (float32) che il JSON non sa salvare
+        return [round(float(v), 4) for v in (self.x, self.y, self.w, self.h)]
 
     @classmethod
     def from_list(cls, values: list[float]) -> "FaceBox":

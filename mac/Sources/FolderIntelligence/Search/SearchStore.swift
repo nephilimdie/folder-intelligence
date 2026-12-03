@@ -22,6 +22,10 @@ final class SearchStore: ObservableObject {
 
     /// A request finished (job, seconds it took): the app may notify when the panel is closed.
     var onJobFinished: (EngineJob, Double) -> Void = { _, _ in }
+    /// Opens the "Photos and people" window (on a tab, with a photo to search).
+    var openPhotos: (PhotosStore.Tab, URL?) -> Void = { _, _ in }
+    /// Other parts of the app (Photos and people) waiting for their own requests.
+    var jobDoneListeners: [(EngineJob) -> Void] = []
 
     private let engine = EngineClient()
     private var quickWork: DispatchWorkItem?
@@ -35,6 +39,11 @@ final class SearchStore: ObservableObject {
     // MARK: - Engine
 
     func start() { engine.start() }
+
+    /// A request for another part of the app, through the same private channel.
+    func request(_ method: String, _ params: [String: Any] = [:], reply: @escaping EngineClient.Reply = { _ in }) {
+        engine.request(method, params, reply: reply)
+    }
     func stop() { engine.stop() }
     func restartEngine() { engine.restart() }
     func requestFocus() { focusRequest += 1 }
@@ -153,7 +162,7 @@ final class SearchStore: ObservableObject {
             query = String(localized: "search in \"\(url.path)\" ")
             requestFocus()
         } else if UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true {
-            ask(String(localized: "find this photo \"\(url.path)\""))
+            openPhotos(.search, url)   // a photo: where it is, its copies and crops, or a piece of it
         } else {
             query = "\"\(url.path)\" "
             requestFocus()
@@ -182,6 +191,7 @@ final class SearchStore: ObservableObject {
                 if showsTurn && !(job.results?.items.isEmpty ?? true) { selection = 0 }
             }
             onJobFinished(job, job.elapsedS ?? 0)
+            jobDoneListeners.forEach { $0(job) }
         case "notice":
             show(notice: body["text"] as? String)
         default:

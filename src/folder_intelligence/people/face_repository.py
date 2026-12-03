@@ -115,6 +115,13 @@ class FaceRepository:
                              "ORDER BY json_extract(f.box, '$[2]') DESC LIMIT ?", (group, limit)).fetchall()
         return [(r["path"], json.loads(r["box"])) for r in rows]
 
+    def person_samples(self, person: int, limit: int = 1) -> list[tuple[str, list[float]]]:
+        """(foto, rettangolo) dei volti più grandi di una persona con nome: il suo ritratto."""
+        with self.index.conn() as c:
+            rows = c.execute("SELECT d.path, f.box FROM faces f JOIN docs d ON d.id = f.doc WHERE f.person = ? "
+                             "ORDER BY json_extract(f.box, '$[2]') DESC LIMIT ?", (person, limit)).fetchall()
+        return [(r["path"], json.loads(r["box"])) for r in rows]
+
     def photos_of(self, person_ids: list[int] | None = None, group: int | None = None) -> list[str]:
         """Foto in cui ci sono TUTTE le persone indicate (o il gruppo)."""
         if group is not None:

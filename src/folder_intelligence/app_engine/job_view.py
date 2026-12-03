@@ -65,6 +65,8 @@ class JobView:
         if found is None:
             return None
         hits = found.visible()
+        matches = job.result_data.get("matches") or {}   # ricerca per foto: perché ogni immagine corrisponde
+        items = [{**JobView.hit(h), **({"match": matches[h.path]} if h.path in matches else {})}
+                 for h in hits[:MAX_ITEMS]]
         return {"kind": "search", "id": found.id, "query": found.query, "root": found.root, "total": len(hits),
-                "summary": job.result_data.get("summary", ""),
-                "items": [JobView.hit(h) for h in hits[:MAX_ITEMS]]}
+                "summary": job.result_data.get("summary", ""), "items": items}

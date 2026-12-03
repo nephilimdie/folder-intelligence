@@ -5,6 +5,7 @@ import SwiftUI
 struct LoupePane: View {
     let hit: FileHit?
     let open: (FileHit) -> Void
+    var findPhoto: ((FileHit) -> Void)?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -33,6 +34,11 @@ struct LoupePane: View {
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer(minLength: 8)
+            if hit.isImage, let findPhoto {
+                Button(String(localized: "Similar")) { findPhoto(hit) }
+                    .controlSize(.small)
+                    .help(String(localized: "Search with This Photo"))
+            }
             Button(String(localized: "Open")) { open(hit) }
                 .controlSize(.small)
         }

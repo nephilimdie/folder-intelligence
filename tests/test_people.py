@@ -133,3 +133,15 @@ def test_chat_flow(tmp_path, monkeypatch):
         assert people.people() == []
 
     asyncio.run(flow())
+
+
+def test_face_box_from_opencv_numbers_can_be_saved():
+    """OpenCV restituisce float32: il rettangolo deve diventare JSON lo stesso (bug: nessun volto salvato)."""
+    import json
+
+    import numpy as np
+
+    from folder_intelligence.people.face_box import FaceBox
+
+    box = FaceBox(*(np.float32(v) for v in (0.1, 0.2, 0.3, 0.4)))
+    assert json.loads(json.dumps(box.to_list())) == [0.1, 0.2, 0.3, 0.4]

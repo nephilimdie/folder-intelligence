@@ -495,8 +495,13 @@ mac/build.sh --install   # also copies it to ~/Applications and refreshes Finder
   frame, drag a result into Mail or Finder, drop a photo on the panel to find its copies or a folder to
   search inside it, **Finder › Services › Ask Folder Intelligence**, a notification when a long request
   finishes with the panel closed, open at login.
-- The design is a photographer's contact sheet: results are numbered frames, the chosen one circled in
-  red grease pencil (`.impeccable/surfaces/mac.md`).
+- **Photos and people** (menu bar, panel suggestions, or drop a photo on the panel): search with a
+  photo or a piece of it (drag a rectangle across it; finds copies, crops and the photo it was cut
+  from), and the people in your photos: turn face recognition on, type who each face is ("Who is it?"),
+  click a person to see their photos, or search "photos of Marco" in the panel. Faces stay encrypted in
+  the index; the two OpenCV models download once, the first time.
+- The design is a photographer's contact sheet: results are numbered prints, the chosen one lifted
+  off the sheet; dark mode is the darkroom (`DESIGN.md`).
 - Engine messages: `~/Library/Logs/Folder Intelligence/engine.log` (this run only).
 
 ## API for the Mac app

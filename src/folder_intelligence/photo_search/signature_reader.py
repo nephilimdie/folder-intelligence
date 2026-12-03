@@ -14,8 +14,8 @@ BIG_FILE = 1_500_000     # oltre: decodifica JPEG ridotta a 1/4 (molto più velo
 
 
 class SignatureReader:
-    def load(self, path: Path):
-        """Immagine BGR ridotta a WORK_SIDE, oppure None se non leggibile."""
+    def load(self, path: Path, side: int = WORK_SIDE):
+        """Immagine BGR ridotta a `side` (WORK_SIDE di solito), oppure None se non leggibile."""
         import cv2
 
         source = path if path.suffix.lower() in DIRECT else self._convert(path)
@@ -29,7 +29,7 @@ class SignatureReader:
                 source.unlink(missing_ok=True)
         if img is None or img.size == 0:
             return None
-        scale = WORK_SIDE / max(img.shape[:2])
+        scale = side / max(img.shape[:2])
         if scale < 1:
             img = cv2.resize(img, (max(1, round(img.shape[1] * scale)), max(1, round(img.shape[0] * scale))),
                              interpolation=cv2.INTER_AREA)

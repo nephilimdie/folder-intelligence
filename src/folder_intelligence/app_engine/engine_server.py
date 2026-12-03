@@ -43,6 +43,11 @@ class EngineServer:
             "quick": self.quick, "warm": self.warm, "models": self.models, "set_model": self.set_model,
             "shutdown": self.shutdown,
         }
+        from .people_methods import PeopleMethods
+        from .photo_methods import PhotoMethods
+
+        self._methods.update(PhotoMethods(self).methods())
+        self._methods.update(PeopleMethods(self).methods())
         from ..idle_indexer import IdleIndexer
 
         # app aperta ma ferma: indicizza lei le cartelle sorvegliate (tiene lei l'indice)
@@ -189,11 +194,15 @@ class EngineServer:
 
     # ------------------------------------------------------------------ attività
     def _run(self, text: str, ctx: Any, title: str | None = None):
+        return self.start_job(title or text, ctx, lambda: ctx.handle(text))
+
+    def start_job(self, title: str, ctx: Any, work: Callable[[], Awaitable[Any]], command: str = "chat"):
+        """Un lavoro dell'app (una frase, una ricerca per foto…): avanzamento e risposta arrivano come eventi."""
         holder: dict[str, Any] = {}
         ctx.progress = lambda *a: holder["job"].progress(*a) if "job" in holder else None
         ctx.status = lambda msg: holder["job"].set_message(msg) if "job" in holder else None
         ctx.notify = lambda msg: self.channel.event("notice", text=msg)
-        job = self.jobs.start(title or text, "chat", ctx, lambda _job: ctx.handle(text))
+        job = self.jobs.start(title, command, ctx, lambda _job: work())
         holder["job"] = job
         # la risposta completa (testo, file trovati, domanda) arriva una volta sola, a fine lavoro
         job.task.add_done_callback(lambda _t: self.channel.event("job_done", job=JobView.of(job)))

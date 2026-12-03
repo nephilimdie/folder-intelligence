@@ -28,7 +28,8 @@ struct FrameList: View {
                         FrameRow(hit: hit, number: index + 1, showsHint: telling(hit),
                                  selected: store.selection == index,
                                  select: { store.selection = index }, open: { open(hit) },
-                                 preview: { store.selection = index; preview() })
+                                 preview: { store.selection = index; preview() },
+                                 findPhoto: { store.openPhotos(.search, $0.url) })
                             .frame(height: Self.rowHeight)
                             .id(index)
                     }

@@ -9,13 +9,14 @@ actor ThumbnailLoader {
     }
 
     static let shared = ThumbnailLoader()
-    private static let size = CGSize(width: 80, height: 96)
+    static let rowSize = CGSize(width: 80, height: 96)
 
-    private var cache: [URL: Thumbnail] = [:]
+    private var cache: [String: Thumbnail] = [:]
 
-    func thumbnail(for url: URL) async -> Thumbnail {
-        if let cached = cache[url] { return cached }
-        let request = QLThumbnailGenerator.Request(fileAt: url, size: Self.size, scale: 2,
+    func thumbnail(for url: URL, size: CGSize = rowSize) async -> Thumbnail {
+        let key = "\(Int(size.width))|" + url.path
+        if let cached = cache[key] { return cached }
+        let request = QLThumbnailGenerator.Request(fileAt: url, size: size, scale: 2,
                                                    representationTypes: .thumbnail)
         let result: Thumbnail
         if let representation = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request) {
@@ -24,7 +25,7 @@ actor ThumbnailLoader {
             result = Thumbnail(image: NSWorkspace.shared.icon(forFile: url.path), isPrint: false)
         }
         if cache.count > 400 { cache.removeAll() }
-        cache[url] = result
+        cache[key] = result
         return result
     }
 }

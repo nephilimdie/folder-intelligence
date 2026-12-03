@@ -1,0 +1,175 @@
+import AppKit
+import Combine
+
+/// The "Photos and people" window: search with a photo (or a piece of it), and the people in your
+/// photos. Talks to the engine through the search store's private channel.
+final class PhotosStore: ObservableObject {
+    enum Tab: String, CaseIterable, Identifiable {
+        case search, people
+        var id: String { rawValue }
+    }
+
+    @Published var tab: Tab = .search
+    // search with a photo
+    @Published private(set) var reference: URL?
+    @Published var crop: CGRect?                      // 0…1 inside the photo; nil = the whole photo
+    @Published private(set) var searchJob: String?
+    @Published private(set) var progress: EngineJob.Progress?
+    @Published private(set) var results: [FileHit] = []
+    @Published private(set) var message: String?
+    // people
+    @Published private(set) var facesEnabled = false
+    @Published private(set) var pending = 0
+    @Published private(set) var people: [PersonItem] = []
+    @Published private(set) var groups: [FaceGroupItem] = []
+    @Published private(set) var portraits: [String: NSImage] = [:]
+    @Published private(set) var shownPerson: PersonItem?
+    @Published private(set) var personPhotos: [FileHit] = []
+
+    private let engine: SearchStore
+    private var pasted: URL?
+    private var subscriptions = Set<AnyCancellable>()
+
+    init(engine: SearchStore) {
+        self.engine = engine
+        engine.jobDoneListeners.append { [weak self] job in self?.jobDone(job) }
+        engine.$jobs
+            .sink { [weak self] jobs in
+                guard let self, let id = self.searchJob else { return }
+                self.progress = jobs.first { $0.id == id }?.progress ?? self.progress
+            }
+            .store(in: &subscriptions)
+    }
+
+    var isSearching: Bool { searchJob != nil }
+
+    // MARK: - Search with a photo
+
+    func load(_ url: URL) {
+        reference = url
+        crop = nil
+        results = []
+        message = nil
+    }
+
+    /// A picture pasted or dragged in as data (a screenshot, an image from a web page): kept in a
+    /// private temporary file only while it is the photo being searched.
+    func load(image: NSImage) {
+        guard let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+              let png = rep.representation(using: .png, properties: [:]) else { return }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("fi-pasted-\(UUID().uuidString).png")
+        guard FileManager.default.createFile(atPath: url.path, contents: png,
+                                             attributes: [.posixPermissions: 0o600]) else { return }
+        forgetPasted()
+        pasted = url
+        load(url)
+    }
+
+    func clear() {
+        forgetPasted()
+        reference = nil
+        crop = nil
+        results = []
+        message = nil
+    }
+
+    func search() {
+        guard let reference, searchJob == nil else { return }
+        var params: [String: Any] = ["path": reference.path]
+        if let crop { params["crop"] = [crop.minX, crop.minY, crop.width, crop.height] }
+        results = []
+        message = nil
+        progress = nil
+        searchJob = "…"
+        engine.request("find_photo", params) { [weak self] result in
+            switch result {
+            case .success(let reply): self?.searchJob = reply["job"] as? String
+            case .failure(let error): self?.searchJob = nil; self?.message = error.message
+            }
+        }
+    }
+
+    func cancelSearch() {
+        if let searchJob { engine.cancel(searchJob) }
+    }
+
+    private func jobDone(_ job: EngineJob) {
+        guard job.id == searchJob else { return }
+        searchJob = nil
+        progress = nil
+        results = job.results?.items ?? []
+        message = job.text
+    }
+
+    private func forgetPasted() {
+        if let pasted { try? FileManager.default.removeItem(at: pasted) }
+        pasted = nil
+    }
+
+    // MARK: - People
+
+    func refreshPeople() {
+        engine.request("people") { [weak self] result in
+            guard case .success(let reply) = result else { return }
+            self?.apply(reply)
+        }
+    }
+
+    func enableFaces(_ on: Bool) {
+        engine.request("people_enable", ["on": on]) { [weak self] result in
+            guard case .success(let reply) = result else { return }
+            self?.apply(reply)
+        }
+    }
+
+    func forgetFaces() {
+        engine.request("people_forget") { [weak self] _ in
+            self?.portraits = [:]
+            self?.shownPerson = nil
+            self?.refreshPeople()
+        }
+    }
+
+    func name(_ group: FaceGroupItem, _ name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return }
+        engine.request("people_name", ["group": group.id, "name": trimmed]) { [weak self] _ in
+            self?.refreshPeople()
+        }
+    }
+
+    func show(_ person: PersonItem?) {
+        shownPerson = person
+        personPhotos = []
+        guard let person else { return }
+        engine.request("people_photos", ["person": person.id]) { [weak self] result in
+            guard case .success(let reply) = result, self?.shownPerson?.id == person.id else { return }
+            self?.personPhotos = JSONBridge.decode([FileHit].self, from: reply["items"]) ?? []
+        }
+    }
+
+    static func key(person: Int? = nil, group: Int? = nil) -> String {
+        person.map { "p\($0)" } ?? "g\(group ?? -1)"
+    }
+
+    /// Loaded once per face (from a view's task): the engine crops it in memory, nothing goes to disk.
+    func loadPortrait(person: Int? = nil, group: Int? = nil) {
+        let key = Self.key(person: person, group: group)
+        guard portraits[key] == nil else { return }
+        portraits[key] = NSImage()   // asked once
+        var params: [String: Any] = [:]
+        if let person { params["person"] = person } else if let group { params["group"] = group }
+        engine.request("face", params) { [weak self] result in
+            guard case .success(let reply) = result, let text = reply["jpeg"] as? String,
+                  let data = Data(base64Encoded: text), let image = NSImage(data: data) else { return }
+            self?.portraits[key] = image
+        }
+    }
+
+    private func apply(_ reply: [String: Any]) {
+        facesEnabled = reply["enabled"] as? Bool ?? false
+        pending = reply["pending"] as? Int ?? 0
+        people = JSONBridge.decode([PersonItem].self, from: reply["people"]) ?? []
+        groups = JSONBridge.decode([FaceGroupItem].self, from: reply["groups"]) ?? []
+    }
+}

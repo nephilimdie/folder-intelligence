@@ -19,6 +19,7 @@ struct SettingsView: View {
                         .font(.callout)
                         .foregroundStyle(.orange)
                 }
+                Toggle(String(localized: "Show in the Dock"), isOn: $preferences.showInDock)
                 Toggle(String(localized: "Open at login"), isOn: $openAtLogin)
                     .onChange(of: openAtLogin) { _, enabled in
                         LoginItem.set(enabled)

@@ -9,6 +9,8 @@ struct MenuContent: View {
     var body: some View {
         Button(String(localized: "Search Your Files…"), action: open)
             .keyboardShortcut(preferences.shortcut.keyboardShortcut)
+        Button(String(localized: "Search with a Photo…")) { store.openPhotos(.search, nil) }
+        Button(String(localized: "People in Photos…")) { store.openPhotos(.people, nil) }
         Divider()
         Text(store.statusText)
         if store.idlePhase == "scan" || store.idlePhase == "enrich" {

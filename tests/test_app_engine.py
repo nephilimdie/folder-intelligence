@@ -80,3 +80,35 @@ def test_answer_sources_become_files_to_open(tmp_path):
     view = JobView.of(job)
     assert view["text"] == "Parla di fornitura [1]."
     assert view["results"]["kind"] == "sources" and view["results"]["items"][0]["path"] == str(doc)
+
+
+def test_people_start_off_and_turn_on_only_when_asked(sample_dir):
+    from folder_intelligence import settings
+
+    first = _engine(sample_dir, [{"id": 1, "method": "people"}], wait=2)   # richieste concorrenti: una alla volta
+    status = [m for m in first if m.get("id") == 1][0]["result"]
+    assert status["enabled"] is False and status["groups"] == []
+    messages = _engine(sample_dir, [{"id": 2, "method": "people_enable", "params": {"on": True}},
+                                    {"id": 3, "method": "people_name", "params": {"group": 99, "name": "Marco"}}], wait=2)
+    by_id = {m["id"]: m for m in messages if "id" in m}
+    assert by_id[2]["result"]["enabled"] is True and settings.load().faces_enabled
+    assert "unknown group" in by_id[3]["error"]["message"]
+
+
+def test_find_photo_needs_an_existing_image(sample_dir):
+    messages = _engine(sample_dir, [{"id": 1, "method": "find_photo", "params": {"path": "/nope.jpg"}}])
+    assert [m for m in messages if m.get("id") == 1][0]["error"]["message"] == "image not found"
+
+
+def test_find_photo_with_a_piece_of_the_photo_runs_as_a_job(sample_dir, tmp_path):
+    import numpy as np
+    import cv2
+
+    photo = tmp_path / "foto.png"
+    rng = np.random.default_rng(1)
+    cv2.imwrite(str(photo), (rng.random((240, 320, 3)) * 255).astype("uint8"))
+    messages = _engine(sample_dir, [{"id": 1, "method": "find_photo",
+                                     "params": {"path": str(photo), "crop": [0.2, 0.2, 0.5, 0.5]}}], wait=4)
+    assert [m for m in messages if m.get("id") == 1][0]["result"]["job"]
+    done = [m["job"] for m in messages if m.get("event") == "job_done"]
+    assert done and done[0]["status"] == "done" and done[0]["text"]

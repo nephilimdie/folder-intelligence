@@ -35,6 +35,19 @@ struct SuggestionList: View {
                 .buttonStyle(.plain)
                 .onHover { hovered = $0 ? example : nil }
             }
+            HStack(spacing: 16) {
+                Button { store.openPhotos(.search, nil) } label: {
+                    Label(String(localized: "Search with a photo"), systemImage: "photo.on.rectangle.angled")
+                }
+                Button { store.openPhotos(.people, nil) } label: {
+                    Label(String(localized: "People"), systemImage: "person.2")
+                }
+            }
+            .buttonStyle(.borderless)
+            .font(.system(size: 13))
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, 54)
+            .padding(.top, 10)
             Text(String(localized: "Drop a photo to find where else it is, or a folder to search inside it."))
                 .font(.system(size: 12))
                 .foregroundStyle(Palette.muted)

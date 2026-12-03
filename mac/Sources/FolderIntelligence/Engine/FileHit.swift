@@ -12,6 +12,7 @@ struct FileHit: Decodable, Identifiable, Equatable {
     let size: Int?
     let mtime: Double?
     let date: String?
+    let match: String?   // cercando con una foto: perché corrisponde ("ritaglio", "stessa foto"…)
 
     var id: String { path }
     var url: URL { URL(fileURLWithPath: path) }

@@ -1,0 +1,99 @@
+"""Persone nelle foto, dall'app: chi è stato riconosciuto, dargli un nome, le sue foto, il suo ritratto.
+Il riconoscimento dei volti si accende solo quando lo chiedi; tutto resta su questo Mac."""
+
+from __future__ import annotations
+
+import base64
+from pathlib import Path
+from typing import Any, Awaitable, Callable
+
+from .job_view import JobView
+
+Method = Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]
+GROUPS_TO_NAME = 24
+PORTRAIT_SIDE = 160
+
+
+class PeopleMethods:
+    def __init__(self, server: Any) -> None:
+        self.server = server
+
+    def methods(self) -> dict[str, Method]:
+        return {"people": self.people, "people_enable": self.enable, "people_name": self.name,
+                "people_photos": self.photos, "people_forget": self.forget, "face": self.face}
+
+    @property
+    def service(self):
+        return self.server.assistant.people
+
+    async def people(self, _params: dict[str, Any]) -> dict[str, Any]:
+        from ..threads import run_blocking
+
+        svc = self.service
+        pending = await run_blocking(svc.pending)
+        return {"enabled": svc.enabled, "pending": pending,
+                "people": [{"id": p.id, "name": p.name, "photos": p.photos, "kind": p.kind.value,
+                            "contact": bool(p.contact)} for p in svc.people()],
+                "groups": [{"id": g.id, "photos": g.photos, "kind": g.kind.value}
+                           for g in svc.groups_to_name(GROUPS_TO_NAME)]}
+
+    async def enable(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Acceso o spento dal pulsante dell'app; le foto si analizzano quando il Mac è libero."""
+        self.service.enable(bool(params.get("on")))
+        return await self.people({})
+
+    async def name(self, params: dict[str, Any]) -> dict[str, Any]:
+        named = self.service.name_group(int(params.get("group", -1)), str(params.get("name", "")).strip())
+        if named is None or not str(params.get("name", "")).strip():
+            raise ValueError("unknown group or empty name")
+        person, linked = named
+        return {"person": {"id": person.id, "name": person.name}, "contact": linked}
+
+    async def photos(self, params: dict[str, Any]) -> dict[str, Any]:
+        from ..results import ResultSet
+
+        repo = self.service.repository
+        if params.get("person") is not None:
+            paths = repo.photos_of(person_ids=[int(params["person"])])
+        else:
+            paths = repo.photos_of(group=int(params.get("group", -1)))
+        found = ResultSet.from_paths("", paths, self.server.assistant.intelligence.index, "faces", limit=None)
+        return {"items": [JobView.hit(h) for h in found.hits]}
+
+    async def forget(self, _params: dict[str, Any]) -> dict[str, Any]:
+        """Cancella volti e nomi (l'app chiede prima conferma) e spegne il riconoscimento."""
+        removed = self.service.forget_all()
+        self.service.enable(False)
+        return {"removed": removed}
+
+    async def face(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Il ritratto di un gruppo o di una persona: JPEG piccolo in memoria, mai salvato su disco."""
+        from ..threads import run_blocking
+
+        repo = self.service.repository
+        samples = repo.person_samples(int(params["person"])) if params.get("person") is not None \
+            else repo.samples(int(params.get("group", -1)), 1)
+        data = await run_blocking(self._portrait, samples[0]) if samples else None
+        return {"jpeg": data}
+
+    @staticmethod
+    def _portrait(sample: tuple[str, list[float]]) -> str | None:
+        import cv2
+
+        from ..people.face_box import FaceBox
+        from ..photo_search.signature_reader import SignatureReader
+
+        path, box = sample
+        img = SignatureReader().load(Path(path), 1600)
+        if img is None:
+            return None
+        x0, y0, x1, y1 = FaceBox.from_list(box).pixels(img.shape[1], img.shape[0])
+        face = img[y0:y1, x0:x1]
+        if face.size == 0:
+            return None
+        side = max(face.shape[:2])
+        if side > PORTRAIT_SIDE:
+            face = cv2.resize(face, (round(face.shape[1] * PORTRAIT_SIDE / side), round(face.shape[0] * PORTRAIT_SIDE / side)),
+                              interpolation=cv2.INTER_AREA)
+        ok, buf = cv2.imencode(".jpg", face, [cv2.IMWRITE_JPEG_QUALITY, 85])
+        return base64.b64encode(buf.tobytes()).decode() if ok else None

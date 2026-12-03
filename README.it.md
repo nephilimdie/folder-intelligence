@@ -503,8 +503,13 @@ mac/build.sh --install   # la copia anche in ~/Applicazioni e aggiorna Finder �
   **⌘1–9** apre un fotogramma, trascini un risultato in Mail o nel Finder, trascini sul pannello una foto
   per trovarne le copie o una cartella per cercarci dentro, **Finder › Servizi › Chiedi a Folder
   Intelligence**, una notifica quando una richiesta lunga finisce a pannello chiuso, apertura al login.
-- Il disegno è un foglio provino da fotografo: i risultati sono fotogrammi numerati, quello scelto è
-  cerchiato a matita grassa rossa (`.impeccable/surfaces/mac.md`).
+- **Foto e persone** (barra dei menu, suggerimenti del pannello, o trascina una foto sul pannello):
+  cerca con una foto o con un suo pezzo (trascina un rettangolo sopra; trova copie, ritagli e la foto
+  da cui è stata ritagliata) e le persone nelle tue foto: attiva il riconoscimento dei volti, scrivi chi
+  è ogni volto ("Chi è?"), clicca una persona per vedere le sue foto, o cerca «foto di Marco» nel
+  pannello. I volti restano cifrati nell'indice; i due modelli OpenCV si scaricano una volta, la prima.
+- Il disegno è un foglio provino da fotografo: i risultati sono stampe numerate, quella scelta si
+  solleva dal foglio; la modalità scura è la camera oscura (`DESIGN.md`).
 - Messaggi del motore: `~/Library/Logs/Folder Intelligence/engine.log` (solo l'ultimo avvio).
 
 ## API per l'app Mac

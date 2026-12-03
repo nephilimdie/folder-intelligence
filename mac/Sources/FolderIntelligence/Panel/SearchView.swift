@@ -34,7 +34,7 @@ struct SearchView: View {
             if !store.hits.isEmpty {
                 HStack(alignment: .top, spacing: 0) {
                     FrameList(store: store, open: open, preview: quickLook, minHeight: Self.loupeHeight)
-                    LoupePane(hit: store.selectedHit, open: open)
+                    LoupePane(hit: store.selectedHit, open: open, findPhoto: { store.openPhotos(.search, $0.url) })
                         .frame(width: Self.loupeWidth,
                                height: FrameList.height(rows: store.hits.count, minHeight: Self.loupeHeight))
                 }
@@ -98,6 +98,22 @@ struct SearchView: View {
                 .onKeyPress(characters: CharacterSet(charactersIn: "yY"), phases: .down) { press in
                     press.modifiers.contains(.command) && store.selection != nil ? look() : .ignored
                 }
+            if !store.isAnswering {   // the other ways in: a photo, the people in your photos
+                HStack(spacing: 14) {
+                    Button { store.openPhotos(.search, nil) } label: {
+                        Image(systemName: "photo.on.rectangle.angled").font(.system(size: 16))
+                    }
+                    .help(String(localized: "Search with a photo"))
+                    .accessibilityLabel(Text(String(localized: "Search with a photo")))
+                    Button { store.openPhotos(.people, nil) } label: {
+                        Image(systemName: "person.2").font(.system(size: 16))
+                    }
+                    .help(String(localized: "People"))
+                    .accessibilityLabel(Text(String(localized: "People")))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Palette.muted)
+            }
             if store.isAnswering {
                 Button { store.cancel() } label: {
                     Image(systemName: "stop.circle.fill").font(.system(size: 18))

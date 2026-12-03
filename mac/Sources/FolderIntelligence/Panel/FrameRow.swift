@@ -10,6 +10,7 @@ struct FrameRow: View {
     let select: () -> Void
     let open: () -> Void
     let preview: () -> Void
+    var findPhoto: ((FileHit) -> Void)?
 
     @State private var hovering = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -67,7 +68,7 @@ struct FrameRow: View {
         .onTapGesture(count: 2, perform: open)
         .onTapGesture(perform: select)
         .onDrag { NSItemProvider(contentsOf: hit.url) ?? NSItemProvider() }
-        .contextMenu { FileMenu(hit: hit, open: open, preview: preview) }
+        .contextMenu { FileMenu(hit: hit, open: open, preview: preview, findPhoto: findPhoto) }
         .help(hit.path)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? .isSelected : [])

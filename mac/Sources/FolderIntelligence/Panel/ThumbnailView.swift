@@ -4,6 +4,7 @@ import SwiftUI
 /// with a thin border; files without a thumbnail show their Finder icon.
 struct ThumbnailView: View {
     let url: URL
+    var size: CGSize = ThumbnailLoader.rowSize
     @State private var thumbnail: ThumbnailLoader.Thumbnail?
 
     var body: some View {
@@ -23,7 +24,7 @@ struct ThumbnailView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task(id: url) {
-            thumbnail = await ThumbnailLoader.shared.thumbnail(for: url)
+            thumbnail = await ThumbnailLoader.shared.thumbnail(for: url, size: size)
         }
     }
 }

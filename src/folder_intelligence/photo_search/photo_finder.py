@@ -24,6 +24,8 @@ from .signature_repository import SignatureRepository
 IMAGE_EXT = (".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".tif", ".tiff", ".gif", ".bmp")
 SHORTLIST = 150           # candidati incerti ricaricati per ritagli e verifica geometrica
 UNCERTAIN = 0.50          # punteggio rapido minimo per entrare nella lista
+FRAGMENT_SIDE = 1600      # lato della foto intera quando si cerca un suo pezzo (verifica geometrica)
+FRAGMENT_FLOOR = 0.30     # cercando un pezzo di foto il confronto rapido sull'intera immagine è basso
 CONTENT_MIN = 0.62        # somiglianza di significato minima per "stesso contenuto"
 EMPTY = ImageSignature(0, bytes(48 * 16), 0.0)   # segnaposto per immagini illeggibili (proporzioni 0)
 
@@ -88,7 +90,10 @@ class PhotoFinder:
 
     # ------------------------------------------------------------ ricerca
     def find(self, reference: Path, root: Path | None = None, progress: Progress | None = None,
-             cancel: threading.Event | None = None) -> list[PhotoMatch]:
+             cancel: threading.Event | None = None, fragment: bool = False) -> list[PhotoMatch]:
+        """Copie, ritagli e foto con lo stesso soggetto. `fragment`: la foto cercata è un pezzo
+        (ritagliato dall'app): più candidati e sempre la verifica geometrica, che lo ritrova dentro l'intera."""
+        floor = FRAGMENT_FLOOR if fragment else UNCERTAIN
         ref_img = self.reader.load(reference)
         if ref_img is None:
             return []
@@ -108,7 +113,7 @@ class PhotoFinder:
             decided = MatchPolicy.decide(fast)
             if decided:
                 matches[path] = PhotoMatch(path, decided[1], decided[0])
-            elif fast.fast_score >= UNCERTAIN:
+            elif fast.fast_score >= floor:
                 uncertain.append((fast.fast_score, path, sig))
         orb = None
         uncertain.sort(key=lambda u: -u[0])
@@ -120,9 +125,11 @@ class PhotoFinder:
             img = self.reader.load(Path(path))
             if img is None:
                 continue
-            fast = self.comparer.best(ref_sig, sig, cand_img=img)   # la foto cercata è un ritaglio di questa?
+            fast = self.comparer.best(ref_sig, sig, cand_img=img)
+            if fragment:   # il pezzo cercato è piccolo dentro la foto intera: serve più dettaglio
+                img = self.reader.load(Path(path), FRAGMENT_SIDE) if img is not None else img   # la foto cercata è un ritaglio di questa?
             decided = MatchPolicy.decide(fast)
-            if decided is None and MatchPolicy.should_try_orb(fast):
+            if decided is None and (fragment or MatchPolicy.should_try_orb(fast)):
                 orb = orb or OrbMatcher(ref_img)
                 decided = MatchPolicy.decide(fast, orb.match(img))
             if decided:

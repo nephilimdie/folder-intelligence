@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import UniformTypeIdentifiers
 
 /// Wires the pieces together: engine (through the store), global shortcut, panel, Finder Services,
 /// notifications.
@@ -7,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let store = SearchStore()
     let preferences = Preferences()
     lazy var panel = SearchPanelController(store: store)
+    lazy var photos = PhotosWindowController(store: PhotosStore(engine: store))
 
     private let hotKey = HotKey()
     private let services = ServiceProvider()
@@ -24,9 +26,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             .store(in: &subscriptions)
 
+        store.openPhotos = { [weak self] tab, image in
+            self?.panel.hide()
+            self?.photos.show(tab, image: image)
+        }
+        preferences.$showInDock
+            .sink { show in NSApp.setActivationPolicy(show ? .regular : .accessory) }
+            .store(in: &subscriptions)
         services.onFiles = { [weak self] urls in
-            self?.store.handleDropped(urls)
-            self?.panel.show()
+            guard let self, let first = urls.first else { return }
+            if UTType(filenameExtension: first.pathExtension)?.conforms(to: .image) == true {
+                self.photos.show(.search, image: first)
+            } else {
+                self.store.handleDropped(urls)
+                self.panel.show()
+            }
         }
         NSApp.servicesProvider = services
         NSUpdateDynamicServices()
@@ -43,15 +57,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// The first time the app opens, the sheet appears so you see where it lives; afterwards only the
-    /// shortcut or the menu bar open it. `-FIQuery "text"` (command line) opens it with a question.
+    /// shortcut or the menu bar open it. `-FIQuery "text"` (command line) opens it with a question;
+    /// `-FIPhotos search|people [-FIPhotoImage path]` opens the Photos and people window.
     private func showOnFirstLaunch() {
         let defaults = UserDefaults.standard
         let query = defaults.string(forKey: "FIQuery")
+        if let tab = defaults.string(forKey: "FIPhotos").flatMap(PhotosStore.Tab.init(rawValue:)) {
+            let image = defaults.string(forKey: "FIPhotoImage").map { URL(fileURLWithPath: $0) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.photos.show(tab, image: image) }
+            return
+        }
         guard !defaults.bool(forKey: "launchedBefore") || query != nil else { return }
         defaults.set(true, forKey: "launchedBefore")
         panel.show()
         if let query { store.query = query }
     }
+
+    /// Click on the Dock icon: the search, like the shortcut.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        panel.show()
+        return false
+    }
+
+    /// Right click on the Dock icon.
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+        menu.addItem(withTitle: String(localized: "Search Your Files…"), action: #selector(dockSearch), keyEquivalent: "")
+        menu.addItem(withTitle: String(localized: "Search with a Photo…"), action: #selector(dockPhoto), keyEquivalent: "")
+        menu.addItem(withTitle: String(localized: "People in Photos…"), action: #selector(dockPeople), keyEquivalent: "")
+        menu.items.forEach { $0.target = self }
+        return menu
+    }
+
+    @objc private func dockSearch() { panel.show() }
+    @objc private func dockPhoto() { photos.show(.search) }
+    @objc private func dockPeople() { photos.show(.people) }
 
     func applicationWillTerminate(_ notification: Notification) {
         store.stop()   // the engine saves the encrypted index before it exits
