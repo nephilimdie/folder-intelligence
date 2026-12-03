@@ -94,6 +94,11 @@ audit:
 app:
   people_analyze: Faces in photos
   people_analyzed: Looked at {n} photos.
+  history_organize: Tidy up
+  history_dedupe: Duplicates to the Trash
+  history_rename: Rename
+  organize_ai: Tidy up with AI
+  organize_ai_off: "The AI model is off: turn it on in Settings to get proposals."
   background_saved: Updating saved searches
   background_scan: Checking watched folders {folder}
   background_enrich: Reading files

@@ -23,5 +23,17 @@ struct GroupCard: View {
             NameField(store: store, group: group)
         }
         .padding(.vertical, 6)
+        .overlay(alignment: .topTrailing) {
+            Button { store.ignore(group) } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 16))
+                    .symbolRenderingMode(.hierarchical)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Palette.muted)
+            .help(String(localized: "Hide this face: wrong or not recognisable (you can undo it)."))
+            .accessibilityLabel(Text(String(localized: "Hide this face")))
+            .padding(.trailing, 14)
+        }
     }
 }

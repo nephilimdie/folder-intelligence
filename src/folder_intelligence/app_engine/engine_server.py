@@ -44,6 +44,7 @@ class EngineServer:
             "shutdown": self.shutdown,
         }
         from .background_progress import BackgroundProgress
+        from .organize_methods import OrganizeMethods
         from .people_methods import PeopleMethods
 
         self.background = BackgroundProgress()
@@ -51,6 +52,7 @@ class EngineServer:
 
         self._methods.update(PhotoMethods(self).methods())
         self._methods.update(PeopleMethods(self).methods())
+        self._methods.update(OrganizeMethods(self).methods())
         from ..idle_indexer import IdleIndexer
 
         # app aperta ma ferma: indicizza lei le cartelle sorvegliate (tiene lei l'indice)

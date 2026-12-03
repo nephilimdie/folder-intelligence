@@ -22,10 +22,28 @@ struct PeopleView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay(alignment: .bottom) {   // "Hidden · Undo", right after hiding a face
+            if let hidden = store.lastHidden {
+                HStack(spacing: 12) {
+                    Text(String(localized: "Face hidden (\(hidden.photos) photos)."))
+                        .font(.system(size: 13)).foregroundStyle(Palette.ink)
+                    Button(String(localized: "Undo")) { store.restoreIgnored(hidden) }
+                    Button { store.lastHidden = nil } label: { Image(systemName: "xmark") }
+                        .buttonStyle(.borderless)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Palette.lifted, in: Capsule())
+                .overlay { Capsule().strokeBorder(Palette.liftedEdge) }
+                .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
+                .padding(.bottom, 18)
+            }
+        }
         .onAppear { store.refreshPeople() }
         .sheet(isPresented: Binding(get: { store.facePreview != nil }, set: { if !$0 { store.facePreview = nil } })) {
             FacePreview(files: store.personPhotos, index: $store.facePreview)
         }
+        .sheet(item: $store.assigning) { file in AssignSheet(store: store, file: file) }
     }
 
     private var intro: some View {
@@ -73,6 +91,27 @@ struct PeopleView: View {
                     Text(String(localized: "No faces found yet. Index a folder with photos and come back."))
                         .font(.system(size: 13))
                         .foregroundStyle(Palette.muted)
+                }
+                if !store.hiddenGroups.isEmpty {
+                    DisclosureGroup(String(localized: "Hidden faces (\(store.hiddenGroups.count))")) {
+                        LazyVGrid(columns: columns, spacing: 14) {
+                            ForEach(store.hiddenGroups) { group in
+                                VStack(spacing: 6) {
+                                    PortraitView(store: store, group: group.id, size: 64)
+                                    Text(String(localized: "\(group.photos) photos"))
+                                        .font(.system(size: 11, design: .monospaced)).foregroundStyle(Palette.muted)
+                                    Button(String(localized: "Restore")) { store.restoreIgnored(group) }
+                                        .controlSize(.small)
+                                }
+                            }
+                        }
+                        .padding(.top, 8)
+                        Button(String(localized: "Restore all")) { store.restoreIgnored() }
+                            .buttonStyle(.borderless)
+                            .font(.system(size: 12))
+                    }
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
                 }
                 HStack(spacing: 12) {
                     Button(String(localized: "Turn off")) { store.enableFaces(false) }
@@ -124,7 +163,9 @@ struct PeopleView: View {
             PhotoGrid(files: store.personPhotos, preview: { _, index in store.facePreview = index }, findPhoto: { file in
                 store.tab = .search
                 store.load(file.url)
-            }, remove: (String(localized: "Not \(person.name)"), { store.remove($0, from: person) }))
+            }, remove: (String(localized: "Not \(person.name)"), { store.remove($0, from: person) }),
+            owner: (person.name, store.people, { file, other in store.assign(file, to: other) },
+                    { store.assigning = $0 }))
         }
     }
 }

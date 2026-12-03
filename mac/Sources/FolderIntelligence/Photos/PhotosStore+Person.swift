@@ -67,6 +67,24 @@ extension PhotosStore {
         }
     }
 
+    /// The face in this photo is someone else's: a named person, or a new one (name, contact).
+    func assign(_ file: FileHit, to person: PersonItem? = nil, name: String? = nil, contact: ContactItem? = nil) {
+        var params: [String: Any] = ["path": file.path]
+        if let shownPerson { params["person"] = shownPerson.id } else if let shownGroup { params["group"] = shownGroup.id } else { return }
+        if let person { params["to"] = person.id } else {
+            guard let name = (contact?.name ?? name)?.trimmingCharacters(in: .whitespaces), !name.isEmpty else { return }
+            params["name"] = name
+            if let contact { params["contact"] = contact.id }
+        }
+        personPhotos.removeAll { $0.path == file.path }
+        engine.request("people_assign", params) { [weak self] _ in
+            guard let self else { return }
+            if let shown = self.shownPerson { self.portraits[Self.key(person: shown.id)] = nil; self.loadPortrait(person: shown.id) }
+            if let shown = self.shownGroup { self.portraits[Self.key(group: shown.id)] = nil; self.loadPortrait(group: shown.id) }
+            self.refreshPeople()
+        }
+    }
+
     /// The algorithm got it wrong: this person is not in this photo. It will not be put back.
     func remove(_ file: FileHit, from person: PersonItem) {
         personPhotos.removeAll { $0.path == file.path }

@@ -110,6 +110,11 @@ struct SearchView: View {
                     }
                     .help(String(localized: "People"))
                     .accessibilityLabel(Text(String(localized: "People")))
+                    Button { store.openOrganize(.organize) } label: {
+                        Image(systemName: "folder.badge.gearshape").font(.system(size: 16))
+                    }
+                    .help(String(localized: "Tidy up folders"))
+                    .accessibilityLabel(Text(String(localized: "Tidy up folders")))
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(Palette.muted)

@@ -8,6 +8,9 @@ struct PhotoGrid: View {
     var findPhoto: ((FileHit) -> Void)?
     /// On a person's photos: "Not <name>" takes the photo off them.
     var remove: (label: String, action: (FileHit) -> Void)?
+    /// Under each photo: whose face it is, and a menu to give it to someone else.
+    var owner: (current: String, people: [PersonItem], choose: (FileHit, PersonItem) -> Void,
+                other: (FileHit) -> Void)?
 
     @State private var selection: Int?
 
@@ -60,6 +63,20 @@ struct PhotoGrid: View {
                     .foregroundStyle(Palette.muted)
                     .lineLimit(1)
                     .truncationMode(.head)
+            }
+            if let owner {
+                Menu {
+                    ForEach(owner.people.filter { $0.name != owner.current }) { person in
+                        Button(person.name) { owner.choose(file, person) }
+                    }
+                    Divider()
+                    Button(String(localized: "Someone else…")) { owner.other(file) }
+                } label: {
+                    Text(String(localized: "It's: \(owner.current)")).font(.system(size: 11.5))
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .help(String(localized: "Wrong face? Choose who it really is."))
             }
         }
         .padding(8)

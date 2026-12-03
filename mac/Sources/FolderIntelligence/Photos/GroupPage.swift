@@ -6,6 +6,8 @@ struct GroupPage: View {
     let group: FaceGroupItem
     let preview: ([FileHit], Int) -> Void   // the system Quick Look; here the face preview is used instead
 
+    @State private var confirmHide = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 14) {
@@ -16,6 +18,12 @@ struct GroupPage: View {
                     .font(.system(size: 11.5, design: .monospaced))
                     .foregroundStyle(Palette.muted)
                 Spacer()
+                Menu {
+                    Button(String(localized: "Hide the whole face…")) { confirmHide = true }
+                } label: { Image(systemName: "ellipsis.circle") }
+                    .menuStyle(.borderlessButton)
+                    .fixedSize()
+                    .help(String(localized: "More"))
                 NameField(store: store, group: group, width: 200)
             }
             .padding(.horizontal, 20)
@@ -27,7 +35,15 @@ struct GroupPage: View {
             PhotoGrid(files: store.personPhotos, preview: { _, index in store.facePreview = index }, findPhoto: { file in
                 store.tab = .search
                 store.load(file.url)
-            }, remove: (String(localized: "Not this person"), { store.remove($0, from: group) }))
+            }, remove: (String(localized: "Take this photo off"), { store.remove($0, from: group) }),
+            owner: (String(localized: "unnamed"), store.people, { file, other in store.assign(file, to: other) },
+                    { store.assigning = $0 }))
+        }
+        .confirmationDialog(String(localized: "Hide the whole face (\(group.photos) photos)?"), isPresented: $confirmHide) {
+            Button(String(localized: "Hide the face"), role: .destructive) { store.ignore(group) }
+            Button(String(localized: "Cancel"), role: .cancel) {}
+        } message: {
+            Text(String(localized: "For a wrong or unrecognisable face: it leaves the list with all its photos, and similar faces will not come back. You can restore it from Hidden faces. To take off one photo only, use “Take this photo off”."))
         }
     }
 }

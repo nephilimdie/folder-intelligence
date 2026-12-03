@@ -22,7 +22,8 @@ class PeopleMethods:
         return {"people": self.people, "people_enable": self.enable, "people_name": self.name,
                 "people_photos": self.photos, "people_forget": self.forget, "face": self.face,
                 "people_analyze": self.analyze, "people_faces": self.faces, "people_portrait": self.portrait,
-                "people_link": self.link, "people_remove": self.remove}
+                "people_link": self.link, "people_remove": self.remove, "people_ignore": self.ignore,
+                "people_restore": self.restore, "people_assign": self.assign}
 
     @property
     def service(self):
@@ -33,7 +34,9 @@ class PeopleMethods:
 
         svc = self.service
         pending = await run_blocking(svc.pending)
-        return {"enabled": svc.enabled, "pending": pending,
+        hidden = svc.repository.ignored_groups()
+        return {"enabled": svc.enabled, "pending": pending, "ignored": len(hidden),
+                "ignored_groups": [{"id": g.id, "photos": g.photos, "kind": g.kind.value} for g in hidden],
                 "people": [{"id": p.id, "name": p.name, "photos": p.photos, "kind": p.kind.value,
                             "contact": bool(p.contact)} for p in svc.people()],
                 "groups": [{"id": g.id, "photos": g.photos, "kind": g.kind.value}
@@ -93,6 +96,34 @@ class PeopleMethods:
         if not ok:
             raise ValueError("not a face of this person")
         return {"ok": True}
+
+    async def assign(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Il volto in questa foto è di un'altra persona: una con nome ("to") o una nuova ("name", "contact")."""
+        from ..people import name_cache
+
+        repo = self.service.repository
+        if params.get("to") is not None:
+            target = int(params["to"])
+        else:
+            name = str(params.get("name") or "").strip()
+            if not name:
+                raise ValueError("who is it?")
+            target = repo.person_named(name, contact=params.get("contact") or None).id
+            name_cache.remember([name])
+        source = {"person": int(params["person"])} if params.get("person") is not None \
+            else {"group": int(params.get("group", -1))}
+        moved = repo.assign(str(params.get("path", "")), target, **source)
+        return {"moved": moved, "person": target}
+
+    async def ignore(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Togli questo volto: sbagliato o non riconoscibile; non torna nemmeno con le foto nuove."""
+        self.service.repository.ignore_group(int(params.get("group", -1)))
+        return await self.people({})
+
+    async def restore(self, params: dict[str, Any]) -> dict[str, Any]:
+        group = params.get("group")
+        self.service.repository.restore_ignored(int(group) if group is not None else None)
+        return await self.people({})
 
     async def remove(self, params: dict[str, Any]) -> dict[str, Any]:
         """L'algoritmo ha sbagliato: in questa foto non c'è questa persona."""

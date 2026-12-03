@@ -16,6 +16,8 @@ class JobView:
     @staticmethod
     def of(job: Job, full: bool = True) -> dict[str, Any]:
         view = job.to_dict(with_result=False)
+        if full and not job.active and job.result_data.get("proposal"):   # riordino con l'AI
+            view["proposal"] = job.result_data["proposal"]
         if full and not job.active:
             view["text"] = JobView._text(job)
             results = JobView._results(job)

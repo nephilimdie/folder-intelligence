@@ -27,6 +27,8 @@ final class SearchStore: ObservableObject {
     var onJobFinished: (EngineJob, Double) -> Void = { _, _ in }
     /// Opens the "Photos and people" window (on a tab, with a photo to search).
     var openPhotos: (PhotosStore.Tab, URL?) -> Void = { _, _ in }
+    /// Opens the "Tidy up" window (proposal or history).
+    var openOrganize: (OrganizeStore.Tab) -> Void = { _ in }
     /// Other parts of the app (Photos and people) waiting for their own requests.
     var jobDoneListeners: [(EngineJob) -> Void] = []
 

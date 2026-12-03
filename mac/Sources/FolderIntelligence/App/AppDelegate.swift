@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let preferences = Preferences()
     lazy var panel = SearchPanelController(store: store)
     lazy var photos = PhotosWindowController(store: PhotosStore(engine: store))
+    lazy var organize = OrganizeWindowController(store: OrganizeStore(engine: store))
 
     private let hotKey = HotKey()
     private let services = ServiceProvider()
@@ -42,6 +43,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             .sink { [weak self] fraction in self?.dockProgress.show(fraction) }
             .store(in: &subscriptions)
+        store.openOrganize = { [weak self] tab in
+            self?.panel.hide()
+            self?.organize.show(tab)
+        }
         services.onFiles = { [weak self] urls in
             guard let self, let first = urls.first else { return }
             if UTType(filenameExtension: first.pathExtension)?.conforms(to: .image) == true {
@@ -94,6 +99,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: String(localized: "Search Your Files…"), action: #selector(dockSearch), keyEquivalent: "")
         menu.addItem(withTitle: String(localized: "Search with a Photo…"), action: #selector(dockPhoto), keyEquivalent: "")
         menu.addItem(withTitle: String(localized: "People in Photos…"), action: #selector(dockPeople), keyEquivalent: "")
+        menu.addItem(withTitle: String(localized: "Tidy Up Folders…"), action: #selector(dockOrganize), keyEquivalent: "")
         menu.items.forEach { $0.target = self }
         return menu
     }
@@ -101,6 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func dockSearch() { panel.show() }
     @objc private func dockPhoto() { photos.show(.search) }
     @objc private func dockPeople() { photos.show(.people) }
+    @objc private func dockOrganize() { organize.show(.organize) }
 
     func applicationWillTerminate(_ notification: Notification) {
         store.stop()   // the engine saves the encrypted index before it exits

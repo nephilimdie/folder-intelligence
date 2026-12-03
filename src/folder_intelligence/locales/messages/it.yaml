@@ -94,6 +94,11 @@ audit:
 app:
   people_analyze: Volti nelle foto
   people_analyzed: Ho guardato {n} foto.
+  history_organize: Riordino
+  history_dedupe: Duplicati nel Cestino
+  history_rename: Rinomina
+  organize_ai: Riordino con l'AI
+  organize_ai_off: "Il modello AI è spento: attivalo nelle Impostazioni per farti proporre come riordinare."
   background_saved: Aggiorno le ricerche salvate
   background_scan: Controllo le cartelle sorvegliate {folder}
   background_enrich: Leggo i file

@@ -26,6 +26,7 @@ CREATE INDEX IF NOT EXISTS faces_doc ON faces(doc);
 CREATE INDEX IF NOT EXISTS faces_cluster ON faces(cluster);
 CREATE TABLE IF NOT EXISTS people(id INTEGER PRIMARY KEY, name TEXT UNIQUE COLLATE NOCASE, kind TEXT,
                                   contact TEXT);
+CREATE TABLE IF NOT EXISTS ignored_groups(cluster INTEGER PRIMARY KEY);
 """
 IMAGE_EXT = (".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".tif", ".tiff")
 
@@ -65,12 +66,37 @@ class FaceRepository:
                       "AND f2.person IS NOT NULL LIMIT 1) WHERE person IS NULL AND cluster IS NOT NULL")
 
     def name_group(self, group: int, name: str, kind: SubjectKind, contact: str | None = None) -> Person:
+        person = self.person_named(name, kind, contact)
+        with self.index.conn() as c:
+            c.execute("UPDATE faces SET person = ? WHERE cluster = ?", (person.id, group))
+        return person
+
+    def person_named(self, name: str, kind: SubjectKind = SubjectKind.PERSON, contact: str | None = None) -> Person:
+        """La persona con quel nome (creata se non c'è ancora)."""
         with self.index.conn() as c:
             c.execute("INSERT INTO people(name, kind, contact) VALUES (?, ?, ?) ON CONFLICT(name) DO UPDATE SET "
                       "contact = COALESCE(excluded.contact, people.contact)", (name, kind.value, contact))
-            pid = c.execute("SELECT id FROM people WHERE name = ?", (name,)).fetchone()["id"]
-            c.execute("UPDATE faces SET person = ? WHERE cluster = ?", (pid, group))
-        return Person(pid, name, kind, contact)
+            row = c.execute("SELECT id, contact FROM people WHERE name = ?", (name,)).fetchone()
+        return Person(row["id"], name, kind, row["contact"])
+
+    def assign(self, path: str, to_person: int, person: int | None = None, group: int | None = None) -> int:
+        """In questa foto il volto è di un'altra persona: passa a lei (e al suo gruppo, così il prossimo
+        raggruppamento non lo riporta indietro). Da una persona con nome o da un volto senza nome."""
+        where, value = ("f.person = ?", person) if person is not None else ("f.cluster = ?", group)
+        with self.index.conn() as c:
+            faces = [r["id"] for r in c.execute(
+                f"SELECT f.id FROM faces f JOIN docs d ON d.id = f.doc WHERE {where} AND d.path = ?",
+                (value, path)).fetchall()]
+            if not faces:
+                return 0
+            row = c.execute("SELECT cluster FROM faces WHERE person = ? AND cluster IS NOT NULL GROUP BY cluster "
+                            "ORDER BY COUNT(*) DESC LIMIT 1", (to_person,)).fetchone()
+            target = row["cluster"] if row else c.execute("SELECT COALESCE(MAX(cluster), 0) + 1 g FROM faces").fetchone()["g"]
+            marks = ",".join("?" * len(faces))
+            c.execute(f"UPDATE faces SET person = ?, cluster = ? WHERE id IN ({marks})", (to_person, target, *faces))
+            if person is not None:
+                c.execute(f"UPDATE people SET portrait = NULL WHERE id = ? AND portrait IN ({marks})", (person, *faces))
+        return len(faces)
 
     def forget_all(self) -> int:
         """Cancella volti, impronte e nomi (i fatti della scena, non biometrici, restano)."""
@@ -95,12 +121,39 @@ class FaceRepository:
             return int(c.execute("SELECT COALESCE(MAX(cluster), 0) + 1 n FROM faces").fetchone()["n"])
 
     def groups(self, unnamed_only: bool = False, limit: int = 20) -> list[FaceGroup]:
-        where = "WHERE f.cluster IS NOT NULL" + (" AND f.person IS NULL" if unnamed_only else "")
+        where = ("WHERE f.cluster IS NOT NULL AND f.cluster NOT IN (SELECT cluster FROM ignored_groups)"
+                 + (" AND f.person IS NULL" if unnamed_only else ""))
         with self.index.conn() as c:
             rows = c.execute(f"SELECT f.cluster, f.kind, COUNT(DISTINCT f.doc) photos, p.name FROM faces f "
                              f"JOIN docs d ON d.id = f.doc LEFT JOIN people p ON p.id = f.person {where} "
                              f"GROUP BY f.cluster ORDER BY photos DESC LIMIT ?", (limit,)).fetchall()
         return [FaceGroup(r["cluster"], SubjectKind(r["kind"]), r["photos"], r["name"]) for r in rows]
+
+    # ------------------------------------------------------------ volti ignorati
+    def ignore_group(self, group: int) -> None:
+        """Non è un volto, o non si riconosce: il gruppo sparisce. Resta però come gruppo, così i volti
+        simili che arriveranno ci finiscono dentro invece di riproporsi."""
+        with self.index.conn() as c:
+            c.execute("INSERT OR IGNORE INTO ignored_groups(cluster) VALUES (?)", (group,))
+
+    def ignored_count(self) -> int:
+        with self.index.conn() as c:
+            return c.execute("SELECT COUNT(*) n FROM ignored_groups").fetchone()["n"]
+
+    def restore_ignored(self, group: int | None = None) -> int:
+        """Rimette nell'elenco un volto nascosto (o tutti)."""
+        with self.index.conn() as c:
+            if group is not None:
+                return c.execute("DELETE FROM ignored_groups WHERE cluster = ?", (group,)).rowcount
+            return c.execute("DELETE FROM ignored_groups").rowcount
+
+    def ignored_groups(self) -> list[FaceGroup]:
+        """I volti nascosti, con quante foto: per poterli rimettere uno alla volta."""
+        with self.index.conn() as c:
+            rows = c.execute("SELECT f.cluster, f.kind, COUNT(DISTINCT f.doc) photos FROM faces f "
+                             "JOIN ignored_groups i ON i.cluster = f.cluster GROUP BY f.cluster "
+                             "ORDER BY photos DESC").fetchall()
+        return [FaceGroup(r["cluster"], SubjectKind(r["kind"]), r["photos"]) for r in rows]
 
     def group(self, group: int) -> FaceGroup | None:
         return next((g for g in self.groups(limit=100_000) if g.id == group), None)

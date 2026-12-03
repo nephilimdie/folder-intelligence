@@ -130,3 +130,62 @@ def test_analyze_faces_now_runs_as_a_job_even_with_nothing_to_do(sample_dir):
     assert [m for m in messages if m.get("id") == 1][0]["result"]["job"]
     done = [m["job"] for m in messages if m.get("event") == "job_done"]
     assert done and done[0]["status"] == "done"
+
+
+def test_organize_proposal_apply_with_exclusions_history_and_undo(tmp_path):
+    """Proposta (prima/dopo), un file escluso resta dov'è, la modifica va in cronologia e si annulla."""
+    import asyncio
+    import os
+    from types import SimpleNamespace
+
+    from folder_intelligence.app_engine.organize_methods import OrganizeMethods
+    from folder_intelligence.assistant import Assistant
+    from folder_intelligence.memory import create_memory
+
+    root = tmp_path / "Scrivania"
+    root.mkdir()
+    for name, year in (("fattura.pdf", 2023), ("foto.jpg", 2024), ("nota.txt", 2024)):
+        (root / name).write_text("x")
+        stamp = __import__("datetime").datetime(year, 3, 5).timestamp()
+        os.utime(root / name, (stamp, stamp))
+    methods = OrganizeMethods(SimpleNamespace(assistant=Assistant(root, memory=create_memory("inmemory"), use_ai=False)))
+
+    async def flow():
+        proposal = await methods.plan({"path": str(root), "method": "year"})
+        assert proposal["moves"] == 3 and {g["folder"] for g in proposal["after"]} == {"2023", "2024"}
+        assert proposal["before"] == [{"name": "", "files": 3, "folder": False}]
+        done = await methods.apply({"plan": proposal["plan"], "exclude": [str(root / "nota.txt")]})
+        assert done["moved"] == 2 and (root / "2023" / "fattura.pdf").exists() and (root / "nota.txt").exists()
+        op = (await methods.history({}))["operations"][0]
+        assert op["id"] == done["operation"] and op["undoable"] and op["label"]
+        assert len((await methods.history_moves({"id": op["id"]}))["moves"]) == 2
+        assert (await methods.undo({"id": op["id"]}))["restored"] == 2
+        assert (root / "fattura.pdf").exists() and (root / "foto.jpg").exists()
+
+    asyncio.run(flow())
+
+
+def test_ai_advisor_designs_folders_and_assigns_files(tmp_path):
+    import asyncio
+
+    from folder_intelligence.index import Index
+    from folder_intelligence.models import FileInfo
+    from folder_intelligence.organizing import OrganizeAdvisor
+
+    class FakeAI:
+        async def generate_json(self, prompt, system="", schema=None, model=None):
+            if "assign" in str(schema):
+                return {"assign": [{"i": 1, "folder": "Clienti/Rossi"}, {"i": 2, "folder": "KEEP"},
+                                   {"i": 3, "folder": "../fuori"}]}
+            return {"reply": "Per cliente.", "folders": [{"name": "Clienti/Rossi", "purpose": "pratiche Rossi"}]}
+
+    root = tmp_path / "Lavoro"
+    root.mkdir()
+    files = []
+    for name in ("rossi_f24.pdf", "nota.txt", "altro.pdf"):
+        (root / name).write_text("x")
+        files.append(FileInfo(root / name, 1, 0.0))
+    reply, folders, plan = asyncio.run(OrganizeAdvisor(FakeAI(), Index(tmp_path / "i.db.enc")).propose(
+        files, root, [{"role": "user", "content": "studio da commercialista"}]))
+    assert reply == "Per cliente." and folders[0]["name"] == "Clienti/Rossi"
+    assert [(m.src.split("/")[-1], m.reason) for m in plan.moves] == [("rossi_f24.pdf", "Clienti/Rossi")]

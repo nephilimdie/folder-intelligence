@@ -11,6 +11,8 @@ struct MenuContent: View {
             .keyboardShortcut(preferences.shortcut.keyboardShortcut)
         Button(String(localized: "Search with a Photo…")) { store.openPhotos(.search, nil) }
         Button(String(localized: "People in Photos…")) { store.openPhotos(.people, nil) }
+        Button(String(localized: "Tidy Up Folders…")) { store.openOrganize(.organize) }
+        Button(String(localized: "History of Changes…")) { store.openOrganize(.history) }
         Divider()
         Text(store.statusText)
         if let work = store.background {

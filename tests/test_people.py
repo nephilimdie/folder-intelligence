@@ -208,3 +208,49 @@ def test_face_positions_for_the_preview(tmp_path):
         c.execute("INSERT INTO docs(id, path, name, ext) VALUES (1, '/f/1.jpg', '1.jpg', '.jpg')")
         c.execute("INSERT INTO faces(id, doc, kind, box, cluster) VALUES (1, 1, 'person', '[0.1, 0.2, 0.3, 0.4]', 4)")
     assert repo.boxes(group=4) == {"/f/1.jpg": [[0.1, 0.2, 0.3, 0.4]]}
+
+
+def test_an_ignored_face_disappears_and_similar_new_faces_stay_hidden(tmp_path):
+    from folder_intelligence.index import Index, pack
+    from folder_intelligence.people.face_clusterer import FaceClusterer
+    from folder_intelligence.people.face_repository import FaceRepository
+
+    index = Index(tmp_path / "i.db.enc")
+    repo = FaceRepository(index)
+    with index.conn() as c:
+        for i in (1, 2, 3, 4):
+            c.execute("INSERT INTO docs(id, path, name, ext) VALUES (?, ?, ?, '.jpg')", (i, f"/f/{i}.jpg", f"{i}.jpg"))
+        for i in (1, 2, 3):
+            c.execute("INSERT INTO faces(id, doc, kind, box, embedding, cluster) VALUES (?, ?, 'person', '[0,0,.2,.2]', ?, 9)",
+                      (i, i, pack([1.0, 0.0, 0.0])))
+    assert [g.id for g in repo.groups(unnamed_only=True)] == [9]
+    repo.ignore_group(9)
+    assert repo.groups(unnamed_only=True) == [] and repo.ignored_count() == 1
+    with index.conn() as c:   # una foto nuova con lo stesso volto
+        c.execute("INSERT INTO faces(id, doc, kind, box, embedding) VALUES (4, 4, 'person', '[0,0,.2,.2]', ?)",
+                  (pack([0.99, 0.05, 0.0]),))
+    FaceClusterer(repo).run()
+    assert repo.groups(unnamed_only=True) == []          # finisce nel gruppo ignorato
+    assert [(g.id, g.photos) for g in repo.ignored_groups()] == [(9, 4)]
+    assert repo.restore_ignored(9) == 1 and repo.groups(unnamed_only=True)[0].photos == 4
+
+
+def test_a_face_moves_to_the_right_person_and_stays_there(tmp_path):
+    from folder_intelligence.index import Index
+    from folder_intelligence.people.face_clusterer import FaceClusterer
+    from folder_intelligence.people.face_repository import FaceRepository
+
+    index = Index(tmp_path / "i.db.enc")
+    repo = FaceRepository(index)
+    with index.conn() as c:
+        for i, cluster in ((1, 3), (2, 3), (3, 8)):
+            c.execute("INSERT INTO docs(id, path, name, ext) VALUES (?, ?, ?, '.jpg')", (i, f"/f/{i}.jpg", f"{i}.jpg"))
+            c.execute("INSERT INTO faces(id, doc, kind, box, cluster) VALUES (?, ?, 'person', '[0,0,.2,.2]', ?)", (i, i, cluster))
+    marco = repo.name_group(3, "Marco", SubjectKind.PERSON)
+    anna = repo.name_group(8, "Anna", SubjectKind.PERSON)
+    assert repo.assign("/f/2.jpg", anna.id, person=marco.id) == 1
+    FaceClusterer(repo).run()
+    assert repo.photos_of([marco.id]) == ["/f/1.jpg"]
+    assert sorted(repo.photos_of([anna.id])) == ["/f/2.jpg", "/f/3.jpg"]
+    luca = repo.person_named("Luca")                       # una persona nuova, dalla foto
+    assert repo.assign("/f/1.jpg", luca.id, person=marco.id) == 1 and repo.photos_of([luca.id]) == ["/f/1.jpg"]

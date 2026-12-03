@@ -20,6 +20,10 @@ final class PhotosStore: ObservableObject {
     // people
     @Published private(set) var facesEnabled = false
     @Published private(set) var pending = 0
+    @Published private(set) var ignored = 0
+    @Published private(set) var hiddenGroups: [FaceGroupItem] = []
+    /// The face just hidden, for "Hidden · Undo".
+    @Published var lastHidden: FaceGroupItem?
     @Published private(set) var people: [PersonItem] = []
     @Published private(set) var groups: [FaceGroupItem] = []
     @Published var portraits: [String: NSImage] = [:]
@@ -27,6 +31,8 @@ final class PhotosStore: ObservableObject {
     @Published var shownGroup: FaceGroupItem?
     /// The person's photo shown large with the face circled (index in personPhotos).
     @Published var facePreview: Int?
+    /// The photo whose face goes to someone not named yet ("Someone else…").
+    @Published var assigning: FileHit?
     @Published var personPhotos: [FileHit] = []
     @Published private(set) var background: BackgroundWork?
     @Published private(set) var waitingReason = ""
@@ -141,6 +147,29 @@ final class PhotosStore: ObservableObject {
 
     // MARK: - People
 
+    /// A wrong face, or one that cannot be recognised: it goes away, and similar faces found later
+    /// join it instead of showing up again.
+    func ignore(_ group: FaceGroupItem) {
+        lastHidden = group
+        groups.removeAll { $0.id == group.id }
+        if shownGroup?.id == group.id { shownGroup = nil }
+        engine.request("people_ignore", ["group": group.id]) { [weak self] result in
+            guard case .success(let reply) = result else { return }
+            self?.apply(reply)
+        }
+    }
+
+    /// Puts a hidden face back in the list (or all of them, with no face).
+    func restoreIgnored(_ group: FaceGroupItem? = nil) {
+        if group == nil || group?.id == lastHidden?.id { lastHidden = nil }
+        var params: [String: Any] = [:]
+        if let group { params["group"] = group.id }
+        engine.request("people_restore", params) { [weak self] result in
+            guard case .success(let reply) = result else { return }
+            self?.apply(reply)
+        }
+    }
+
     func refreshPeople() {
         engine.request("people") { [weak self] result in
             guard case .success(let reply) = result else { return }
@@ -223,6 +252,8 @@ final class PhotosStore: ObservableObject {
     private func apply(_ reply: [String: Any]) {
         facesEnabled = reply["enabled"] as? Bool ?? false
         pending = reply["pending"] as? Int ?? 0
+        ignored = reply["ignored"] as? Int ?? 0
+        hiddenGroups = JSONBridge.decode([FaceGroupItem].self, from: reply["ignored_groups"]) ?? []
         people = JSONBridge.decode([PersonItem].self, from: reply["people"]) ?? []
         groups = JSONBridge.decode([FaceGroupItem].self, from: reply["groups"]) ?? []
     }
