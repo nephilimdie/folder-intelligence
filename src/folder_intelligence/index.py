@@ -277,7 +277,7 @@ class Index:
         return int(r["n"] or 0), int(r["e"] or 0)
 
     def fts(self, query: str, root: Path | None = None, limit: int = 50,
-            min_match: int = 1) -> list[tuple[str, float, str]]:
+            min_match: int = 1, titles_only: bool = False) -> list[tuple[str, float, str]]:
         """Ricerca testuale. `min_match`: quante parole della richiesta devono comparire
         nel documento (1 = basta una; ricerche precise: 2 su 3 ecc.)."""
         terms = list(dict.fromkeys(query_terms(query)))[:8]
@@ -295,7 +295,7 @@ class Index:
         sql = ("SELECT d.path, bm25(docs_fts, 8.0, 6.0, 4.0, 5.0, 1.0) AS score, "
                "snippet(docs_fts, 4, '«', '»', '…', 12) AS snip "
                "FROM docs_fts JOIN docs d ON d.id = docs_fts.rowid WHERE docs_fts MATCH ?")
-        args: list[Any] = [match]
+        args: list[Any] = ["{name title} : (" + match + ")" if titles_only else match]
         if root:
             sql += " AND d.path LIKE ?"
             args.append(f"{root}/%")

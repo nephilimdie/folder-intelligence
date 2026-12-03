@@ -78,6 +78,7 @@ def test_background_service_indexes_watched_folders_on_its_own(tmp_path, monkeyp
     # un file aggiunto dal Finder viene raccolto al giro successivo; uno cancellato esce dall'indice
     (folder / "nuovo.txt").write_text("contratto nuovo")
     (folder / "lettera.txt").unlink()
+    time.sleep(1.5)   # il registro delle modifiche di macOS (FSEvents) annota con un piccolo ritardo
     asyncio.run(background.run_service(once=True, ai=ai))
     assert Index().get(folder / "nuovo.txt") is not None and Index().get(folder / "lettera.txt") is None
 

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from ..audio import Transcriber
     from ..ai import AIEngine
     from ..documents import VisualReader
     from ..people import PhotoAnalyzer
@@ -35,6 +36,8 @@ class ExtractContext:
     visual: "VisualReader | None" = None   # OCR + modello visivo per immagini e pagine scansionate
     deep: bool = True                      # fase di comprensione (False = passo veloce)
     photos: "PhotoAnalyzer | None" = None  # scena, persone, animali e volti delle foto
+    transcriber: "Transcriber | None" = None   # parlato di audio e video (solo nella comprensione)
+    audio_max_seconds: float = 1800.0
 
     async def vision_ok(self) -> bool:
         return bool(self.use_vision and self.ai and await self.ai.can_see())

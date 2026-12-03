@@ -11,7 +11,7 @@ router:
     - use ONLY the listed commands; at most $max_steps steps; no useless steps: commands scan the folder on their own, so do NOT add 'scan' or 'largest' unless the user asks for them;
     - several steps only if the user asks for several things, in the order they ask;
     - 'path' is the folder to work on as the user wrote it (e.g. ~/Documents, Downloads, Desktop), otherwise null (= current folder);
-    - 'args' contains only the arguments listed for that command, with valid values; if you don't know a value, leave it out; text arguments (query, text) stay in the user's language;
+    - 'args' contains only the arguments listed for that command, with valid values; if you don't know a value, leave it out; text arguments (query, text) stay in the user's language; in 'query' keep possessives (my, mio, mia) and words about recency (updated, latest, aggiornato, ultimo): they mean "documents of the user" and "newest first";
     - commands that MODIFY FILES only if the user explicitly asks for that action;
     - FOLLOW-UPS: if the request continues the active search (adds a condition such as recent, older, a type, a date, an amount, 'is it a pdf?', 'the newest one', or refers to it/them), use refine_results with the condition as 'text', NOT a new search; ambiguous requests usually refer to the active search;
     - a NEW SUBJECT (another kind of document or thing, e.g. 'and the passport?', 'new search: X') is a new 'search' with that subject as query, even if a search is active;

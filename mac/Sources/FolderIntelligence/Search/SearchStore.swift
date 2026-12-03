@@ -1,0 +1,203 @@
+import AppKit
+import UniformTypeIdentifiers
+
+/// State of the search panel and the menu: what is typed, quick results while typing, the question
+/// being answered, the selected frame, the engine's status. Main thread only.
+final class SearchStore: ObservableObject {
+    @Published var query = "" {
+        didSet { if query != oldValue { queryChanged() } }
+    }
+    @Published var selection: Int?
+    @Published private(set) var quickHits: [FileHit] = []
+    @Published private(set) var searching = false
+    @Published private(set) var turn: Turn?
+    @Published private(set) var status: EngineClient.Status = .starting
+    @Published private(set) var jobs: [EngineJob] = []
+    @Published private(set) var idlePhase = ""
+    @Published private(set) var notice: String?
+    @Published private(set) var version = ""
+    @Published private(set) var focusRequest = 0
+
+    /// A request finished (job, seconds it took): the app may notify when the panel is closed.
+    var onJobFinished: (EngineJob, Double) -> Void = { _, _ in }
+
+    private let engine = EngineClient()
+    private var quickWork: DispatchWorkItem?
+    private var noticeWork: DispatchWorkItem?
+
+    init() {
+        engine.onStatus = { [weak self] status in self?.statusChanged(status) }
+        engine.onEvent = { [weak self] name, body in self?.handle(event: name, body: body) }
+    }
+
+    // MARK: - Engine
+
+    func start() { engine.start() }
+    func stop() { engine.stop() }
+    func restartEngine() { engine.restart() }
+    func requestFocus() { focusRequest += 1 }
+
+    // MARK: - What the panel shows
+
+    /// The answer stays on screen while the field still holds its question.
+    var showsTurn: Bool {
+        guard let turn else { return false }
+        return query.trimmingCharacters(in: .whitespacesAndNewlines) == turn.question
+    }
+    var hits: [FileHit] { showsTurn ? (turn?.hits ?? []) : quickHits }
+    var selectedHit: FileHit? {
+        guard let selection, hits.indices.contains(selection) else { return nil }
+        return hits[selection]
+    }
+    var confirmation: EngineJob.Confirmation? { showsTurn ? turn?.confirmation : nil }
+    var isAnswering: Bool { turn.map { !$0.done } ?? false }
+    var runningJobs: [EngineJob] { jobs.filter(\.isRunning) }
+    var isWorking: Bool { isAnswering || !runningJobs.isEmpty }
+    var isReady: Bool { status == .ready }
+
+    var statusText: String {
+        switch status {
+        case .starting: return String(localized: "Starting the engine…")
+        case .ready: return String(localized: "Ready · local and encrypted")
+        case .waiting: return String(localized: "Waiting: the terminal chat is using the index")
+        case .paused: return String(localized: "Paused: the terminal chat is open")
+        case .failed(let message): return message
+        }
+    }
+
+    // MARK: - Actions
+
+    func moveSelection(_ step: Int) {
+        guard !hits.isEmpty else { selection = nil; return }
+        let next = (selection ?? (step > 0 ? -1 : hits.count)) + step
+        selection = min(max(next, 0), hits.count - 1)
+    }
+
+    func ask(_ text: String? = nil) {
+        let question = (text ?? query).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !question.isEmpty else { return }
+        let fresh = Turn(question: question)
+        turn = fresh
+        if query != question { query = question }
+        quickWork?.cancel()
+        selection = nil
+        engine.request("ask", ["text": question]) { [weak self] result in
+            guard let self, self.turn?.id == fresh.id else { return }
+            switch result {
+            case .success(let reply): self.turn?.jobId = reply["job"] as? String
+            case .failure(let error): self.fail(error.message)
+            }
+        }
+    }
+
+    /// Yes / no to the question shown with the answer: the engine continues on the same session.
+    func answer(_ yes: Bool) {
+        guard let jobId = turn?.jobId, let current = turn?.id else { return }
+        turn?.done = false
+        turn?.progress = nil
+        engine.request("answer", ["job": jobId, "yes": yes]) { [weak self] result in
+            guard let self, self.turn?.id == current else { return }
+            switch result {
+            case .success(let reply): self.turn?.jobId = reply["job"] as? String
+            case .failure(let error): self.fail(error.message)
+            }
+        }
+    }
+
+    func cancel(_ jobId: String? = nil) {
+        guard let id = jobId ?? turn?.jobId else { return }
+        engine.request("cancel", ["job": id])
+    }
+
+    /// A file dropped on the panel or sent from Finder's Services menu.
+    func handleDropped(_ urls: [URL]) {
+        guard let url = urls.first else { return }
+        var isFolder: ObjCBool = false
+        FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder)
+        if isFolder.boolValue {
+            query = String(localized: "search in \"\(url.path)\" ")
+            requestFocus()
+        } else if UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true {
+            ask(String(localized: "find this photo \"\(url.path)\""))
+        } else {
+            query = "\"\(url.path)\" "
+            requestFocus()
+        }
+    }
+
+    // MARK: - Engine events
+
+    private func handle(event: String, body: [String: Any]) {
+        switch event {
+        case "ready":
+            version = body["version"] as? String ?? ""
+        case "jobs":
+            jobs = JSONBridge.decode([EngineJob].self, from: body["jobs"]) ?? jobs
+            idlePhase = (body["idle"] as? [String: Any])?["phase"] as? String ?? ""
+            if let id = turn?.jobId, turn?.done == false, let live = jobs.first(where: { $0.id == id }) {
+                turn?.progress = live.progress
+            }
+        case "job_done":
+            guard let job = JSONBridge.decode(EngineJob.self, from: body["job"]) else { return }
+            if turn?.jobId == job.id {
+                turn?.job = job
+                turn?.done = true
+                turn?.progress = nil
+                if showsTurn && !(job.results?.items.isEmpty ?? true) { selection = 0 }
+            }
+            onJobFinished(job, job.elapsedS ?? 0)
+        case "notice":
+            show(notice: body["text"] as? String)
+        default:
+            break
+        }
+    }
+
+    private func statusChanged(_ status: EngineClient.Status) {
+        self.status = status
+        if status == .ready && !query.isEmpty { queryChanged() }   // text typed while it was starting
+        if status != .ready && status != .starting && isAnswering {
+            fail(statusText)
+        }
+    }
+
+    private func fail(_ message: String) {
+        turn?.done = true
+        turn?.error = message
+    }
+
+    private func show(notice text: String?) {
+        notice = text
+        noticeWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.notice = nil }
+        noticeWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10, execute: work)
+    }
+
+    /// Results while typing, from the index only (no AI model): only the latest text counts.
+    private func queryChanged() {
+        selection = nil
+        quickWork?.cancel()
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !showsTurn else { return }
+        guard text.count >= 2, isReady else {
+            quickHits = []
+            searching = false
+            return
+        }
+        searching = true
+        let work = DispatchWorkItem { [weak self] in
+            self?.engine.request("quick", ["text": text]) { result in
+                guard let self, self.query.trimmingCharacters(in: .whitespacesAndNewlines) == text else { return }
+                guard case .success(let reply) = result, (reply["stale"] as? Bool) != true else {
+                    if case .failure = result { self.searching = false }
+                    return
+                }
+                self.searching = false
+                self.quickHits = JSONBridge.decode([FileHit].self, from: reply["items"]) ?? []
+            }
+        }
+        quickWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.16, execute: work)
+    }
+}

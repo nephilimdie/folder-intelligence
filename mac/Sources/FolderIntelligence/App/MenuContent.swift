@@ -1,0 +1,29 @@
+import SwiftUI
+
+/// The menu bar menu: open the sheet, see what the engine is doing, stop it, Settings, Quit.
+struct MenuContent: View {
+    @ObservedObject var store: SearchStore
+    @ObservedObject var preferences: Preferences
+    let open: () -> Void
+
+    var body: some View {
+        Button(String(localized: "Search Your Files…"), action: open)
+            .keyboardShortcut(preferences.shortcut.keyboardShortcut)
+        Divider()
+        Text(store.statusText)
+        if store.idlePhase == "scan" || store.idlePhase == "enrich" {
+            Text(String(localized: "Reading watched folders"))
+        }
+        ForEach(store.runningJobs) { job in
+            Button(String(localized: "Stop “\(job.title)”")) { store.cancel(job.id) }
+        }
+        if case .failed = store.status {
+            Button(String(localized: "Restart engine")) { store.restartEngine() }
+        }
+        Divider()
+        SettingsLink { Text(String(localized: "Settings…")) }
+            .keyboardShortcut(",")
+        Button(String(localized: "Quit Folder Intelligence")) { NSApp.terminate(nil) }
+            .keyboardShortcut("q")
+    }
+}

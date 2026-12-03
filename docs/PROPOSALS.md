@@ -44,7 +44,12 @@ part 2 is decided: it is a list to choose from.
 
 Effort legend: **S** a few hours · **M** a day · **L** several days · **XL** several weeks.
 
-### A. Mac app: one search bar with floating boxes
+### A. Mac app: one search bar with floating boxes — stages 1–2 ✅ done (1.31.0)
+
+Built as a menu bar app (`mac/`) with the engine as a child process (`--app`), shortcut ⌃⌥Space, a
+contact-sheet panel, Quick Look, Finder reveal, drag and drop, Finder Services, notifications, open at login.
+Still open: detachable floating boxes (stage 3), Shortcuts app actions, signing for distribution (stage 5).
+
 
 **Why.** Manage files intelligently without opening the terminal: a Spotlight-like bar, always one
 shortcut away, with results that stay on screen as long as you need them.
@@ -174,6 +179,34 @@ several legacy files don't.
 consistent, including for the Mac app.
 **What to do.** `/impeccable init`: a few questions, out comes `PRODUCT.md`.
 **Effort.** S.
+
+### M. Search by photo, with the image-finder-extension techniques — ✅ done (1.30.0)
+
+**Why.** Today "similar photos" compares only a 64-bit grayscale fingerprint (dHash, via `sips`):
+it finds resized and recompressed copies, but misses crops, screenshots of a photo and photos with the
+same shapes but different colors. The Chrome extension in `~/Progetti/image-finder-extension` already
+solves this, in JavaScript, with a proven pipeline.
+**What to reuse** (ported to Python, OpenCV is already an optional dependency):
+- **color grid 16×16** next to dHash: score = 0.52 × dHash + 0.38 × color + 0.10 × aspect ratio
+  (the extension's weights);
+- **aspect-aware crops** (left/center/right or top/center/bottom): finds a crop or a screenshot of a photo;
+- **ORB + ratio test + RANSAC homography** only on uncertain candidates: confirms a match even when the
+  photo is cropped, rotated or photographed from a screen.
+**What it enables.** "find this photo" (drag an image or give a path → where it is, its copies and
+crops), better photo duplicates (same picture, different size or format), screenshots traced back to
+their originals.
+**Effort.** M (signature + comparison + command); the fingerprints already live in the encrypted index.
+
+### N. Searchable audio: local transcription (from media-intelligence) — ✅ done (1.30.0)
+
+**Why.** Voice notes and recordings (`.m4a`, `.opus`, WhatsApp voice messages, e.g. the recordings in
+the Nextip folder) are indexed today only by name and metadata: their content cannot be searched.
+`~/Progetti/media-intelligence` already has a `faster-whisper` engine.
+**What to do.** A transcription extractor (Whisper `small`/`medium`, local, Apple GPU via
+`whisper.cpp`/MLX or faster-whisper on CPU) in the AI-understanding pass: the transcript becomes the
+file's text, searchable by words and meaning.
+**Effort.** M. **To decide:** model size (speed vs accuracy in Italian), and whether to transcribe
+every audio file or only on request.
 
 ---
 

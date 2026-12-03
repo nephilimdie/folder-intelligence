@@ -1,0 +1,54 @@
+"""Motore dell'app Mac: protocollo a righe JSON su standard input/output, nessuna porta."""
+
+import json
+import os
+import subprocess
+import sys
+import time
+
+from folder_intelligence.app_engine import JobView
+from folder_intelligence.jobs import DONE, Job
+
+
+def _engine(sample_dir, lines, wait=0.0, timeout=60):
+    """Avvia `--app --no-ai` come farebbe l'app e restituisce i messaggi ricevuti."""
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "folder_intelligence", "--app", "--no-ai", str(sample_dir)],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=dict(os.environ), text=True)
+    for line in lines:
+        proc.stdin.write(json.dumps(line) + "\n")
+    proc.stdin.flush()
+    time.sleep(wait)
+    proc.stdin.write(json.dumps({"id": 99, "method": "shutdown"}) + "\n")
+    proc.stdin.flush()
+    out, err = proc.communicate(timeout=timeout)
+    assert proc.returncode == 0, err
+    return [json.loads(line) for line in out.splitlines()]   # solo JSON: le stampe vanno sullo standard error
+
+
+def test_engine_answers_hello_and_runs_a_request_to_the_end(sample_dir):
+    messages = _engine(sample_dir, [{"id": 1, "method": "hello"},
+                                    {"id": 2, "method": "ask", "params": {"text": "trovami i duplicati"}},
+                                    {"id": 3, "method": "nope"}], wait=4)
+    assert messages[0]["event"] == "ready"
+    by_id = {m["id"]: m for m in messages if "id" in m}
+    assert by_id[1]["result"]["folder"] == str(sample_dir.resolve())
+    assert by_id[2]["result"]["job"] == "1"
+    assert "unknown method" in by_id[3]["error"]["message"]
+    done = [m["job"] for m in messages if m.get("event") == "job_done"]
+    assert done and done[0]["status"] == DONE and done[0]["text"]
+
+
+def test_engine_rejects_an_empty_request(sample_dir):
+    messages = _engine(sample_dir, [{"id": 1, "method": "ask", "params": {"text": "  "}}])
+    assert [m for m in messages if m.get("id") == 1][0]["error"]["message"] == "empty request"
+
+
+def test_job_view_turns_the_final_question_into_buttons():
+    job = Job(id="1", title="riordina", command="chat", status=DONE,
+              result_text="Sposto 3 file.\nConfermi? (sì/no)",
+              confirmation={"kind": "organize", "question": "Confermi?", "destructive": True})
+    view = JobView.of(job)
+    assert view["text"] == "Sposto 3 file."
+    assert view["needs_confirmation"]["yes_label"] and view["needs_confirmation"]["no_label"]
+    assert "text" not in JobView.of(job, full=False)

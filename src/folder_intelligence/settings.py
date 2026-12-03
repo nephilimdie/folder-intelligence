@@ -55,6 +55,9 @@ class Settings:
     home_folders_depth: int = 4            # livelli sotto la home (3–5)
     owner_name: str = ""                   # "mi chiamo …": il tuo nome non filtra le ricerche
     describe_photos: bool = False          # descrizione AI anche delle foto senza testo (lenta: ~10 s a foto)
+    audio_transcription: bool = True       # parlato di audio e video come testo cercabile (Whisper locale)
+    audio_model: str = "mlx-community/whisper-large-v3-turbo"
+    audio_max_minutes: int = 30            # si trascrivono al massimo i primi N minuti di ogni file
     calendar: str = "folderIntelligence"   # "off" per non creare eventi
     language: str = "auto"
     mcp_mode: str = "sealed"

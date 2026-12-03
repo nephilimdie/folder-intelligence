@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>Folder Intelligence</string>
+    <key>CFBundleDisplayName</key><string>Folder Intelligence</string>
+    <key>CFBundleIdentifier</key><string>app.folderintelligence.mac</string>
+    <key>CFBundleExecutable</key><string>FolderIntelligence</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>__VERSION__</string>
+    <key>CFBundleVersion</key><string>__VERSION__</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>it</string></array>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSUIElement</key><true/>
+    <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+    <key>NSHumanReadableCopyright</key><string>Local build. Everything stays on this Mac.</string>
+    <key>FIEngineCommand</key><string>__ENGINE__</string>
+    <key>NSServices</key>
+    <array>
+        <dict>
+            <key>NSMenuItem</key><dict><key>default</key><string>Ask Folder Intelligence</string></dict>
+            <key>NSMessage</key><string>askFolderIntelligence</string>
+            <key>NSPortName</key><string>Folder Intelligence</string>
+            <key>NSSendFileTypes</key><array><string>public.item</string></array>
+            <key>NSRequiredContext</key><dict/>
+        </dict>
+    </array>
+</dict>
+</plist>

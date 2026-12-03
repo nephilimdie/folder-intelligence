@@ -11,6 +11,10 @@ from string import Template
 
 from .locale_repository import repository
 
+# Lingua di tutto ciò che l'AI scrive nell'indice (titoli, descrizioni, tag, campi, descrizioni delle foto):
+# una sola lingua per tutti i file, la ricerca aggiunge da sé gli equivalenti delle parole dell'utente.
+INDEX_LANGUAGE = "English"
+
 
 def instruction(key: str, **values: object) -> str:
     """Istruzione con i segnaposto $nome sostituiti. KeyError se la chiave non esiste."""

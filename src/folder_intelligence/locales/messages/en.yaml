@@ -403,6 +403,21 @@ filters:
   only: only in {f}
   text: by {s}
   without: without {f}
+find_photo:
+  box: photo {name}
+  comparing: Comparing the photo with the indexed images …
+  content: similar content
+  crop: crop
+  description: 'Search by photo: where the same photo, its copies, crops and photos with the same content are (drag the image into the chat)'
+  example_similar: find photos similar to ~/Desktop/screenshot.png
+  example_where: where is this photo? ~/Downloads/photo.jpg
+  found: '📷 {name}: {n} images found.'
+  geometric: same scene
+  more_in_box: '  … {n} more in the box on the right.'
+  need_image: 'Tell me which image to look for: drag it into the chat or type its path (jpg, png, heic…).'
+  nothing: No copies, crops or similar photos of {name} among the indexed images.
+  preview: I'll look for the photo {name} among all indexed images.
+  same: same photo
 folder:
   altro: Other
   archivi: Archives
@@ -457,6 +472,7 @@ index_content:
 intelligence:
   icloud_only_download_analyze: '{name} is iCloud-only: download it to analyze it'
   meaning: meaning
+  name: title or name
   reading_files: reading {n} files
   spotlight: spotlight
   text: text
@@ -490,6 +506,10 @@ mcp_memory:
   period: 'Period: {start}–{end}. '
 mlx:
   mlx_engine_not_implemented_yet_use: 'the MLX engine is not implemented yet: use --engine llamacpp or ollama'
+mouse:
+  idle_paused: '⏸ Automatic indexing paused: click ▶ to resume it.'
+  idle_resumed: ▶ Automatic indexing resumed (it works while the chat is idle).
+  paused: paused
 new_search:
   closes_current_search_look_something_else: Closes the current search to look for something else (the boxes stay)
   new_search: new search
@@ -653,11 +673,24 @@ scan:
 scanner:
   folder_does_not_exist_not_folder: The folder {root} does not exist or is not a folder.
 search:
+  app_found: "{n} files for “{query}”"
   content_files_has_not_been_read: 'The content of the files in {root} has not been read yet: type ''index the folder'' to search inside them too.'
+  everywhere: everywhere
   files_results_f4_select: 🔎 {n} files for «{query}» → Results {box} (F4 to select it).
   find_beach_photos: find the beach photos
   found: '    found by: {sources}'
   have_read_content_files_out_type: 'I have read the content of {n} files out of {total}: type ''index the folder'' to search the others too.'
+  in_folder: in {folder}
+  kind:
+    ai_models: AI models
+    audio: audio and voice notes
+    email: emails
+    images: images
+    pdf: PDFs
+    video: videos
+  kind_found: '🗂 {n} {kind} files {where} ({size} in total):'
+  kind_more: '  … {n} more in the box on the right.'
+  kind_none: No {kind} files {where}.
   no_file_has_its_name: No file has '{query}' in its name.
   no_relevant_files: No relevant files for '{query}' in {root}.
   results: 'Results for ''{query}'':'
@@ -697,6 +730,9 @@ settings_models:
   tesseract: Tesseract
   text: ● on
   text_reading_ocr: Text reading (OCR)
+  transcription: Audio and video transcription
+  transcription_on: ● on, first {minutes} minutes
+  transcription_saved: 'Saved: applies to the audio and video the AI understands from now on.'
   yes_slow_10_per_photo: yes (slow, ~10 s per photo)
 settings_page:
   add_folder: + add a folder… (a)
@@ -792,8 +828,10 @@ skip_reason:
 sources:
   duplicates: duplicates
   faces: faces
+  photo: photo
   photos: photos
   rename: rename
+  type: file type
   versions: versions
 step_confirmation:
   go_ahead_yes_no: '{what}. Go ahead? (yes/no)'
@@ -834,6 +872,8 @@ tui:
   close: close
   close_box: close the box
   close_settings: close settings
+  collapse_key: click ▾
+  collapse_panel: collapse a panel
   commands: commands
   comparing: 🔗 comparing
   comparing_2: 🧬 comparing
@@ -881,6 +921,8 @@ tui:
   open_file: open the file
   paused: '○ paused: {reason}'
   pgup_pgdn: PgUp/PgDn
+  photo_signatures: 📷 photo signatures
+  photo_verify: 🔍 checking with OpenCV
   pick_answer: pick the answer
   pick_item: pick an item
   press_ctrl_c_again_ctrld: Press Ctrl+C again (or Ctrl+D / 'exit') to quit.
@@ -904,7 +946,7 @@ tui:
   space: space
   starting: starting…
   status_not_available: Status not available.
-  stop_stops: '''stop {id}'' stops #{id}'
+  stop_stops: '✕ or ''stop {id}'' stops #{id}'
   stopping: '🛑 Stopping #{id} ({title})…'
   stopping_2: '🛑 Stopping #{id}…'
   tag_finder: tag in Finder

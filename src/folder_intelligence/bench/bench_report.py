@@ -13,7 +13,7 @@ def report(results: list[BenchResult], skipped: list[str]) -> str:
     for r in results:
         by_config[r.config].append(r)
     fields = sorted({f for r in results for f in r.checks if not f.startswith("«")}) + ["words"]
-    header = f"{_("bench_report.combination"):<28}" + "".join(f"{f:>9}" for f in fields) + f"{_("bench_report.total"):>9}{'s/file':>8}"
+    header = f"{_('bench_report.combination'):<28}" + "".join(f"{f:>9}" for f in fields) + f"{_('bench_report.total'):>9}{'s/file':>8}"
     lines = [header, "─" * len(header)]
     for name, rows in by_config.items():
         cells = []

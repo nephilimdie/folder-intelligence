@@ -7,9 +7,7 @@ from .. import prompts
 
 
 def _language() -> str:
-    from ..i18n import language_name
-
-    return language_name()
+    return prompts.INDEX_LANGUAGE   # quello che si salva nell'indice è sempre in inglese
 
 
 def photo_prompt() -> str:

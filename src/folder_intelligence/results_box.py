@@ -111,7 +111,8 @@ class ResultBox:
         self.control = FormattedTextControl(self.render, focusable=True, key_bindings=kb, show_cursor=False)
         self.control.mouse_handler = self.on_mouse  # click per scegliere, doppio click per aprire
         self.window = Window(self.control, wrap_lines=False, height=lambda: self._height())
-        self.frame = SoftFrame(self.window, title=self.title, active=lambda: self.has_focus)
+        self.frame = SoftFrame(self.window, title=self.title, active=lambda: self.has_focus, collapsible=True,
+                               buttons=[(lambda: "✕", lambda: area.close(self))])   # clic: chiude il box
 
     def on_mouse(self, ev):
         """Click: seleziona il box e il file sotto il puntatore; doppio click: apre; rotellina: scorre."""

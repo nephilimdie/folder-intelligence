@@ -206,6 +206,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-mouse", action="store_true",
                    help=_("cli.dont_capture_mouse_native_text"))
     p.add_argument("--serve", action="store_true", help=_("cli.start_local_http_api_mac_app"))
+    p.add_argument("--app", action="store_true", help=argparse.SUPPRESS)   # motore dell'app Mac (stdin/stdout)
     p.add_argument("--install-background", action="store_true",
                    help=_("cli.install_service_completes_indexing_when_mac"))
     p.add_argument("--uninstall-background", action="store_true", help=_("cli.remove_background_service"))
@@ -389,8 +390,11 @@ async def run_chat(assistant: Assistant, progress: ProgressDisplay) -> int:
     except Exception as e:  # noqa: BLE001
         sec = _("cli.encryption_not_available_2", error=e)
     mcp = assistant.mcp
-    mcp_state = (_("cli.off") if mcp.mode == "off" else
-                 f"{mcp.mode} ({_("cli.reachable") if await mcp.available() else _("cli.not_reachable")})")
+    if mcp.mode == "off":
+        mcp_state = _("cli.off")
+    else:
+        reach = _("cli.reachable") if await mcp.available() else _("cli.not_reachable")
+        mcp_state = f"{mcp.mode} ({reach})"
     header = (_("cli.folder_2", dir=assistant.directory) + "\n" + _("cli.local_ai", state=ai_state)
               + f"\n{sec}\n" + _("cli.mcp_memory", state=mcp_state) + "\n\n"
               + _("cli.type_help_commands_exit_quit") + "\n"
@@ -588,6 +592,11 @@ def _main(argv: list[str] | None = None) -> int:
         from .bench import bench_init, bench_run
 
         return bench_init(args.bench_init) if args.bench_init else bench_run(args.bench, args.bench_configs)
+
+    if args.app:   # l'app Mac: prende il lucchetto dell'indice da sé, avvisando l'app se deve aspettare
+        from .app_engine import run as run_app
+
+        return run_app(args)
 
     # un solo processo alla volta scrive l'indice cifrato: se il servizio in background sta
     # lavorando, gli chiediamo di salvare e aspettiamo qualche secondo

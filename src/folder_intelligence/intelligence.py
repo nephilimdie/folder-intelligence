@@ -34,6 +34,8 @@ from .i18n import N_, _, language_name
 from .index import Index, query_terms
 from .ocr import OcrEngineKind, build_ocr
 from .threads import Cancelled, Timeout
+from .documents.email_header import read_email
+from .documents.enrichment_policy import EnrichmentPolicy
 from .vectors import EmbeddingProfile, EmbeddingStore, embedding_text
 from . import prompts
 
@@ -74,8 +76,8 @@ def expand_system() -> str:
 
 
 def summary_system() -> str:
-    """Istruzioni per capire un file; titolo, descrizione e tag nella lingua dell'utente."""
-    return prompts.instruction("summary.system", categories=", ".join(CATEGORIES), language=language_name(),
+    """Istruzioni per capire un file; titolo, descrizione e tag in inglese (la lingua dell'indice)."""
+    return prompts.instruction("summary.system", categories=", ".join(CATEGORIES), language=prompts.INDEX_LANGUAGE,
                                fields=DocumentFields.schema_hint())
 
 
@@ -125,6 +127,10 @@ class DocumentIntelligence:
         from .people import PeopleService
 
         self.people = PeopleService(self.index)
+        from .audio import build_transcriber
+
+        self.transcriber = build_transcriber()   # Whisper locale per il parlato (None se spento o assente)
+        self._audio_requeued = False
 
     def configure_reading(self, ocr, document_model: str, summary_model: str | None) -> None:
         """Motore OCR, modello per i documenti fotografati e modello per i riassunti."""
@@ -134,13 +140,16 @@ class DocumentIntelligence:
         from . import settings
 
         self.describe_photos = settings.load().describe_photos
+        self.audio_max_seconds = settings.load().audio_max_minutes * 60.0
 
     # --------------------------------------------------------------- estrazione
     async def extract(self, path: Path, vision: bool | None = None) -> Extraction:
         use_vision = self.use_vision if vision is None else (vision and self.use_vision)
         visual = VisualReader(self.ocr, self.ai, self.document_model, use_vision, self.describe_photos)
         ctx = ExtractContext(ai=self.ai, use_vision=use_vision, tmpdir=self._tmp, visual=visual,
-                             deep=vision is not False, photos=self.people.analyzer)
+                             deep=vision is not False, photos=self.people.analyzer,
+                             transcriber=self.transcriber if vision is not False else None,
+                             audio_max_seconds=self.audio_max_seconds)
         last_error = ""
         for ex in self.extractors:
             if not ex.supports(path) or not await ex.available(ctx):
@@ -209,6 +218,7 @@ class DocumentIntelligence:
         st = path.stat()
         if not force and self.index.fresh(path, st.st_size, st.st_mtime):
             return self.index.get(path)  # type: ignore[return-value]
+        deep = deep and EnrichmentPolicy.needs_ai(path)   # dati, codice, email: basta il passo veloce
         return await self._finish(await self._read(path, vision=deep), understand=deep)
 
     async def _read(self, path: Path, vision: bool = True) -> tuple[Path, os.stat_result, dict[str, Any], Extraction]:
@@ -236,7 +246,8 @@ class DocumentIntelligence:
             meta["fields"] = fields.to_dict()
             info["tags"] = list(dict.fromkeys([*info["tags"], *fields.search_terms()]))[:14]
         # da completare con la comprensione dell'AI? (solo se c'è qualcosa da capire)
-        meta["enriched"] = bool(understand) or not (ex.text.strip() or path.suffix.lower() in VISUAL_EXT)
+        meta["enriched"] = bool(understand) or not EnrichmentPolicy.needs_ai(path) \
+            or not (ex.text.strip() or path.suffix.lower() in VISUAL_EXT)
 
         doc = {
             "path": str(path), "name": path.name, "ext": path.suffix.lower(), "size": st.st_size,
@@ -263,6 +274,11 @@ class DocumentIntelligence:
         from .dates import query_dates
 
         rule = self.rules.classify(path)
+        mail = read_email(path)
+        if mail:   # email: oggetto, mittente e data dall'intestazione (niente AI)
+            return {"category": rule["category"], "title": mail["subject"] or path.stem,
+                    "description": " — ".join(x for x in (mail["sender"], mail["first_line"]) if x)[:240],
+                    "tags": ["email"], "date": mail["date"], "amount": None, "source": "fast"}
         first = next((ln.strip() for ln in ex.text.splitlines() if len(ln.strip()) > 3), "")
         specs = query_dates(path.stem + " " + ex.text[:1500])
         day = next((s.start.isoformat() for s in specs if s.kind == "day"), None)
@@ -271,6 +287,11 @@ class DocumentIntelligence:
 
     def pending_enrichment(self, root: Path | None = None, limit: int | None = None) -> list[Path]:
         """File indicizzati col passo veloce che aspettano la comprensione dell'AI (i più recenti prima)."""
+        if self.transcriber is not None and not self._audio_requeued:
+            from .audio import AudioQueue
+
+            AudioQueue.requeue(self.index)   # audio e video indicizzati prima: il loro parlato diventa cercabile
+            self._audio_requeued = True
         return [Path(p) for p in self.index.needs_enrichment(root, limit)]
 
     async def enrich(self, root: Path | None = None, limit: int | None = None,
@@ -309,7 +330,7 @@ class DocumentIntelligence:
                 await self.ai.release(TEXT)          # 1) spazio al modello visivo
             if progress:
                 progress("analyze", done, len(todo), _("intelligence.reading_files", n=len(batch)))
-            reads = await asyncio.gather(*(guarded(self._read, p, p) for p in batch))
+            reads = await asyncio.gather(*(guarded(self._read, p, p, EnrichmentPolicy.needs_ai(p)) for p in batch))
             if visual:
                 await self.ai.release(VISION)        # 2) spazio al modello di testo
             for p, r in zip(batch, reads):
@@ -317,7 +338,7 @@ class DocumentIntelligence:
                     continue
                 if progress:
                     progress("analyze", done, len(todo), p.name)
-                doc = await guarded(self._finish, p, r)
+                doc = await guarded(self._finish, p, r, EnrichmentPolicy.needs_ai(p))
                 if doc is not None:
                     stats.analyzed += 1
                     eng = doc.get("engine", "?")
@@ -432,12 +453,22 @@ class DocumentIntelligence:
         need = required_terms(len(query_terms(text_query))) if precise else 1
         fts = self.index.fts(text_query, root, 50, min_match=need) if query_terms(text_query) else []
         add([p for p, _s, _n in fts], N_("intelligence.text"), 1.0)
+        # solo titoli e nomi dei file: "Curriculum Vitae" non deve perdersi tra le email che citano
+        # cento volte la parola (nel testo pesano di più e la ricerca qui sopra ne tiene solo 50)
+        named = self.index.fts(text_query, root, 200, min_match=need, titles_only=True) \
+            if query_terms(text_query) else []
+        add([p for p, _s, _n in named], N_("intelligence.name"), 1.0)
         for p, _score, snip in fts:
             snippets.setdefault(p, snip)
 
         if self.ai and await self.ai.can_embed() and self.index.stats(root)["with_embedding"]:
             try:
                 expanded = await self.expand_query(query)
+                if expanded:   # equivalenti in altre lingue: trovano anche titoli e riassunti in inglese
+                    extra = self.index.fts(" ".join(expanded), root, 50, min_match=2)
+                    add([p for p, _s, _n in extra], N_("intelligence.text"), 0.6)
+                    for p, _score, snip in extra:
+                        snippets.setdefault(p, snip)
                 texts = [self.embedding.query(query)] + (
                     [self.embedding.query(query + ". " + ", ".join(expanded))] if expanded else [])
                 vecs = await self.ai.embed(texts)

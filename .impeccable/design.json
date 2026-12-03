@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T14:34:19+00:00",
+  "title": "Design System: Folder Intelligence",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Photographic Paper",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252421",
+          "#41403c",
+          "#605d58",
+          "#82807a",
+          "#a6a4a0",
+          "#cccac7",
+          "#efeeec"
+        ],
+        "darkToken": "paper-dark"
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Photographic Paper (dark)"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242423",
+          "#40403f",
+          "#5e5e5c",
+          "#80807f",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ],
+        "darkToken": "ink-dark"
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark)"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252422",
+          "#41403c",
+          "#5f5d59",
+          "#82807b",
+          "#a6a4a0",
+          "#cbcac7",
+          "#efeeec"
+        ],
+        "darkToken": "muted-dark"
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Faded Ink (dark)"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Paper Hairline",
+        "tonalRamp": [
+          "#0c0b08",
+          "#26241e",
+          "#433f37",
+          "#625d53",
+          "#858074",
+          "#a8a49b",
+          "#cdcac3",
+          "#f0eee9"
+        ],
+        "darkToken": "hairline-dark"
+      },
+      "hairline-dark": {
+        "role": "neutral",
+        "displayName": "Paper Hairline (dark)"
+      },
+      "hover": {
+        "role": "neutral",
+        "displayName": "Handled Paper",
+        "tonalRamp": [
+          "#0c0b08",
+          "#26241f",
+          "#424038",
+          "#615d54",
+          "#848075",
+          "#a8a49c",
+          "#cdcac4",
+          "#f0eeea"
+        ],
+        "darkToken": "hover-dark"
+      },
+      "hover-dark": {
+        "role": "neutral",
+        "displayName": "Handled Paper (dark)"
+      },
+      "key-cap": {
+        "role": "neutral",
+        "displayName": "Key Cap",
+        "tonalRamp": [
+          "#0c0b08",
+          "#26241e",
+          "#433f38",
+          "#625d53",
+          "#858074",
+          "#a8a49b",
+          "#cdcac3",
+          "#f0eeea"
+        ],
+        "darkToken": "key-cap-dark"
+      },
+      "key-cap-dark": {
+        "role": "neutral",
+        "displayName": "Key Cap (dark)"
+      },
+      "grease": {
+        "role": "primary",
+        "displayName": "Grease Pencil Red",
+        "tonalRamp": [
+          "#210001",
+          "#4c000a",
+          "#7b041a",
+          "#ae112b",
+          "#db404b",
+          "#f47a7b",
+          "#ffaeac",
+          "#ffddda"
+        ],
+        "darkToken": "grease-dark"
+      },
+      "grease-dark": {
+        "role": "primary",
+        "displayName": "Grease Pencil Red (dark)"
+      },
+      "frame-number": {
+        "role": "neutral",
+        "displayName": "Frame Number Grey",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262420",
+          "#423f3a",
+          "#615d56",
+          "#848078",
+          "#a7a49e",
+          "#cccac6",
+          "#f0eeeb"
+        ],
+        "darkToken": "frame-number-dark"
+      },
+      "frame-number-dark": {
+        "role": "neutral",
+        "displayName": "Frame Number Grey (dark)"
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "Film Rebate",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ],
+        "darkToken": "edge-dark"
+      },
+      "edge-dark": {
+        "role": "neutral",
+        "displayName": "Film Rebate (dark)"
+      },
+      "edge-text": {
+        "role": "neutral",
+        "displayName": "Edge Print",
+        "tonalRamp": [
+          "#0c0b08",
+          "#26241f",
+          "#424038",
+          "#615d53",
+          "#848075",
+          "#a8a49b",
+          "#cdcac4",
+          "#f0eeea"
+        ],
+        "darkToken": "edge-text-dark"
+      },
+      "edge-text-dark": {
+        "role": "neutral",
+        "displayName": "Edge Print (dark)"
+      },
+      "sprocket": {
+        "role": "neutral",
+        "displayName": "Sprocket",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242422",
+          "#40403d",
+          "#5f5e5a",
+          "#81807c",
+          "#a5a5a1",
+          "#cbcac8",
+          "#efeeed"
+        ],
+        "darkToken": "sprocket-dark"
+      },
+      "sprocket-dark": {
+        "role": "neutral",
+        "displayName": "Sprocket (dark)"
+      },
+      "print": {
+        "role": "neutral",
+        "displayName": "Print White",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ],
+        "darkToken": "print-dark"
+      },
+      "print-dark": {
+        "role": "neutral",
+        "displayName": "Print White (dark)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Query",
+        "purpose": "The search field only."
+      },
+      "title": {
+        "displayName": "File name",
+        "purpose": "Frame names and the confirmation question."
+      },
+      "body": {
+        "displayName": "Answer",
+        "purpose": "Assistant answers and suggestions."
+      },
+      "body-sm": {
+        "displayName": "Folder line",
+        "purpose": "Folder line; 13-13.5px variants for progress and status."
+      },
+      "hint": {
+        "displayName": "Hint",
+        "purpose": "Hint bar labels."
+      },
+      "edge-label": {
+        "displayName": "Edge stamp",
+        "purpose": "Film band only, uppercase."
+      },
+      "frame-number": {
+        "displayName": "Frame number",
+        "purpose": "%02dA numbers; grease when selected."
+      },
+      "facts": {
+        "displayName": "Facts",
+        "purpose": "Date and size, right-aligned."
+      },
+      "key-cap": {
+        "displayName": "Key cap",
+        "purpose": "Keys in the hint bar."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel",
+        "value": "0 16px 52px rgba(0,0,0,0.32)",
+        "purpose": "The floating sheet over the desktop (SwiftUI radius 26, y 16)."
+      },
+      {
+        "name": "print",
+        "value": "0 1px 3px rgba(0,0,0,0.18)",
+        "purpose": "Lifts a thumbnail print off the paper (SwiftUI radius 1.5, y 1)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "loop-draw",
+        "value": "0.32s ease-out",
+        "purpose": "Grease-pencil loop trimmed 0 to 1 on selection; instant under Reduce Motion."
+      },
+      {
+        "name": "progress",
+        "value": "0.2s ease-out",
+        "purpose": "Progress bar width change."
+      },
+      {
+        "name": "scroll-follow",
+        "value": "0.15s ease-out",
+        "purpose": "Frame list scrolls to the selection."
+      }
+    ],
+    "loopStroke": {
+      "width": "2.4pt",
+      "cap": "round",
+      "join": "round",
+      "overhang": "-11px left, -10px right, 1px vertical inset",
+      "wobble": "seeded by frame number, about 1.5% of size"
+    }
+  },
+  "components": [
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Borderless query field on paper; grease caret.",
+      "html": "<label class=\"ds-field\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.5 15.5 21 21\"/></svg><input placeholder=\"Ask or search your files\"></label>",
+      "css": ":host{--paper:#F4F1EA;--ink:#1B1B1A;--muted:#5E5C57;--hairline:#E0DACC;--hover:#EAE5D8;--key-cap:#E6E0D2;--grease:#D7263D;--frame-number:#6E6A62;--edge:#141414;--edge-text:#CFCABD;--sprocket:#34332F;--print:#FFFFFF}.ds-field{display:flex;align-items:center;gap:12px;padding:16px 20px;background:var(--paper);color:var(--muted)}.ds-field input{flex:1;border:0;outline:0;background:transparent;font-family:-apple-system,system-ui,sans-serif;font-size:24px;color:var(--ink);caret-color:var(--grease)}.ds-field input::placeholder{color:var(--muted)}"
+    },
+    {
+      "name": "Film Edge",
+      "kind": "custom",
+      "refersTo": "film-edge",
+      "description": "The rebate band: sprockets, frame count and engine state.",
+      "html": "<div class=\"ds-edge\"><span class=\"ds-sp\"><i></i><i></i><i></i></span><span>Folder Intelligence · 4 frames</span><span class=\"ds-grow\"></span><span>Ready · local and encrypted</span><span class=\"ds-sp\"><i></i><i></i><i></i></span></div>",
+      "css": ":host{--paper:#F4F1EA;--ink:#1B1B1A;--muted:#5E5C57;--hairline:#E0DACC;--hover:#EAE5D8;--key-cap:#E6E0D2;--grease:#D7263D;--frame-number:#6E6A62;--edge:#141414;--edge-text:#CFCABD;--sprocket:#34332F;--print:#FFFFFF}.ds-edge{display:flex;align-items:center;gap:10px;padding:5px 20px;background:var(--edge);color:var(--edge-text);font-family:ui-monospace,'SF Mono',monospace;font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase}.ds-grow{flex:1}.ds-sp{display:flex;gap:6px}.ds-sp i{width:9px;height:6px;border-radius:1.2px;background:var(--sprocket)}"
+    },
+    {
+      "name": "Frame Row",
+      "kind": "custom",
+      "refersTo": "frame-row",
+      "description": "A numbered frame; hover washes, selection is circled in grease pencil.",
+      "html": "<div class=\"ds-row\" tabindex=\"0\"><span class=\"ds-num\">01A</span><span class=\"ds-print\"><span></span></span><span class=\"ds-txt\"><b>Contratto_Enel.pdf</b><small>~/Documents/Casa/Forniture</small></span><span class=\"ds-facts\">23 Oct 2017<br>289 KB</span></div><div class=\"ds-row ds-sel\" tabindex=\"0\"><span class=\"ds-num\">02A</span><span class=\"ds-print\"><span></span></span><span class=\"ds-txt\"><b>Fattura_marzo.pdf</b><small>~/Documents/Casa/Forniture</small></span><span class=\"ds-facts\">12 Mar<br>140 KB</span><svg class=\"ds-loop\" viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\"><path d=\"M3.5 62 C0 14 20 0 48 3 C78 6 100 10 99.6 46 C99.2 90 80 100 52 98.5 C20 97.5 0 90 1.2 52 C1.8 30 5 20 10 12\" fill=\"none\" stroke=\"var(--grease)\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"/></svg></div>",
+      "css": ":host{--paper:#F4F1EA;--ink:#1B1B1A;--muted:#5E5C57;--hairline:#E0DACC;--hover:#EAE5D8;--key-cap:#E6E0D2;--grease:#D7263D;--frame-number:#6E6A62;--edge:#141414;--edge-text:#CFCABD;--sprocket:#34332F;--print:#FFFFFF}.ds-row{position:relative;display:flex;align-items:center;gap:12px;height:64px;box-sizing:border-box;padding:6px 22px 6px 14px;margin:0 12px;border-radius:10px;background:var(--paper);outline:none}.ds-row:hover:not(.ds-sel),.ds-row:focus-visible:not(.ds-sel){background:var(--hover)}.ds-num{width:32px;text-align:right;font-family:ui-monospace,'SF Mono',monospace;font-size:11px;font-weight:600;color:var(--frame-number)}.ds-sel .ds-num{color:var(--grease)}.ds-print{width:40px;height:48px;display:flex;align-items:center;justify-content:center}.ds-print span{width:34px;height:44px;background:#ddd;border:2px solid var(--print);box-shadow:0 1px 1.5px rgba(0,0,0,.18)}.ds-txt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0;font-family:-apple-system,system-ui,sans-serif;}.ds-txt b{font-size:14px;font-weight:600;color:var(--ink)}.ds-txt small{font-size:12px;color:var(--muted)}.ds-facts{text-align:right;font-family:ui-monospace,'SF Mono',monospace;font-size:11.5px;color:var(--muted)}.ds-loop{position:absolute;left:-11px;right:-10px;top:1px;bottom:1px;width:calc(100% + 21px);height:calc(100% - 2px);pointer-events:none}.ds-loop path{stroke-dasharray:400;stroke-dashoffset:0;animation:ds-draw .32s ease-out}@keyframes ds-draw{from{stroke-dashoffset:400}}@media (prefers-reduced-motion:reduce){.ds-loop path{animation:none}}"
+    },
+    {
+      "name": "Hint Bar",
+      "kind": "nav",
+      "refersTo": "hint-bar",
+      "description": "The keys that work right now, with key-cap chips.",
+      "html": "<div class=\"ds-hints\"><span><kbd>↵</kbd>Open</span><span><kbd>space</kbd>Quick Look</span><span><kbd>⌘1–9</kbd>Open frame</span><span class=\"ds-grow\"></span><span><kbd>esc</kbd>Close</span></div>",
+      "css": ":host{--paper:#F4F1EA;--ink:#1B1B1A;--muted:#5E5C57;--hairline:#E0DACC;--hover:#EAE5D8;--key-cap:#E6E0D2;--grease:#D7263D;--frame-number:#6E6A62;--edge:#141414;--edge-text:#CFCABD;--sprocket:#34332F;--print:#FFFFFF}.ds-hints{display:flex;gap:18px;padding:9px 20px;border-top:1px solid var(--hairline);background:var(--paper);font-family:-apple-system,system-ui,sans-serif;font-size:11.5px;color:var(--muted)}.ds-grow{flex:1}.ds-hints span{display:flex;align-items:center;gap:6px}.ds-hints kbd{font-family:ui-monospace,'SF Mono',monospace;font-size:10.5px;font-weight:600;color:var(--ink);background:var(--key-cap);padding:1px 5px;border-radius:4px}"
+    },
+    {
+      "name": "Exact Progress",
+      "kind": "custom",
+      "refersTo": "progress-bar",
+      "description": "Message, mono count, and a bar exactly as long as the work done.",
+      "html": "<div class=\"ds-prog\"><div class=\"ds-line\"><span>Reading invoices</span><span class=\"ds-count\">120 / 480</span></div><div class=\"ds-track\"><div class=\"ds-fill\" style=\"width:25%\"></div></div></div>",
+      "css": ":host{--paper:#F4F1EA;--ink:#1B1B1A;--muted:#5E5C57;--hairline:#E0DACC;--hover:#EAE5D8;--key-cap:#E6E0D2;--grease:#D7263D;--frame-number:#6E6A62;--edge:#141414;--edge-text:#CFCABD;--sprocket:#34332F;--print:#FFFFFF}.ds-prog{padding:14px 20px 10px;background:var(--paper);font-family:-apple-system,system-ui,sans-serif;}.ds-line{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}.ds-count{font-family:ui-monospace,'SF Mono',monospace;font-size:11.5px}.ds-track{height:3px;border-radius:2px;background:var(--hairline)}.ds-fill{height:3px;border-radius:2px;background:var(--ink);transition:width .2s ease-out}"
+    },
+    {
+      "name": "Confirm Buttons",
+      "kind": "button",
+      "refersTo": "confirm",
+      "description": "Native bordered buttons; the ink-tinted prominent one is what return does (No when files change).",
+      "html": "<div class=\"ds-confirm\"><b>Rename 12 files?</b><span class=\"ds-grow\"></span><button class=\"ds-btn ds-destructive\">Yes</button><button class=\"ds-btn ds-prominent\">No</button></div>",
+      "css": ":host{--paper:#F4F1EA;--ink:#1B1B1A;--muted:#5E5C57;--hairline:#E0DACC;--hover:#EAE5D8;--key-cap:#E6E0D2;--grease:#D7263D;--frame-number:#6E6A62;--edge:#141414;--edge-text:#CFCABD;--sprocket:#34332F;--print:#FFFFFF}.ds-confirm{display:flex;align-items:center;gap:10px;padding:10px 20px;background:var(--paper);font-family:-apple-system,system-ui,sans-serif;}.ds-confirm b{font-size:14px;color:var(--ink)}.ds-grow{flex:1}.ds-btn{font:inherit;font-size:13px;padding:5px 14px;border-radius:7px;border:0;background:rgba(0,0,0,.07);color:var(--ink);cursor:pointer}.ds-btn:hover{background:rgba(0,0,0,.11)}.ds-btn:focus-visible{outline:3px solid rgba(0,122,255,.5)}.ds-destructive{color:#FF3B30}.ds-prominent{background:var(--ink);color:var(--paper)}.ds-prominent:hover{background:#000}"
+    },
+    {
+      "name": "Suggestion",
+      "kind": "chip",
+      "refersTo": "suggestion-row",
+      "description": "An example question on the empty sheet, aligned to the frame-number column.",
+      "html": "<button class=\"ds-sug\"><span class=\"ds-arrow\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 1.5v4.5h8M7.5 3.5 10 6 7.5 8.5\"/></svg></span>invoices from this year</button>",
+      "css": ":host{--paper:#F4F1EA;--ink:#1B1B1A;--muted:#5E5C57;--hairline:#E0DACC;--hover:#EAE5D8;--key-cap:#E6E0D2;--grease:#D7263D;--frame-number:#6E6A62;--edge:#141414;--edge-text:#CFCABD;--sprocket:#34332F;--print:#FFFFFF}.ds-sug{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border:0;border-radius:9px;background:var(--paper);font-family:-apple-system,system-ui,sans-serif;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}.ds-sug:hover,.ds-sug:focus-visible{background:var(--hover);outline:none}.ds-arrow{width:32px;text-align:right;font-weight:600;font-size:12px;color:var(--frame-number)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Provino a contatto",
+    "overview": "Every search is a contact sheet. The floating panel is a sheet of photographic paper; the results are numbered frames with real prints of the files; a thin film-rebate band carries the count and the engine's state; and the one you will open is circled by hand in red grease pencil. It replaces the grey list with a blue highlight bar.\n\nThe world is narrow on purpose. It owns the search panel only: paper ground, ink type, the edge band, the frame numbers and the red loop. Everything else (buttons, menus, the Settings form, the menu bar menu) is stock macOS, so the app behaves like Spotlight and Finder. Density is that of a launcher: one 728px sheet, 64px frames, no chrome beyond a hairline.",
+    "keyCharacteristics": [
+      "Warm paper and ink in both appearances; film negative darks, not cool system greys.",
+      "One accent, grease red, reserved for the chosen frame, its number and the text caret.",
+      "Monospaced frame numbers (01A, 02A…) that are functional: ⌘1–⌘9 open that frame.",
+      "Real system thumbnails printed on white with a 2px border.",
+      "Native controls everywhere outside the sheet."
+    ],
+    "rules": [
+      {
+        "name": "The One Loop Rule",
+        "body": "Grease red marks exactly one thing at a time: the frame ↵ will open. It never fills a surface, never tints a button, never marks status.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warm Dark Rule",
+        "body": "Dark mode is developed film (`paper-dark`), warm and near-black, never the system's cool grey materials.",
+        "section": "colors"
+      },
+      {
+        "name": "The Film Prints in Mono Rule",
+        "body": "Anything the film or the engine stamps (numbers, counts, sizes, dates, keys) is SF Mono; anything a person wrote or reads as prose is SF Pro.",
+        "section": "typography"
+      },
+      {
+        "name": "The Uppercase Lives on the Edge Rule",
+        "body": "Tracked uppercase exists only inside the film band, where it imitates rebate printing. Nowhere else in the panel.",
+        "section": "typography"
+      },
+      {
+        "name": "The Name Once Rule",
+        "body": "A frame says its name once, its folder once, and date and size only as decision aids. A content hint is shown only when no other frame in the list carries the same hint.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "**Do** keep grease red for the one selected frame, its number and the caret.",
+      "**Do** set every stamped value (frame numbers, sizes, dates, counts, keys) in SF Mono.",
+      "**Do** make the film band carry real status (count, engine state) and keep it a single thin strip.",
+      "**Do** use exact progress: a bar only when the total is known, exactly as long as the work done.",
+      "**Do** use native controls, menus and forms outside the panel.",
+      "**Do** respect Reduce Motion: the loop appears fully drawn."
+    ],
+    "donts": [
+      "**Don't** use a filled highlight bar (blue or otherwise) for the selection; the loop is the selection.",
+      "**Don't** add a second accent color or tint buttons red.",
+      "**Don't** repeat a fact in a row (name, folder, hint) or show a hint every frame shares.",
+      "**Don't** add indeterminate progress bars or decorative film elements (extra bands, perforations, grain) that carry no information.",
+      "**Don't** use cool system greys for the dark panel."
+    ]
+  }
+}

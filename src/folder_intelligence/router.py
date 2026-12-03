@@ -32,7 +32,8 @@ if TYPE_CHECKING:
 MAX_STEPS = 4
 ROUTER_TIMEOUT = 25.0
 # comandi che non passano mai dall'AI: devono essere immediati e prevedibili
-SHORTCUTS = {"exit", "help", "confirm", "cancel", "history", "change_dir"}
+SHORTCUTS = {"exit", "help", "confirm", "cancel", "history", "change_dir",
+             "find_photo"}   # un'immagine trascinata nella frase: è chiaro cosa cercare
 # comandi che il router non deve proporre (gestiti dalle scorciatoie o interni)
 NOT_FOR_AI = {"exit", "confirm", "cancel", "unknown"}
 

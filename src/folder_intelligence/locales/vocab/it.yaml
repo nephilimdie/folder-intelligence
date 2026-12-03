@@ -453,6 +453,18 @@ files:
   - scaricati
   - scrivania
   - download
+find_photo:
+  words:
+  - trova
+  - cerca
+  - dove
+  - simil
+  - uguali
+  - copie
+  - questa foto
+  - questa immagine
+  - ritagl
+  - origin
 finder:
   duplicates:
   - duplicat
@@ -747,10 +759,27 @@ refine:
   those:
   - quelli
   types:
+    ai_models:
+    - modelli ai
+    - modello ai
+    - modelli ia
+    - modello ia
+    - modelli di ai
+    - modelli di intelligenza artificiale
+    - modelli llm
+    - modello llm
+    - pesi del modello
+    - pesi dei modelli
+    - checkpoint
+    - gguf
+    - safetensors
     audio:
     - audio
     - musica
     - registrazion
+    - vocal
+    - nota vocale
+    - messaggio vocale
     documents:
     - document
     - testi
@@ -940,6 +969,12 @@ scene:
   people:
   - persone
 search:
+  about:
+  - dove si parla (?:di |del |della |dello |dei |delle |degli )?
+  - in cui si parla (?:di |del |della )?
+  - che parla (?:di |del |della )?
+  - dove si dice
+  - dove dice
   articles:
   - i
   - il
@@ -956,6 +991,45 @@ search:
   - in
   - sulla
   - dentro
+  mine:
+  - mio
+  - mia
+  - miei
+  - mie
+  recent:
+  - più recent\w*
+  - più nuov[oaie]
+  - più aggiornat\w*
+  - piu nuov[oaie]
+  - piu aggiornat\w*
+  - aggiornat\w*
+  - ultim[oaie]
+  - piu recent\w*
+  - recent\w*
+  - nuov[oaie]
+  - attual\w*
+  relatives:
+  - moglie
+  - marito
+  - compagn[oa]
+  - figli[oae]?
+  - madre
+  - padre
+  - mamma
+  - papa
+  - fratell[oi]
+  - sorell[ae]
+  - nonn[oaie]
+  - zi[oa]
+  - cugin[oaie]
+  - suocer[oa]
+  - amic[oaih]e?
+  - cane
+  - gatto
+  synonyms:
+    curriculum vitae: curriculum
+    cv: curriculum
+    resume: curriculum
   verbs:
   - cerca
   - trova

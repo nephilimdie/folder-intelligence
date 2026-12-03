@@ -28,6 +28,8 @@ from prompt_toolkit.layout.controls import FormattedTextControl
 from prompt_toolkit.layout.dimension import Dimension as D
 from prompt_toolkit.layout.menus import CompletionsMenu
 from prompt_toolkit.mouse_events import MouseEventType
+
+from .mouse_actions import handler as mouse_handler
 from prompt_toolkit.styles import Style
 from .soft_frame import SoftFrame
 from prompt_toolkit.widgets import TextArea
@@ -50,7 +52,8 @@ MAX_LINES = 4000
 SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 PHASES = {"scan": N_("tui.files"), "hash": N_("tui.comparing_2"), "hash_full": N_("tui.verifying"),
           "classify": N_("tui.classifying"), "analyze": N_("tui.reading"), "enrich": N_("tui.understanding"),
-          "fingerprint": N_("tui.fingerprints"), "compare": N_("tui.comparing")}
+          "fingerprint": N_("tui.fingerprints"), "compare": N_("tui.comparing"),
+          "signatures": N_("tui.photo_signatures"), "verify": N_("tui.photo_verify")}
 EXIT_WORDS = set(vocab.words("common.exit"))
 
 STYLE = Style.from_dict({
@@ -71,6 +74,7 @@ STYLE = Style.from_dict({
     "done": "ansibrightblack",
     "frame.border": "ansibrightblack",
     "frame.label": "bold",
+    "frame.button": "bold ansiwhite",   # pulsanti cliccabili sul bordo (✕, ⏸)
     "frame.soft": "ansibrightblack",          # bordo dei riquadri: c'è, ma non parla
     "frame.active": "bold ansicyan",          # riquadro selezionato: l'unico bordo in accento
     "frame.title": "bold ansiwhite",
@@ -91,11 +95,15 @@ STYLE = Style.from_dict({
 class ScrollableControl(FormattedTextControl):
     """Testo che reagisce alla rotellina/trackpad (eventi mouse del terminale)."""
 
-    def __init__(self, *args, on_scroll, **kwargs) -> None:
+    def __init__(self, *args, on_scroll, on_click=None, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self._on_scroll = on_scroll
+        self._on_click = on_click
 
     def mouse_handler(self, mouse_event):
+        if mouse_event.event_type == MouseEventType.MOUSE_UP and self._on_click:
+            self._on_click()   # clic nella conversazione: si torna alla chat
+            return None
         if mouse_event.event_type == MouseEventType.SCROLL_UP:
             self._on_scroll(3)
             return None
@@ -210,8 +218,12 @@ class ChatTUI:
         )
 
         # ------------------------------------------------------- conversazione
+        from .mouse_actions import MouseActions
+
+        self.mouse_actions = MouseActions(self)
         self.output_control = ScrollableControl(self._render_output, focusable=False,
-                                                get_cursor_position=self._cursor, on_scroll=self.scroll_by)
+                                                get_cursor_position=self._cursor, on_scroll=self.scroll_by,
+                                                on_click=lambda: self.mouse_actions.click_chat())
         self.output = Window(self.output_control, wrap_lines=True, always_hide_cursor=True)
         scrolled = Condition(lambda: self.scroll > 0)
         self.scroll_hint = ConditionalContainer(
@@ -268,24 +280,28 @@ class ChatTUI:
         self.agenda_window = Window(FormattedTextControl(self._render_agenda), wrap_lines=True,
                                     height=lambda: D.exact(self._content_height(self._render_agenda,
                                                                                 AGENDA_MAX_LINES + 3)))
-        self.panel = SoftFrame(self.jobs_window, title=self._jobs_title)
-        self.agenda_panel = SoftFrame(self.agenda_window, title=self._agenda_title)
+        self.panel = SoftFrame(self.jobs_window, title=self._jobs_title, collapsible=True)
+        self.agenda_panel = SoftFrame(self.agenda_window, title=self._agenda_title, collapsible=True)
         # andamento dell'indicizzazione automatica (servizio in background, cartelle sorvegliate)
         from .idle_indexer import IdleIndexer
 
         # a chat aperta ma ferma, il lavoro del servizio lo fa la chat stessa (tiene lei l'indice)
-        self.idle_indexer = IdleIndexer(assistant, busy=lambda: bool(self.jobs.active() or self.confirms),
+        self.idle_indexer = IdleIndexer(assistant, busy=lambda: bool(self.jobs.active() or self.confirms
+                                                                     or self.mouse_actions.idle_paused),
                                         on_change=self._on_idle_change,
                                         on_message=lambda msg: self.write(msg, "info"))
         self.input.buffer.on_text_changed += lambda _b: self._typing()
         self._bg_cache: tuple[float, FormattedText] | None = None
         self.bg_window = Window(FormattedTextControl(self._render_background), wrap_lines=False,
                                 height=lambda: D.exact(self._content_height(self._render_background, 10)))
-        self.bg_panel = SoftFrame(self.bg_window, title=lambda: _("common.automatic_indexing"))
+        self.bg_panel = SoftFrame(self.bg_window, collapsible=True,
+                                  title=lambda: _("common.automatic_indexing")
+                                  + (" · " + _("mouse.paused") if self.mouse_actions.idle_paused else ""),
+                                  buttons=[(self.mouse_actions.idle_button, self.mouse_actions.toggle_idle)])
         # in basso a destra: i comandi utili adesso (cambiano con ciò che si sta facendo)
         self.tips_window = Window(FormattedTextControl(self._render_tips), wrap_lines=True,
                                   height=lambda: D.exact(self._content_height(self._render_tips, 12)))
-        self.tips_panel = SoftFrame(self.tips_window, title=lambda: _("tui.useful_commands"))
+        self.tips_panel = SoftFrame(self.tips_window, title=lambda: _("tui.useful_commands"), collapsible=True)
 
         conversation = HSplit([self.output, self.scroll_hint])
         # la riga di input sparisce mentre c'è una conferma: un solo posto dove agire
@@ -498,7 +514,7 @@ class ChatTUI:
 
     @staticmethod
     def _content_height(render, maximum: int) -> int:
-        text = "".join(t for _style, t in render()).rstrip("\n")
+        text = "".join(frag[1] for frag in render()).rstrip("\n")
         return max(1, min(maximum, text.count("\n") + 1))
 
     def _jobs_title(self) -> str:
@@ -548,8 +564,9 @@ class ChatTUI:
             return FormattedText([("class:muted", _("tui.no_running_tasks"))])
         for j in active:
             spin = SPINNER[self.tick % len(SPINNER)]
-            title = j.title if len(j.title) <= width + 8 else j.title[: width + 7] + "…"
-            out += [("class:jobhead", f"#{j.id} {spin} {title}\n")]
+            title = j.title if len(j.title) <= width + 4 else j.title[: width + 3] + "…"
+            stop = mouse_handler(lambda job_id=j.id: self.mouse_actions.stop_job(job_id))
+            out += [("class:jobhead", f"#{j.id} {spin} {title} "), ("class:frame.button", " ✕ ", stop), ("", "\n")]
             phase = _(PHASES.get(j.phase, j.phase)) or (j.message[:width + 8] if j.message else _("tui.starting"))
             count = f" {j.done}/{j.total}" if j.total else (f" {j.done}" if j.done else "")
             out += [("", f"   {phase}{count}\n   ")] + _bar(j.fraction, width) + [("class:muted", f" {_fmt_secs(j.elapsed)}\n")]
@@ -810,7 +827,7 @@ class ChatTUI:
         return [(_("tui.search"), _("tui.find_files_content")), (_("common.index_folder"), _("tui.read_files")),
                 (_("tui.find_duplicates"), _("tui.free_up_space")), (_("tui.remind_me"), _("tui.agenda_3")),
                 ("F3", _("common.settings")), ("Ctrl+T", _("tui.select_text_2")), ("Ctrl+Y", _("tui.copy_answer")),
-                (_("common.help"), _("tui.all_commands"))]
+                (_("tui.collapse_key"), _("tui.collapse_panel")), (_("common.help"), _("tui.all_commands"))]
 
     def _render_tips(self) -> FormattedText:
         from prompt_toolkit.utils import get_cwidth
@@ -821,10 +838,11 @@ class ChatTUI:
         out: list[tuple[str, str]] = []
         for i, (key, what) in enumerate(tips):
             end = "\n" if i < len(tips) - 1 else ""
+            click = mouse_handler(lambda key=key: self.mouse_actions.click_tip(key))   # clic: esegue o scrive
             if get_cwidth(key) + 2 + get_cwidth(what) <= width:
-                out += [("class:heading", key), ("class:muted", f"  {what}{end}")]
+                out += [("class:heading", key, click), ("class:muted", f"  {what}{end}", click)]
             else:  # frase lunga: la spiegazione va a capo, rientrata, invece di spezzarsi a metà parola
-                out += [("class:heading", key + "\n"), ("class:muted", f"  {what}{end}")]
+                out += [("class:heading", key + "\n", click), ("class:muted", f"  {what}{end}", click)]
         return FormattedText(out)
 
     def _render_status(self) -> FormattedText:
@@ -903,7 +921,8 @@ class ChatTUI:
         out: list[tuple[str, str]] = [("class:question", f"{c.question}\n")]
         for i, (_value, label) in enumerate(c.options):
             chosen = i == c.selected
-            out.append(("class:sel" if chosen else "class:opt", f" {'❯' if chosen else ' '} {label} "))
+            out.append(("class:sel" if chosen else "class:opt", f" {'❯' if chosen else ' '} {label} ",
+                        mouse_handler(lambda i=i: self.mouse_actions.answer(i))))
             out.append(("", "   "))
         if len(self.confirms) > 1:
             out.append(("class:muted", _("tui.waiting", n=len(self.confirms) - 1)))

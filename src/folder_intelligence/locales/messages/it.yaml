@@ -403,6 +403,21 @@ filters:
   only: solo in {f}
   text: per {s}
   without: senza {f}
+find_photo:
+  box: foto {name}
+  comparing: Confronto la foto con le immagini indicizzate …
+  content: contenuto simile
+  crop: ritaglio
+  description: 'Cerca per foto: dove sono la stessa foto, le copie, i ritagli e le foto con lo stesso contenuto (trascina l''immagine nella chat)'
+  example_similar: trova foto simili a ~/Desktop/screenshot.png
+  example_where: dove si trova questa foto? ~/Downloads/foto.jpg
+  found: '📷 {name}: {n} immagini trovate.'
+  geometric: stessa scena
+  more_in_box: '  … altre {n} nel box a destra.'
+  need_image: 'Dimmi quale immagine cercare: trascinala nella chat o scrivi il percorso (jpg, png, heic…).'
+  nothing: Non ho trovato copie, ritagli o foto simili a {name} tra le immagini indicizzate.
+  preview: Cerco la foto {name} in tutte le immagini indicizzate.
+  same: stessa foto
 folder:
   altro: Altro
   archivi: Archivi
@@ -457,6 +472,7 @@ index_content:
 intelligence:
   icloud_only_download_analyze: '{name} è solo su iCloud: scaricalo per analizzarlo'
   meaning: significato
+  name: titolo o nome
   reading_files: lettura di {n} file
   spotlight: spotlight
   text: testo
@@ -490,6 +506,10 @@ mcp_memory:
   period: 'Periodo: {start}–{end}. '
 mlx:
   mlx_engine_not_implemented_yet_use: 'il motore MLX non è ancora implementato: usa --engine llamacpp oppure ollama'
+mouse:
+  idle_paused: '⏸ Indicizzazione automatica in pausa: clic su ▶ per riprenderla.'
+  idle_resumed: ▶ Indicizzazione automatica ripresa (lavora quando la chat è ferma).
+  paused: in pausa
 new_search:
   closes_current_search_look_something_else: Chiude la ricerca in corso per cercare altro (i box restano)
   new_search: nuova ricerca
@@ -653,11 +673,24 @@ scan:
 scanner:
   folder_does_not_exist_not_folder: La cartella {root} non esiste o non è una cartella.
 search:
+  app_found: "{n} file per «{query}»"
   content_files_has_not_been_read: 'Il contenuto dei file di {root} non è ancora stato letto: scrivi ''indicizza la cartella'' per cercare anche dentro di loro.'
+  everywhere: ovunque
   files_results_f4_select: 🔎 {n} file per «{query}» → Risultati {box} (F4 per selezionarlo).
   find_beach_photos: trova le foto della spiaggia
   found: '    trovato per: {sources}'
   have_read_content_files_out_type: 'Ho letto il contenuto di {n} file su {total}: scrivi ''indicizza la cartella'' per cercare anche negli altri.'
+  in_folder: in {folder}
+  kind:
+    ai_models: modelli AI
+    audio: audio e vocali
+    email: email
+    images: immagini
+    pdf: PDF
+    video: video
+  kind_found: '🗂 {n} file di tipo {kind} {where} ({size} in totale):'
+  kind_more: '  … altri {n} nel box a destra.'
+  kind_none: Nessun file di tipo {kind} {where}.
   no_file_has_its_name: Nessun file ha '{query}' nel nome.
   no_relevant_files: Nessun file pertinente per '{query}' in {root}.
   results: 'Risultati per ''{query}'':'
@@ -697,6 +730,9 @@ settings_models:
   tesseract: Tesseract
   text: ● attivo
   text_reading_ocr: Lettura del testo (OCR)
+  transcription: Trascrizione di audio e video
+  transcription_on: ● sì, primi {minutes} minuti
+  transcription_saved: 'Salvato: vale per gli audio e i video che l''AI capirà da ora.'
   yes_slow_10_per_photo: sì (lento, ~10 s a foto)
 settings_page:
   add_folder: + aggiungi una cartella… (a)
@@ -792,8 +828,10 @@ skip_reason:
 sources:
   duplicates: duplicati
   faces: volti
+  photo: foto
   photos: foto
   rename: rinomina
+  type: tipo di file
   versions: versioni
 step_confirmation:
   go_ahead_yes_no: '{what}. Procedo? (sì/no)'
@@ -834,6 +872,8 @@ tui:
   close: chiudi
   close_box: chiudi il box
   close_settings: chiudi le impostazioni
+  collapse_key: clic su ▾
+  collapse_panel: riduci un riquadro
   commands: comandi
   comparing: 🔗 confronto
   comparing_2: 🧬 confronto
@@ -881,6 +921,8 @@ tui:
   open_file: apri il file
   paused: '○ in pausa: {reason}'
   pgup_pgdn: PagSu/PagGiù
+  photo_signatures: 📷 firme delle foto
+  photo_verify: 🔍 verifica con OpenCV
   pick_answer: scegli la risposta
   pick_item: scegli una voce
   press_ctrl_c_again_ctrld: Premi di nuovo Ctrl+C (o Ctrl+D / 'esci') per uscire.
@@ -904,7 +946,7 @@ tui:
   space: spazio
   starting: avvio…
   status_not_available: Stato non disponibile.
-  stop_stops: '''ferma {id}'' interrompe #{id}'
+  stop_stops: '✕ o ''ferma {id}'' interrompe #{id}'
   stopping: '🛑 Interrompo #{id} ({title})…'
   stopping_2: '🛑 Interrompo #{id}…'
   tag_finder: etichetta nel Finder

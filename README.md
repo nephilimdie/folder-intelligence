@@ -107,7 +107,7 @@ reopens it, "delete reminder 2" removes it. Stored encrypted (`agenda.enc`); API
 the chat: every search adds a box and the previous ones stay (the last 5). The active box is expanded
 (the 3 most relevant first, then grouped by folder, with a preview of the matching passage), the others
 show their first lines. **F4** moves from the chat into the boxes, **Tab/⇧Tab** switch box, **Esc**
-goes back to the chat, **Ctrl+W** closes a box. **Mouse**: click a box or a file to select it, double-click opens it, the wheel scrolls. A **💡 Useful commands** box in the bottom right shows the keys and phrases that make sense right now. Inside a box: Enter opens the file, space shows it in
+goes back to the chat, **Ctrl+W** closes a box. **Mouse**: click a box or a file to select it, double-click opens it, the wheel scrolls; click a panel title (▾/▸) to collapse or reopen it, **✕** stops a running task or closes a results box, **⏸/▶** pauses or resumes automatic indexing, a click in the conversation goes back to the chat, a click on an answer (Yes/No) answers, a click on a useful command runs the key or writes the phrase in the input line. A **💡 Useful commands** box in the bottom right shows the keys and phrases that make sense right now. Inside a box: Enter opens the file, space shows it in
 **Quick Look**, **Ctrl+F** reveals it in Finder, **Ctrl+P** copies the path, **Ctrl+D** asks about that
 file. Letters never act as commands: whatever you type goes to the chat (word filters act on the selected
 box). Putting results in Finder, saving searches, face recognition and naming people only happen when
@@ -369,7 +369,21 @@ Each result says *why* it was found.
   model; seconds per file) runs right away only for up to 10 files or with `index in depth`; otherwise it
   continues by itself while the chat is idle or the Mac is not in use. `index fast` skips it.
   `--index-limit N` limits the files. Unchanged files (same size and date) are never read again, and
-  files moved or renamed in Finder keep their analysis.
+  files moved or renamed in Finder keep their analysis. Data, code and email files never wait for the
+  AI: emails get subject, sender and date from their header, data and code are searchable as they are.
+- **Search by photo.** Drag an image into the chat ("where is this photo?", "find photos similar to …"):
+  the same photo, its copies (resized, recompressed, converted), crops and rotated or re-photographed
+  versions, then photos with similar content. Visual signatures (dHash + 16×16 color grid + aspect ratio,
+  with aspect-aware crops) are checked with OpenCV ORB + RANSAC when uncertain; the techniques and
+  thresholds come from the image-finder Chrome extension, with stricter geometric checks and a contrast
+  guard for near-blank images. Signatures live in the encrypted index and are computed in the background.
+- **Searchable audio and video.** During AI understanding, speech is transcribed locally with Whisper
+  (`mlx-whisper`, Apple GPU, `whisper-large-v3-turbo`, language detected automatically; first 30 minutes
+  per file): "the voice note where we talk about the trial" finds it by what was said. Settings →
+  *Audio and video transcription*. Audio and video indexed before are queued once.
+- **One index language: English.** Titles, descriptions, tags, document fields and photo descriptions
+  are written in English whatever the user's language; searches add the English equivalents of the
+  user's words (by text and by meaning), so an Italian request finds English summaries.
 - Files that are not documents are never read: app libraries and backups (`.abbu` Contacts backups,
   Photos/Lightroom libraries…) are treated as packages; contact cards, lock files and internal
   fragments with id-like names are skipped.
@@ -457,6 +471,31 @@ to cloud models) and is not encrypted by this app, there are 3 modes:
   had disappeared from the Trash, it can be restored later). Files modified after the move are
   restored and reported.
 - Hidden files, symlinks, `.git`, `node_modules` and macOS bundles are ignored.
+
+## Mac app
+
+A menu bar app with a floating search panel, like Spotlight: press **⌃⌥Space** anywhere (changeable in
+Settings), type or ask, pick the file.
+
+```bash
+mac/build.sh             # builds mac/build/Folder Intelligence.app, linked to this project's .venv
+mac/build.sh --install   # also copies it to ~/Applications and refreshes Finder › Services
+```
+
+- **The engine is the app's child process** (`folder-intelligence --app`): JSON lines on standard
+  input/output, no network port, not even local. It preloads the AI model and indexes watched folders
+  while the app sits idle. If the terminal chat is opened, the app hands it the index and takes it back
+  when the chat closes.
+- **As you type**: instant results from the index (names, titles, text; no AI model). **↵** asks the
+  assistant (AI router, every command of the chat); changes to files still need a yes, and a change to
+  files defaults to No.
+- **Mac integration**: real thumbnails, **space** for Quick Look, **⌘↵** reveal in Finder, **⌘1–9** open a
+  frame, drag a result into Mail or Finder, drop a photo on the panel to find its copies or a folder to
+  search inside it, **Finder › Services › Ask Folder Intelligence**, a notification when a long request
+  finishes with the panel closed, open at login.
+- The design is a photographer's contact sheet: results are numbered frames, the chosen one circled in
+  red grease pencil (`.impeccable/surfaces/mac.md`).
+- Engine messages: `~/Library/Logs/Folder Intelligence/engine.log` (this run only).
 
 ## API for the Mac app
 

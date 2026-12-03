@@ -9,9 +9,7 @@ from .base import ExtractContext, Extraction, Extractor
 
 def frame_prompt() -> str:
     from .. import prompts
-    from ..i18n import language_name
-
-    return prompts.instruction("vision.video_frame", language=language_name())
+    return prompts.instruction("vision.video_frame", language=prompts.INDEX_LANGUAGE)
 
 
 class MediaExtractor(Extractor):
@@ -59,4 +57,22 @@ class MediaExtractor(Extractor):
                 except Exception:
                     pass
                 frame.unlink(missing_ok=True)
+        if ctx.deep and ctx.transcriber is not None:
+            transcript = await self._transcribe(path, ctx)
+            if transcript is not None:
+                meta.update(transcribed=True, spoken_language=transcript.language)
+                if not transcript.empty:
+                    text = f"{text}\n\nTranscript:\n{transcript.text}"[: ctx.max_chars]
+                    engine += "+" + transcript.engine
         return Extraction(text=text, description=description, metadata=meta, engine=engine)
+
+    @staticmethod
+    async def _transcribe(path: Path, ctx: ExtractContext):
+        """Il parlato del file (al massimo i primi minuti impostati), oppure None se non riesce."""
+        from ..threads import run_blocking
+
+        try:
+            return await run_blocking(ctx.transcriber.transcribe, path, ctx.audio_max_seconds,  # type: ignore[union-attr]
+                                      timeout=ctx.audio_max_seconds + 300)
+        except Exception:
+            return None

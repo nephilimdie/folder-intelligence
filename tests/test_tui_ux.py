@@ -57,7 +57,7 @@ def test_short_path_and_status_fit(tmp_path, monkeypatch):
         text = "".join(t for _s, t in ui._render_status())
         assert get_cwidth(text) <= cols, cols
         # stretto: scorciatoie nella barra; largo: stanno nel riquadro "Comandi utili", non due volte
-        tips = "".join(t for _s, t in ui._render_tips())
+        tips = "".join(f[1] for f in ui._render_tips())
         assert ("Ctrl+T" in text) == (cols < 100) and "Ctrl+T" in tips
 
 
@@ -119,7 +119,7 @@ def test_useful_commands_box_follows_context(tmp_path):
     (tmp_path / "ricevuta_hotel.txt").write_text("ricevuta hotel Roma")
     a = Assistant(tmp_path, memory=create_memory("inmemory"), use_ai=False)
     ui = ChatTUI(a, JobManager(), [])
-    text = lambda: "".join(t for _s, t in ui._render_tips())  # noqa: E731
+    text = lambda: "".join(f[1] for f in ui._render_tips())  # noqa: E731
     assert "cerca …" in text() and "impostazioni" in text()
     asyncio.run(a.handle("indicizza la cartella"))
     asyncio.run(a.handle("cerca ricevuta hotel"))

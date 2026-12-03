@@ -11,6 +11,11 @@ from .. import vocab
 from .base import Command, CommandResult, Request
 
 
+KIND_LABELS = {"ai_models": N_("search.kind.ai_models"), "audio": N_("search.kind.audio"),
+               "video": N_("search.kind.video"), "images": N_("search.kind.images"),
+               "email": N_("search.kind.email"), "pdf": N_("search.kind.pdf")}
+
+
 class SearchCommand(Command):
     name = "search"
     group = "ricerca"
@@ -25,21 +30,33 @@ class SearchCommand(Command):
         if not m or req.has(*vocab.words("duplicates.words")):
             return None
         query = re.sub(rf"\b({vocab.alt('search.folder_suffix')})\s+(?:(?:{vocab.alt('search.folder_article')})\s+)?"
-                       rf"({vocab.alt('common.folder')}).*$", "", m.group(1)).strip(" ?.!")
+                       rf"({vocab.alt('common.folder')}).*$", "", m.group(1))
+        # "… in ~/Progetti": il percorso dice dove cercare, non cosa
+        query = re.sub(rf"\s*(?:\b(?:{vocab.alt('search.folder_suffix')})\s+)?(?<!\S)(?:~/|/)\S*", " ", query).strip(" ?.!")
         return {"query": query}
 
     async def run(self, ctx, intent: Intent) -> str:
-        from ..owner import without_owner
+        from .. import owner
+        from ..searching import QueryIntent, ResultRanker
 
-        query = without_owner(str(intent.args.get("query", "")).strip())
+        wanted = QueryIntent.parse(owner.without_owner(str(intent.args.get("query", "")).strip())) \
+            .with_sentence(getattr(ctx, "request_text", "") or "")
+        query = wanted.text   # senza "mio" e "aggiornato", con i sinonimi (cv → curriculum)
+        explicit = intent.path is not None
+        if wanted.type_only:   # "i modelli AI in ~/Progetti", "i vocali": file di quel tipo, non testo
+            scan = await ctx.get_scan(intent.path) if explicit else None
+            return await self._list_type(ctx, wanted, scan)
         if not query:
             return _("search.what_should_search_search_invoice_search")
         # cartella nominata ("cerca … in Documenti") → solo lì; altrimenti ovunque: tutte le cartelle
         # indicizzate + Spotlight nella home (la cartella di lavoro non fa da confine)
-        explicit = intent.path is not None
         scan = await ctx.get_scan(intent.path)
-        hits = await ctx.intelligence.search(query, scan.root if explicit else None, MAX_HITS,
+        # "mio"/"aggiornato": più candidati, poi i tuoi e i più recenti in cima (il più nuovo non deve
+        # restare fuori solo perché la parola compare meno volte che in un'email)
+        wide = MAX_HITS * 4 if (wanted.recent or wanted.mine) else MAX_HITS
+        hits = await ctx.intelligence.search(query, scan.root if explicit else None, wide,
                                              names=[f.path for f in scan.files])
+        hits = ResultRanker(owner.name()).rank(hits, wanted)[:MAX_HITS]
         # filtro rapido anche per estensione/categoria ("cerca pdf", "cerca immagini")
         terms = normalize(query).split()
         ext_terms = {f".{t.lstrip('.')}" for t in terms}
@@ -90,3 +107,27 @@ class SearchCommand(Command):
             data["summary"] = _("search.files_results_f4_select",
                                 n=len(rs.hits), query=query, box=len(ctx.shared.get("result_sets", [])))
         return CommandResult("\n".join(lines), data)
+
+    async def _list_type(self, ctx, wanted, scan) -> CommandResult:
+        """Elenco dei file di un tipo, i più pesanti (modelli) o i più recenti prima, anche nel box."""
+        from ..searching import TypeListing
+
+        label = ", ".join(_(KIND_LABELS[k]) for k in wanted.kinds if k in KIND_LABELS)
+        paths = await TypeListing(ctx.intelligence.index).find(wanted.kinds, scan.files if scan else None,
+                                                               wanted.recent)
+        where = _("search.in_folder", folder=self.rel(str(scan.root), Path.home().parent).replace(
+            Path.home().name, "~", 1)) if scan else _("search.everywhere")
+        if not paths:
+            return CommandResult(_("search.kind_none", kind=label, where=where), {"items": []})
+        rs = results.ResultSet.from_paths(label, [str(p) for p in paths], ctx.intelligence.index,
+                                          N_("sources.type"), limit=MAX_HITS)
+        ctx.last_results = rs
+        total = sum(p.stat().st_size for p in paths if p.exists())
+        lines = [_("search.kind_found", n=len(paths), kind=label, where=where, size=format_size(total))]
+        for p in paths[:15]:
+            lines.append(f"  {format_size(p.stat().st_size):>9}  {self.rel(str(p), scan.root if scan else Path.home())}")
+        if len(paths) > 15:
+            lines.append(_("search.kind_more", n=len(paths) - 15))
+        return CommandResult("\n".join(lines), {"items": [str(p) for p in paths], "results": rs.to_dict(),
+                                                 "open_results": True})
+

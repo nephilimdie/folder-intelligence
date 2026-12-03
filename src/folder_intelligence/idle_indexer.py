@@ -20,6 +20,7 @@ from typing import Any, Callable
 
 CHAT_IDLE_SECONDS = 60
 BATCH = 8
+SIGNATURE_BATCH = 150     # firme delle foto calcolate per ogni turno di lavoro a chat ferma
 RESCAN_SECONDS = 60        # ogni minuto si legge il registro delle modifiche di macOS (FSEvents)
 POWER_CHECK_SECONDS = 60
 
@@ -134,7 +135,10 @@ class IdleIndexer:
             pending = [p for p in di.pending_enrichment(limit=BATCH) if p.exists()]
             if not pending:
                 photos = await self._people(di, cancel)
-                return photos if photos else await self._reembed(di, cancel)
+                if photos:
+                    return photos
+                signed = await self._photo_signatures(di, cancel)
+                return signed if signed else await self._reembed(di, cancel)
             remaining = len(di.pending_enrichment())
 
             def progress(_phase, n, total, name=""):
@@ -177,6 +181,17 @@ class IdleIndexer:
         self._asked.add(new.id)
         what = _("idle_indexer.same_animal") if new.kind.is_pet else _("idle_indexer.same_person")
         self.on_message(_("idle_indexer.found_photos_group_who_type_show", what=what, n=new.photos, id=new.id))
+
+    async def _photo_signatures(self, di, cancel: threading.Event) -> int:
+        """Firme visive delle foto (per "trova questa foto"), un blocco alla volta: la ricerca è subito veloce."""
+        from .photo_search import PhotoFinder
+        from .threads import run_blocking
+
+        finder = PhotoFinder(di.index)
+        done = await run_blocking(finder.signatures, finder.candidates(), None, cancel, SIGNATURE_BATCH)
+        if done:
+            di.index.flush(force=True)
+        return done
 
     async def _reembed(self, di, cancel: threading.Event) -> int:
         """3) vettori mancanti (es. dopo un cambio del modello di ricerca), un blocco alla volta."""

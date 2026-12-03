@@ -108,7 +108,7 @@ I **risultati delle ricerche** vanno in **box nella colonna di destra**, sotto A
 coprire la chat: ogni ricerca aggiunge un box e i precedenti restano (gli ultimi 5). Il box attivo è espanso
 (prima i 3 più pertinenti, poi per cartella, con l'anteprima del passaggio trovato), gli altri mostrano le
 prime righe. **F4** passa dalla chat ai box, **Tab/⇧Tab** cambiano box, **Esc** torna alla chat, **Ctrl+W** chiude
-un box. **Mouse**: click su un box o un file per selezionarlo, doppio click per aprirlo, rotellina per scorrere. In basso a destra il box **💡 Comandi utili** mostra i tasti e le frasi utili in quel momento. Dentro un box: Invio apre il file, spazio lo mostra in **Quick Look**, **Ctrl+F** lo mostra nel Finder,
+un box. **Mouse**: click su un box o un file per selezionarlo, doppio click per aprirlo, rotellina per scorrere; click sul titolo di un riquadro (▾/▸) per ridurlo o riaprirlo, **✕** ferma un processo in corso o chiude un box dei risultati, **⏸/▶** mette in pausa o riprende l'indicizzazione automatica, un click nella conversazione torna alla chat, un click su una risposta (Sì/No) risponde, un click su un comando utile esegue il tasto o scrive la frase nella riga di input. In basso a destra il box **💡 Comandi utili** mostra i tasti e le frasi utili in quel momento. Dentro un box: Invio apre il file, spazio lo mostra in **Quick Look**, **Ctrl+F** lo mostra nel Finder,
 **Ctrl+P** copia il percorso, **Ctrl+D** fa una domanda su quel file. Le lettere non sono mai comandi: quello che
 scrivi va nella chat (i filtri a parole agiscono sul box selezionato). Risultati nel Finder, ricerche salvate,
 riconoscimento dei volti e nomi delle persone partono solo se li chiedi tu con parole tue: il router AI non
@@ -375,7 +375,21 @@ gli estrattori locali.
   secondi per file) si fa subito solo fino a 10 file o con `indicizza in profondità`; altrimenti continua da
   sola quando la chat è ferma o il Mac è inattivo. `indicizza veloce` la salta. `--index-limit N` limita i
   file. I file non cambiati (stessa dimensione e data) non vengono mai riletti, e quelli spostati o
-  rinominati nel Finder conservano la loro analisi.
+  rinominati nel Finder conservano la loro analisi. Dati, codice ed email non aspettano l'AI: le email
+  prendono oggetto, mittente e data dall'intestazione, dati e codice si cercano così come sono.
+- **Ricerca per foto.** Trascina un'immagine nella chat ("dove si trova questa foto?", "trova foto simili a …"):
+  la stessa foto, le copie (ridotte, ricompresse, convertite), i ritagli e le versioni ruotate o fotografate,
+  poi le foto con contenuto simile. Firme visive (dHash + griglia di colori 16×16 + proporzioni, con ritagli
+  adattati) verificate con OpenCV ORB + RANSAC nei casi incerti; tecniche e soglie vengono dall'estensione
+  Chrome image-finder, con controlli geometrici più severi e una protezione per le immagini quasi uniformi.
+  Le firme stanno nell'indice cifrato e si calcolano in background.
+- **Audio e video cercabili.** Nella comprensione con l'AI il parlato viene trascritto in locale con Whisper
+  (`mlx-whisper`, GPU Apple, `whisper-large-v3-turbo`, lingua riconosciuta da sola; primi 30 minuti per file):
+  "il vocale dove si parla del processo" lo trova per quello che viene detto. Impostazioni → *Trascrizione di
+  audio e video*. Audio e video già indicizzati tornano in coda una volta.
+- **Una sola lingua nell'indice: l'inglese.** Titoli, descrizioni, tag, campi dei documenti e descrizioni
+  delle foto sono scritti in inglese qualunque sia la lingua dell'utente; la ricerca aggiunge da sé gli
+  equivalenti inglesi delle parole (per testo e per significato), così una richiesta in italiano li trova.
 - I file che non sono documenti non vengono mai letti: librerie e backup di app (backup della Rubrica
   `.abbu`, librerie Foto/Lightroom…) sono trattati come pacchetti; schede contatto, file di lock e
   frammenti interni con nomi-identificativo sono saltati.
@@ -465,6 +479,31 @@ la versione precedente (`supersedes`). Poiché quella memoria è **condivisa con
   vengono ripristinati e segnalati.
 - File nascosti, symlink, `.git`, `node_modules` e bundle macOS (`.app`, `.photoslibrary`) vengono ignorati.
 - L'originale tenuto in ogni gruppo è quello senza "copia"/"(1)" nel nome, poi il più vecchio.
+
+## App per Mac
+
+Un'app nella barra dei menu con una barra di ricerca flottante, come Spotlight: premi **⌃⌥Spazio** da
+qualsiasi app (si cambia nelle Impostazioni), scrivi o chiedi, scegli il file.
+
+```bash
+mac/build.sh             # crea mac/build/Folder Intelligence.app, collegata al .venv di questo progetto
+mac/build.sh --install   # la copia anche in ~/Applicazioni e aggiorna Finder › Servizi
+```
+
+- **Il motore è un processo figlio dell'app** (`folder-intelligence --app`): righe JSON su standard
+  input/output, nessuna porta di rete, nemmeno locale. Precarica il modello AI e indicizza le cartelle
+  sorvegliate mentre l'app è ferma. Se apri la chat nel terminale, l'app le lascia l'indice e lo
+  riprende quando la chiudi.
+- **Mentre scrivi**: risultati immediati dall'indice (nomi, titoli, testo; niente modello AI). **↵**
+  chiede all'assistente (router AI, tutti i comandi della chat); le modifiche ai file chiedono sempre un
+  sì, e per quelle il pulsante predefinito è No.
+- **Integrazione col Mac**: anteprime vere, **spazio** per Quick Look, **⌘↵** mostra nel Finder,
+  **⌘1–9** apre un fotogramma, trascini un risultato in Mail o nel Finder, trascini sul pannello una foto
+  per trovarne le copie o una cartella per cercarci dentro, **Finder › Servizi › Chiedi a Folder
+  Intelligence**, una notifica quando una richiesta lunga finisce a pannello chiuso, apertura al login.
+- Il disegno è un foglio provino da fotografo: i risultati sono fotogrammi numerati, quello scelto è
+  cerchiato a matita grassa rossa (`.impeccable/surfaces/mac.md`).
+- Messaggi del motore: `~/Library/Logs/Folder Intelligence/engine.log` (solo l'ultimo avvio).
 
 ## API per l'app Mac
 

@@ -105,3 +105,21 @@ def test_index_in_depth_is_understood():
 
     assert intents.parse("indicizza la cartella in profondità").args.get("deep")
     assert not intents.parse("indicizza la cartella").args.get("deep")
+
+
+def test_emails_and_data_files_skip_the_ai_but_get_a_real_title(tmp_path):
+    from folder_intelligence.documents.enrichment_policy import EnrichmentPolicy
+
+    mail = tmp_path / "12345.emlx"
+    mail.write_bytes(b"321\nFrom: Mario Rossi <mario@example.com>\nSubject: Contestazione disciplinare\n"
+                     b"Date: Tue, 5 Jun 2007 01:06:03 +0200\nContent-Type: text/plain; charset=utf-8\n\n"
+                     b"Buongiorno, le comunico che...\n")
+    data = tmp_path / "export.json"
+    data.write_text('{"a": 1}')
+    di = engine()
+    asyncio.run(di.analyze_many([mail, data], deep=False))
+    doc = di.index.get(mail)
+    assert doc["title"] == "Contestazione disciplinare" and "Mario Rossi" in doc["description"]
+    assert doc["metadata"]["date"] == "2007-06-05" or doc["metadata"].get("date", "").startswith("2007-06")
+    assert di.pending_enrichment() == []          # nessuno dei due aspetta l'AI
+    assert not EnrichmentPolicy.needs_ai(data) and EnrichmentPolicy.needs_ai(tmp_path / "fattura.pdf")

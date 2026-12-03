@@ -1,0 +1,45 @@
+import Foundation
+import UniformTypeIdentifiers
+
+/// A file found by the engine.
+struct FileHit: Decodable, Identifiable, Equatable {
+    let path: String
+    let name: String
+    let folder: String
+    let title: String?
+    let snippet: String?
+    let description: String?
+    let size: Int?
+    let mtime: Double?
+    let date: String?
+
+    var id: String { path }
+    var url: URL { URL(fileURLWithPath: path) }
+
+    var shortFolder: String {
+        let home = NSHomeDirectory()
+        return folder.hasPrefix(home) ? "~" + folder.dropFirst(home.count) : folder
+    }
+
+    /// The document's own date when known (an invoice's date), otherwise when it was last changed.
+    var when: Date? {
+        if let date, date.count >= 10 {
+            let parser = DateFormatter()
+            parser.locale = Locale(identifier: "en_US_POSIX")
+            parser.dateFormat = "yyyy-MM-dd"
+            if let parsed = parser.date(from: String(date.prefix(10))) { return parsed }
+        }
+        return mtime.map { Date(timeIntervalSince1970: $0) }
+    }
+
+    /// One line that helps choosing: the engine's snippet or description, without line breaks.
+    var hint: String? {
+        let raw = [snippet, description].compactMap { $0 }.first { !$0.isEmpty }
+        let words = raw?.split(whereSeparator: { $0.isWhitespace }) ?? []
+        return words.isEmpty ? nil : words.joined(separator: " ")
+    }
+
+    var isImage: Bool {
+        UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) ?? false
+    }
+}

@@ -265,6 +265,7 @@ class Assistant:
         text, name = owner.split_intro(text)  # "…, mi chiamo X": X è chi usa l'app, non da cercare
         if name:
             owner.remember(name)
+        self.request_text = text   # la frase com'è stata scritta ("mio", "aggiornato" contano anche se l'AI li toglie)
         plan = await self.router.route(text, self)
         first = plan.steps[0].type if plan.steps else "chat"
         # una domanda sì/no vale solo per la risposta immediatamente successiva

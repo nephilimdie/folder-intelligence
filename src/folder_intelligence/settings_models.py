@@ -45,6 +45,14 @@ def toggle_descriptions(page: "SettingsPage") -> None:
     page.message = _("settings_models.saved_applies_photos_read_now")
 
 
+def toggle_transcription(page: "SettingsPage") -> None:
+    from .audio import build_transcriber
+
+    settings.update(audio_transcription=not settings.load().audio_transcription)
+    page.tui.assistant.intelligence.transcriber = build_transcriber()
+    page.message = _("settings_models.transcription_saved")
+
+
 def model_rows(page: "SettingsPage") -> list[dict[str, Any]]:
     s = settings.load()
 
@@ -73,6 +81,9 @@ def model_rows(page: "SettingsPage") -> list[dict[str, Any]]:
         {"kind": "choice", "label": _("settings_models.home_folders"),
          "value": _("settings_models.home_folders_on", depth=s.home_folders_depth) if s.home_folders
          else _("settings_models.off"), "act": lambda: toggle_home_folders(page)},
+        {"kind": "choice", "label": _("settings_models.transcription"),
+         "value": _("settings_models.transcription_on", minutes=s.audio_max_minutes) if s.audio_transcription
+         else _("settings_models.off"), "act": lambda: toggle_transcription(page)},
         {"kind": "choice", "label": _("settings_models.describe_photos_ai"),
          "value": _("settings_models.yes_slow_10_per_photo") if s.describe_photos else _("settings_models.no_scene_people_faces_fast"),
          "act": lambda: toggle_descriptions(page)},

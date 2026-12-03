@@ -371,6 +371,18 @@ files:
   - desktop
   - tmp
   - temp
+find_photo:
+  words:
+  - find
+  - search
+  - where
+  - similar
+  - same
+  - copies
+  - this photo
+  - this image
+  - crop
+  - original
 finder:
   duplicates:
   - duplicates?
@@ -613,9 +625,23 @@ refine:
   those:
   - those
   types:
+    ai_models:
+    - ai models
+    - ai model
+    - llm models
+    - llm model
+    - model weights
+    - checkpoints
+    - checkpoint
+    - gguf
+    - safetensors
     audio:
     - audio
     - music
+    - voice note
+    - voice message
+    - voice
+    - recording
     documents:
     - document
     - word
@@ -731,6 +757,10 @@ scene:
   people:
   - people
 search:
+  about:
+  - 'where (?:they|we|i|he|she|you) (?:talk|speak) about '
+  - 'talking about '
+  - 'that mentions '
   articles:
   - the
   - my
@@ -743,6 +773,41 @@ search:
   folder_suffix:
   - in
   - inside
+  mine:
+  - my
+  - mine
+  recent:
+  - updated
+  - latest
+  - newest
+  - most recent
+  - recent
+  - current
+  relatives:
+  - wife
+  - husband
+  - partner
+  - son
+  - daughter
+  - kids?
+  - children
+  - mother
+  - father
+  - mom
+  - dad
+  - brother
+  - sister
+  - grand\w+
+  - uncle
+  - aunt
+  - cousin
+  - friends?
+  - dog
+  - cat
+  synonyms:
+    cv: curriculum
+    resume: curriculum
+    résumé: curriculum
   verbs:
   - 'search(?: for)?'
   - 'find(?: me)?'
