@@ -14,8 +14,14 @@ struct SearchView: View {
     @FocusState private var focused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The chosen frame, shown in the loupe beside the list.
-    private var loupe: FileHit? { store.selectedHit }
+    private var hintState: HintBar.State {
+        if let question = store.confirmation {
+            return .confirming(defaultsToNo: question.destructive == true)
+        }
+        if store.selection != nil { return .choosing(count: store.hits.count) }
+        if !store.hits.isEmpty { return .files(count: store.hits.count) }
+        return store.query.isEmpty ? .empty(canRecall: store.turn != nil) : .typing
+    }
     @State private var dropTargeted = false
 
     var body: some View {
@@ -27,35 +33,36 @@ struct SearchView: View {
             }
             if !store.hits.isEmpty {
                 HStack(alignment: .top, spacing: 0) {
-                    FrameList(store: store, open: open, preview: quickLook, minHeight: loupe == nil ? 0 : Self.loupeHeight)
-                    if let loupe {
-                        LoupeView(url: loupe.url)
-                            .frame(width: Self.loupeWidth,
-                                   height: FrameList.height(rows: store.hits.count, minHeight: Self.loupeHeight))
-                            .background(Palette.print)
-                            .overlay(alignment: .leading) { Rectangle().fill(Palette.hairline).frame(width: 1) }
-                            .transition(.move(edge: .trailing).combined(with: .opacity))
-                    }
+                    FrameList(store: store, open: open, preview: quickLook, minHeight: Self.loupeHeight)
+                    LoupePane(hit: store.selectedHit, open: open)
+                        .frame(width: Self.loupeWidth,
+                               height: FrameList.height(rows: store.hits.count, minHeight: Self.loupeHeight))
                 }
             } else if store.query.isEmpty {
                 SuggestionList(store: store)
             } else if !store.showsTurn && !store.searching && store.isReady {
-                Text(String(localized: "No frames for “\(store.query)” · ↵ asks the assistant"))
+                Text(String(localized: "No files for “\(store.query)” · ↵ asks the assistant"))
                     .font(.system(size: 13.5))
                     .foregroundStyle(Palette.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 20)
                     .padding(.vertical, 16)
             }
-            HintBar(selecting: store.selection != nil, hasText: !store.query.isEmpty)
+            HintBar(state: hintState)
         }
-        .frame(width: loupe == nil ? 728 : 728 + Self.loupeWidth)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: loupe == nil)
+        // one width while there are files (the preview column is always there): nothing jumps on ↓
+        .frame(width: store.hits.isEmpty ? 728 : 728 + Self.loupeWidth)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: store.hits.isEmpty)
         .background(Palette.paper)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay {
+        .overlay {   // the sheet's rim, and a faint light on its top edge so it reads on a dark desktop
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(dropTargeted ? Palette.ink : Palette.hairline, lineWidth: dropTargeted ? 2 : 1)
+                .strokeBorder(dropTargeted ? Palette.ink : Palette.rim, lineWidth: dropTargeted ? 2 : 1)
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .inset(by: 1)
+                .strokeBorder(LinearGradient(colors: [.white.opacity(0.07), .clear], startPoint: .top,
+                                             endPoint: .center), lineWidth: 1)
+                .allowsHitTesting(false)
         }
         .shadow(color: .black.opacity(0.32), radius: 26, x: 0, y: 16)
         .padding(24)
@@ -80,10 +87,10 @@ struct SearchView: View {
                 .textFieldStyle(.plain)
                 .font(.system(size: 24))
                 .foregroundStyle(Palette.ink)
-                .tint(Palette.grease)
+                .tint(Palette.mark)
                 .focused($focused)
                 .onKeyPress(.downArrow) { store.moveSelection(1); return .handled }
-                .onKeyPress(.upArrow) { store.moveSelection(-1); return .handled }
+                .onKeyPress(.upArrow) { up() }
                 .onKeyPress(.escape) { escape(); return .handled }
                 .onKeyPress(.space) { store.selection == nil ? .ignored : look() }
                 .onKeyPress(.return, phases: .down) { press in enter(press) }
@@ -116,6 +123,16 @@ struct SearchView: View {
             store.answer(question.destructive != true)   // a change to files defaults to No
         } else {
             store.ask()
+        }
+        return .handled
+    }
+
+    /// ↑ moves up the files; on an empty sheet it brings back the last question and its answer.
+    private func up() -> KeyPress.Result {
+        if store.hits.isEmpty && store.query.isEmpty, let last = store.turn?.question {
+            store.query = last
+        } else {
+            store.moveSelection(-1)
         }
         return .handled
     }

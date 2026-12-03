@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The film rebate under the field: sprocket holes, the frame count and the engine's state.
+/// The film rebate under the field: sprocket holes, the file count and the engine's state.
 /// It carries real status, never decoration alone.
 struct FilmEdge: View {
     @ObservedObject var store: SearchStore
@@ -25,7 +25,7 @@ struct FilmEdge: View {
     private var left: String {
         if store.query.isEmpty && !store.showsTurn { return "Folder Intelligence" }
         if store.searching && !store.showsTurn { return String(localized: "Searching…") }
-        return String(localized: "Folder Intelligence · \(store.hits.count) frames")
+        return String(localized: "Folder Intelligence · \(store.hits.count) files")
     }
 
     private var right: String {

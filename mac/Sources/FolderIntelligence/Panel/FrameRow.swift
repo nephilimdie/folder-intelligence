@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// One frame: its number on the film edge, a print of the file, name, folder, and the facts that
-/// help choosing. The chosen frame is circled in grease pencil.
+/// One file on the sheet: its number on the film edge, a print, name, folder, and the facts that
+/// help choosing. The chosen one is lifted off the sheet like a print picked up from the table.
 struct FrameRow: View {
     let hit: FileHit
     let number: Int
@@ -12,14 +12,13 @@ struct FrameRow: View {
     let preview: () -> Void
 
     @State private var hovering = false
-    @State private var drawn: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 12) {
             Text(String(format: "%02dA", number))
                 .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                .foregroundStyle(selected ? Palette.grease : Palette.frameNumber)
+                .foregroundStyle(selected ? Palette.mark : Palette.frameNumber)
                 .frame(width: 32, alignment: .trailing)
             ThumbnailView(url: hit.url)
                 .frame(width: 40, height: 48)
@@ -61,33 +60,31 @@ struct FrameRow: View {
         .padding(.leading, 14)
         .padding(.trailing, 22)
         .padding(.vertical, 6)
-        .background(hovering && !selected ? Palette.hover : .clear,
-                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay {
-            if selected {
-                GreasePencilLoop(seed: number)
-                    .trim(from: 0, to: drawn)
-                    .stroke(Palette.grease, style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
-                    .padding(.leading, -11)
-                    .padding(.trailing, -10)
-                    .padding(.vertical, 1)
-                    .allowsHitTesting(false)
-            }
-        }
+        .background { sheet }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: selected)
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .onTapGesture(count: 2, perform: open)
         .onTapGesture(perform: select)
-        .onChange(of: selected, initial: true) { _, isSelected in
-            guard isSelected else { return }
-            drawn = reduceMotion ? 1 : 0
-            withAnimation(.easeOut(duration: 0.32)) { drawn = 1 }
-        }
         .onDrag { NSItemProvider(contentsOf: hit.url) ?? NSItemProvider() }
         .contextMenu { FileMenu(hit: hit, open: open, preview: preview) }
         .help(hit.path)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityAction(named: Text(String(localized: "Open")), open)
+        .accessibilityAction(named: Text(String(localized: "Quick Look")), preview)
+        .accessibilityAction(named: Text(String(localized: "Show in Finder"))) { FileActions.reveal(hit) }
+    }
+
+    /// The paper under the row: lifted for the chosen file, a light wash on hover.
+    private var sheet: some View {
+        RoundedRectangle(cornerRadius: 10, style: .continuous)
+            .fill(selected ? Palette.lifted : (hovering ? Palette.hover : Color.clear))
+            .overlay {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(selected ? Palette.liftedEdge : Color.clear, lineWidth: 1)
+            }
+            .shadow(color: .black.opacity(selected ? 0.10 : 0), radius: 4, x: 0, y: 2)
     }
 
     /// Where it is when the second line is busy with the content hint; date and size to decide.

@@ -39,18 +39,19 @@ for (i, tone) in tones.enumerated() {
     rgb(0x000000, 0.18).setFill()
     NSBezierPath(rect: NSRect(x: frame.minX, y: frame.minY, width: frame.width, height: 70)).fill()
 }
-// grease-pencil loop around the middle frame
-let loop = NSBezierPath()
-let c = NSRect(x: 372, y: 382, width: 280, height: 262)
-func p(_ x: CGFloat, _ y: CGFloat) -> NSPoint { NSPoint(x: c.minX + c.width * x, y: c.minY + c.height * (1 - y)) }
-loop.move(to: p(0.04, 0.62))
-loop.curve(to: p(0.48, 0.02), controlPoint1: p(-0.02, 0.12), controlPoint2: p(0.2, -0.02))
-loop.curve(to: p(1.0, 0.46), controlPoint1: p(0.8, 0.05), controlPoint2: p(1.03, 0.1))
-loop.curve(to: p(0.52, 0.99), controlPoint1: p(0.99, 0.92), controlPoint2: p(0.8, 1.02))
-loop.curve(to: p(0.0, 0.52), controlPoint1: p(0.2, 0.98), controlPoint2: p(-0.02, 0.9))
-loop.curve(to: p(0.12, 0.1), controlPoint1: p(0.0, 0.3), controlPoint2: p(0.05, 0.18))
-loop.lineWidth = 22; loop.lineCapStyle = .round; loop.lineJoinStyle = .round
-rgb(0xD7263D).setStroke(); loop.stroke()
+// the chosen print, lifted off the strip: a white border and a soft shadow
+NSGraphicsContext.saveGraphicsState()
+let lift = NSShadow(); lift.shadowColor = rgb(0x000000, 0.45); lift.shadowBlurRadius = 26; lift.shadowOffset = NSSize(width: 0, height: -10)
+lift.set()
+rgb(0xFFFFFF).setFill()
+NSBezierPath(roundedRect: NSRect(x: 372, y: 382, width: 280, height: 260), xRadius: 8, yRadius: 8).fill()
+NSGraphicsContext.restoreGraphicsState()
+let chosen = NSRect(x: 388, y: 398, width: 248, height: 228)
+NSGradient(starting: rgb(0xE9E2D0), ending: rgb(0xB9AF98))!.draw(in: NSBezierPath(rect: chosen), angle: -90)
+rgb(0xFFFFFF, 0.45).setFill()
+NSBezierPath(ovalIn: NSRect(x: chosen.minX + 146, y: chosen.minY + 140, width: 54, height: 54)).fill()
+rgb(0x000000, 0.16).setFill()
+NSBezierPath(rect: NSRect(x: chosen.minX, y: chosen.minY, width: chosen.width, height: 76)).fill()
 image.unlockFocus()
 let tiff = image.tiffRepresentation!
 let png = NSBitmapImageRep(data: tiff)!.representation(using: .png, properties: [:])!

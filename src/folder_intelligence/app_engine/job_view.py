@@ -19,9 +19,12 @@ class JobView:
         if full and not job.active:
             view["text"] = JobView._text(job)
             results = JobView._results(job)
-            if results is not None:   # i file sono i fotogrammi: del testo resta il riepilogo
+            if results is not None:
                 view["results"] = results
-                view["text"] = _("search.app_found", n=results["total"], query=results["query"])
+                if results["kind"] == "sources":   # la risposta resta, le fonti diventano file da aprire
+                    view["text"] = str(job.result_data.get("answer") or view["text"])
+                else:   # i file sono l'elenco: del testo resta il riepilogo, con le parole di chi ha chiesto
+                    view["text"] = _("search.app_found", n=results["total"], query=job.title)
         if job.confirmation:
             from ..cli import confirmation_options
 
@@ -45,12 +48,23 @@ class JobView:
 
     @staticmethod
     def _results(job: Job) -> dict[str, Any] | None:
-        if not job.result_data.get("open_results") or job.ctx is None:
+        if job.ctx is None:
+            return None
+        sources = job.result_data.get("sources")
+        if sources and not job.result_data.get("open_results"):
+            # una risposta a una domanda: le fonti [1], [2]… diventano i file 01, 02… nello stesso ordine
+            from ..results import ResultSet
+
+            found = ResultSet.from_paths(job.title, [s["path"] for s in sources], job.ctx.intelligence.index,
+                                         "sources")
+            return {"kind": "sources", "query": job.title, "total": len(found.hits),
+                    "items": [JobView.hit(h) for h in found.hits]}
+        if not job.result_data.get("open_results"):
             return None
         found = job.ctx.last_results
         if found is None:
             return None
         hits = found.visible()
-        return {"id": found.id, "query": found.query, "root": found.root, "total": len(hits),
+        return {"kind": "search", "id": found.id, "query": found.query, "root": found.root, "total": len(hits),
                 "summary": job.result_data.get("summary", ""),
                 "items": [JobView.hit(h) for h in hits[:MAX_ITEMS]]}

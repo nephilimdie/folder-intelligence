@@ -65,3 +65,18 @@ def test_engine_lists_and_saves_the_request_model(sample_dir):
     assert by_id[2]["result"] == {"chat_model": "gemma4:e4b", "restart": True}
     assert "unknown model" in by_id[3]["error"]["message"]
     assert settings.load().chat_model == "gemma4:e4b"
+
+
+def test_answer_sources_become_files_to_open(tmp_path):
+    from folder_intelligence.assistant import Assistant
+    from folder_intelligence.memory import create_memory
+
+    doc = tmp_path / "contratto.txt"
+    doc.write_text("Contratto di fornitura")
+    ctx = Assistant(tmp_path, memory=create_memory("inmemory"), use_ai=False)
+    job = Job(id="1", title="di cosa parla il contratto?", command="chat", status=DONE, ctx=ctx,
+              result_text="Parla di fornitura [1].\n\nFonti:\n  [1] contratto.txt",
+              result_data={"answer": "Parla di fornitura [1].", "sources": [{"n": 1, "path": str(doc)}]})
+    view = JobView.of(job)
+    assert view["text"] == "Parla di fornitura [1]."
+    assert view["results"]["kind"] == "sources" and view["results"]["items"][0]["path"] == str(doc)

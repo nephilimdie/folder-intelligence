@@ -12,13 +12,11 @@
 "Engine not found. Set its path in Settings." = "Motore non trovato. Indica il percorso nelle Impostazioni.";
 "Engine" = "Motore";
 "find this photo \"%@\"" = "trova questa foto \"%@\"";
-"Folder Intelligence · %lld frames" = "Folder Intelligence · %lld fotogrammi";
 "Go ahead?" = "Procedo?";
 "invoices from this year" = "le fatture di quest'anno";
 "my most recent CV" = "il mio cv più recente";
 "No" = "No";
 "Open at login" = "Apri al login";
-"Open frame" = "Apri fotogramma";
 "Open" = "Apri";
 "Paused: the terminal chat is open" = "In pausa: la chat nel terminale è aperta";
 "Quick Look" = "Anteprima";
@@ -49,7 +47,6 @@
 "Yes" = "Sì";
 "space" = "spazio";
 "Searching…" = "Cerco…";
-"No frames for “%@” · ↵ asks the assistant" = "Nessun fotogramma per «%@» · ↵ chiede all'assistente";
 "Quick Look (space)" = "Anteprima (spazio)";
 "AI model" = "Modello AI";
 "Understands requests" = "Capisce le richieste";
@@ -57,3 +54,9 @@
 "Light · Qwen 3.5 4B · about 4 GB" = "Leggero · Qwen 3.5 4B · circa 4 GB";
 "Recommended · Gemma 4 E4B · fast, about 9 GB" = "Consigliato · Gemma 4 E4B · veloce, circa 9 GB";
 "Accurate but slow · Qwen 2.5 14B · about 9 GB" = "Accurato ma lento · Qwen 2.5 14B · circa 9 GB";
+
+"Folder Intelligence · %lld files" = "Folder Intelligence · %lld file";
+"No files for “%@” · ↵ asks the assistant" = "Nessun file per «%@» · ↵ chiede all'assistente";
+"Open by number" = "Apri per numero";
+"Last question" = "Ultima domanda";
+"Choose a file with ↓ or a click to preview it here." = "Scegli un file con ↓ o con un clic per vederlo qui.";
