@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let hotKey = HotKey()
     private let services = ServiceProvider()
     private let notifier = Notifier()
+    private let dockProgress = DockProgress()
     private var subscriptions = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -32,6 +33,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         preferences.$showInDock
             .sink { show in NSApp.setActivationPolicy(show ? .regular : .accessory) }
+            .store(in: &subscriptions)
+        store.$background
+            .map { $0?.fraction }
+            .removeDuplicates { a, b in
+                // a new bar only every whole percent: the Dock redraws a picture each time
+                a.map { Int($0 * 100) } == b.map { Int($0 * 100) }
+            }
+            .sink { [weak self] fraction in self?.dockProgress.show(fraction) }
             .store(in: &subscriptions)
         services.onFiles = { [weak self] urls in
             guard let self, let first = urls.first else { return }

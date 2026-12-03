@@ -91,6 +91,15 @@ audit:
   partial: partial
   partially_undone: partially undone
   undone: undone
+app:
+  people_analyze: Faces in photos
+  people_analyzed: Looked at {n} photos.
+  background_saved: Updating saved searches
+  background_scan: Checking watched folders {folder}
+  background_enrich: Reading files
+  background_people: Looking for faces in photos
+  background_photos: Preparing photo search
+  background_vectors: Updating search by meaning
 base:
   chat_not_supported: '{engine}: chat not supported'
   embeddings_not_supported: '{engine}: embeddings not supported'

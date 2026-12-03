@@ -128,15 +128,18 @@ class IdleIndexer:
                 self._last_scan = time.monotonic()
                 if new:
                     background._event("scanned", new)
+                self._set(phase="saved")
                 tagged = await results.refresh_saved(di)
                 if tagged:
                     background._event("tagged", tagged)
-            # 2) comprensione con l'AI dei file in attesa, un piccolo blocco alla volta
+            # 2) volti nelle foto prima della lettura con l'AI: costano poco (~0,2 s a foto) e altrimenti
+            #    aspetterebbero ore, finché l'AI non ha letto tutti i file nuovi
+            photos = await self._people(di, cancel)
+            if photos:
+                return photos
+            # 3) comprensione con l'AI dei file in attesa, un piccolo blocco alla volta
             pending = [p for p in di.pending_enrichment(limit=BATCH) if p.exists()]
             if not pending:
-                photos = await self._people(di, cancel)
-                if photos:
-                    return photos
                 signed = await self._photo_signatures(di, cancel)
                 return signed if signed else await self._reembed(di, cancel)
             remaining = len(di.pending_enrichment())
@@ -168,7 +171,8 @@ class IdleIndexer:
         if not pending:
             return 0
         self._set(phase="people", remaining=pending)
-        done = await people.analyze_pending(limit=40, cancel=cancel)
+        done = await people.analyze_pending(limit=40, cancel=cancel,
+                                            progress=lambda n: self._set(phase="people", remaining=pending - n))
         self._ask_names(people)
         return done
 
@@ -188,7 +192,12 @@ class IdleIndexer:
         from .threads import run_blocking
 
         finder = PhotoFinder(di.index)
-        done = await run_blocking(finder.signatures, finder.candidates(), None, cancel, SIGNATURE_BATCH)
+
+        def progress(_phase: str, n: int, total: int) -> None:
+            if total:
+                self._set(phase="photos", remaining=total - n)
+
+        done = await run_blocking(finder.signatures, finder.candidates(), progress, cancel, SIGNATURE_BATCH)
         if done:
             di.index.flush(force=True)
         return done

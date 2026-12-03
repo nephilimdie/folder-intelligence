@@ -13,8 +13,9 @@ struct MenuContent: View {
         Button(String(localized: "People in Photos…")) { store.openPhotos(.people, nil) }
         Divider()
         Text(store.statusText)
-        if store.idlePhase == "scan" || store.idlePhase == "enrich" {
-            Text(String(localized: "Reading watched folders"))
+        if let work = store.background {
+            let percent = work.fraction.map { " · " + $0.formatted(.percent.precision(.fractionLength(0))) } ?? ""
+            Text([work.label, work.count].compactMap { $0 }.joined(separator: " · ") + percent)
         }
         ForEach(store.runningJobs) { job in
             Button(String(localized: "Stop “\(job.title)”")) { store.cancel(job.id) }

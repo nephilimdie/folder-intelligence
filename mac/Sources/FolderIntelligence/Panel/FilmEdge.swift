@@ -20,6 +20,20 @@ struct FilmEdge: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 5)
         .background(Palette.edge)
+        .overlay(alignment: .bottomLeading) {   // background work: the film advances, as long as the work done
+            if let fraction = store.background?.fraction {
+                GeometryReader { geometry in
+                    Rectangle()
+                        .fill(Palette.edgeText.opacity(0.75))
+                        .frame(width: geometry.size.width * fraction, height: 2)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                }
+                .animation(.easeOut(duration: 0.3), value: fraction)
+                .accessibilityElement()
+                .accessibilityLabel(Text(store.background?.label ?? ""))
+                .accessibilityValue(Text(store.background?.count ?? ""))
+            }
+        }
     }
 
     private var left: String {
@@ -32,10 +46,10 @@ struct FilmEdge: View {
         if let running = store.runningJobs.first, !store.isAnswering {
             return String(localized: "Working: \(running.title)")
         }
-        switch store.idlePhase {
-        case "scan", "enrich": return String(localized: "Reading watched folders")
-        default: return store.statusText
+        if let work = store.background {
+            return [work.label, work.count].compactMap { $0 }.joined(separator: " · ")
         }
+        return store.statusText
     }
 
     private var sprockets: some View {

@@ -43,7 +43,10 @@ class EngineServer:
             "quick": self.quick, "warm": self.warm, "models": self.models, "set_model": self.set_model,
             "shutdown": self.shutdown,
         }
+        from .background_progress import BackgroundProgress
         from .people_methods import PeopleMethods
+
+        self.background = BackgroundProgress()
         from .photo_methods import PhotoMethods
 
         self._methods.update(PhotoMethods(self).methods())
@@ -218,4 +221,4 @@ class EngineServer:
     def _send_jobs(self) -> None:
         self._event_pending = False
         self.channel.event("jobs", jobs=[JobView.of(j, full=False) for j in self.jobs.list()[:20]],
-                           idle=dict(self.idle.state))
+                           idle=dict(self.idle.state), background=self.background.of(self.idle.state))

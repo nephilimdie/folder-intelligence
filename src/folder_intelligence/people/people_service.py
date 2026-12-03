@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import threading
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable
 
 from . import name_cache
 from .contacts_directory import ContactsDirectory
@@ -44,7 +44,8 @@ class PeopleService:
             self.analyzer.with_faces = on
 
     # ------------------------------------------------------------ lavoro in background
-    async def analyze_pending(self, limit: int = 40, cancel: threading.Event | None = None) -> int:
+    async def analyze_pending(self, limit: int = 40, cancel: threading.Event | None = None,
+                              progress: Callable[[int], None] | None = None) -> int:
         """Analizza le foto già indicizzate che non hanno ancora scena e volti, poi raggruppa."""
         if not await self.analyzer.available():
             return 0
@@ -56,6 +57,8 @@ class PeopleService:
                 reading = await self.analyzer.analyze(Path(path))
                 self.repository.save_photo(path, reading.facts, reading.faces, reading.faces_checked)
                 done += 1
+                if progress:
+                    progress(done)
         if done:
             FaceClusterer(self.repository).run()
         return done

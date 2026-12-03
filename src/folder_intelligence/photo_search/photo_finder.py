@@ -73,6 +73,8 @@ class PhotoFinder:
             for p, st in todo[:limit]:
                 if cancel is not None and cancel.is_set():
                     break
+                if progress and computed % 10 == 0:   # quante ne mancano in tutto, non solo in questo blocco
+                    progress("signatures", computed, len(todo))
                 sig = self.reader.read(p)
                 self.repository.save(p, st.st_size, st.st_mtime, sig or EMPTY)   # illeggibile: non riprovare
                 computed += 1

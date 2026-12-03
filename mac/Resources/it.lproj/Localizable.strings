@@ -94,3 +94,12 @@
 "Search with This Photo" = "Cerca con questa foto";
 "Similar" = "Simili";
 "Show in the Dock" = "Mostra nel Dock";
+"Looking for faces in your photos" = "Cerco i volti nelle tue foto";
+"%lld photos still to look at." = "%lld foto ancora da guardare.";
+"Analyze now" = "Analizza adesso";
+"Right now: %@. Faces come next, or now with “Analyze now”." = "Adesso: %@. Poi tocca ai volti, oppure subito con «Analizza adesso».";
+"Waiting for the Mac to be on power, or start now with “Analyze now”." = "Aspetto che il Mac sia attaccato alla corrente, oppure parti subito con «Analizza adesso».";
+"Waiting for the Mac to be less busy, or start now with “Analyze now”." = "Aspetto che il Mac sia meno occupato, oppure parti subito con «Analizza adesso».";
+"Waiting for a minute without you using the app, or start now with “Analyze now”." = "Aspetto un minuto in cui non usi l'app, oppure parti subito con «Analizza adesso».";
+"Automatic indexing is off: start with “Analyze now”." = "L'indicizzazione automatica è spenta: parti con «Analizza adesso».";
+"I look at them while the Mac is free, or now with “Analyze now”." = "Le guardo quando il Mac è libero, oppure subito con «Analizza adesso».";

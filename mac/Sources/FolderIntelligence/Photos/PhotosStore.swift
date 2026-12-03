@@ -25,6 +25,10 @@ final class PhotosStore: ObservableObject {
     @Published private(set) var portraits: [String: NSImage] = [:]
     @Published private(set) var shownPerson: PersonItem?
     @Published private(set) var personPhotos: [FileHit] = []
+    @Published private(set) var background: BackgroundWork?
+    @Published private(set) var waitingReason = ""
+    @Published private(set) var analysisJob: String?
+    @Published private(set) var analysis: EngineJob.Progress?
 
     private let engine: SearchStore
     private var pasted: URL?
@@ -35,8 +39,23 @@ final class PhotosStore: ObservableObject {
         engine.jobDoneListeners.append { [weak self] job in self?.jobDone(job) }
         engine.$jobs
             .sink { [weak self] jobs in
-                guard let self, let id = self.searchJob else { return }
-                self.progress = jobs.first { $0.id == id }?.progress ?? self.progress
+                guard let self else { return }
+                if let id = self.searchJob { self.progress = jobs.first { $0.id == id }?.progress ?? self.progress }
+                if let id = self.analysisJob, let live = jobs.first(where: { $0.id == id })?.progress {
+                    let grew = (live.done ?? 0) / 40 != (self.analysis?.done ?? 0) / 40
+                    self.analysis = live
+                    if grew { self.refreshPeople() }   // new faces appear while it works
+                }
+            }
+            .store(in: &subscriptions)
+        engine.$idleReason
+            .sink { [weak self] reason in self?.waitingReason = reason }
+            .store(in: &subscriptions)
+        engine.$background
+            .sink { [weak self] work in
+                guard let self else { return }
+                self.background = work
+                if work?.phase == "people", let done = work?.done, done % 40 == 0 { self.refreshPeople() }
             }
             .store(in: &subscriptions)
     }
@@ -94,6 +113,12 @@ final class PhotosStore: ObservableObject {
     }
 
     private func jobDone(_ job: EngineJob) {
+        if job.id == analysisJob {
+            analysisJob = nil
+            analysis = nil
+            refreshPeople()
+            return
+        }
         guard job.id == searchJob else { return }
         searchJob = nil
         progress = nil
@@ -113,6 +138,22 @@ final class PhotosStore: ObservableObject {
             guard case .success(let reply) = result else { return }
             self?.apply(reply)
         }
+    }
+
+    /// "Analyze now": every photo still waiting, right away, with real progress and Stop.
+    func analyzeNow() {
+        guard analysisJob == nil else { return }
+        analysisJob = "…"
+        engine.request("people_analyze") { [weak self] result in
+            switch result {
+            case .success(let reply): self?.analysisJob = reply["job"] as? String
+            case .failure: self?.analysisJob = nil
+            }
+        }
+    }
+
+    func stopAnalysis() {
+        if let analysisJob { engine.cancel(analysisJob) }
     }
 
     func enableFaces(_ on: Bool) {

@@ -47,12 +47,7 @@ struct PeopleView: View {
     private var overview: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
-                if store.pending > 0 {
-                    Label(String(localized: "Still looking at \(store.pending) photos: I read them while the Mac is free."),
-                          systemImage: "hourglass")
-                        .font(.system(size: 12.5))
-                        .foregroundStyle(Palette.muted)
-                }
+                FaceAnalysisStatus(store: store)
                 if !store.groups.isEmpty {
                     section(String(localized: "Who is it?"),
                             String(localized: "Type a name and press ↵. Names of your contacts are linked to them."))
@@ -69,7 +64,7 @@ struct PeopleView: View {
                         }
                     }
                 }
-                if store.groups.isEmpty && store.people.isEmpty && store.pending == 0 {
+                if store.groups.isEmpty && store.people.isEmpty && store.pending == 0 && store.analysisJob == nil {
                     Text(String(localized: "No faces found yet. Index a folder with photos and come back."))
                         .font(.system(size: 13))
                         .foregroundStyle(Palette.muted)

@@ -112,3 +112,21 @@ def test_find_photo_with_a_piece_of_the_photo_runs_as_a_job(sample_dir, tmp_path
     assert [m for m in messages if m.get("id") == 1][0]["result"]["job"]
     done = [m["job"] for m in messages if m.get("event") == "job_done"]
     assert done and done[0]["status"] == "done" and done[0]["text"]
+
+
+def test_background_progress_counts_from_where_the_work_started():
+    from folder_intelligence.app_engine.background_progress import BackgroundProgress
+
+    progress = BackgroundProgress()
+    assert progress.of({"phase": "people", "remaining": 300})["done"] == 0
+    assert progress.of({"phase": "waiting"}) is None            # tra un blocco e l'altro
+    step = progress.of({"phase": "people", "remaining": 220})
+    assert (step["done"], step["total"]) == (80, 300)           # non riparte da zero
+    assert progress.of({"phase": "scan", "folder": "Foto"})["total"] is None
+
+
+def test_analyze_faces_now_runs_as_a_job_even_with_nothing_to_do(sample_dir):
+    messages = _engine(sample_dir, [{"id": 1, "method": "people_analyze"}], wait=3)
+    assert [m for m in messages if m.get("id") == 1][0]["result"]["job"]
+    done = [m["job"] for m in messages if m.get("event") == "job_done"]
+    assert done and done[0]["status"] == "done"

@@ -91,6 +91,15 @@ audit:
   partial: parziale
   partially_undone: annullata in parte
   undone: annullata
+app:
+  people_analyze: Volti nelle foto
+  people_analyzed: Ho guardato {n} foto.
+  background_saved: Aggiorno le ricerche salvate
+  background_scan: Controllo le cartelle sorvegliate {folder}
+  background_enrich: Leggo i file
+  background_people: Cerco i volti nelle foto
+  background_photos: Preparo la ricerca per foto
+  background_vectors: Aggiorno la ricerca per significato
 base:
   chat_not_supported: '{engine}: chat non supportata'
   embeddings_not_supported: '{engine}: embedding non supportati'

@@ -20,7 +20,8 @@ class PeopleMethods:
 
     def methods(self) -> dict[str, Method]:
         return {"people": self.people, "people_enable": self.enable, "people_name": self.name,
-                "people_photos": self.photos, "people_forget": self.forget, "face": self.face}
+                "people_photos": self.photos, "people_forget": self.forget, "face": self.face,
+                "people_analyze": self.analyze}
 
     @property
     def service(self):
@@ -41,6 +42,34 @@ class PeopleMethods:
         """Acceso o spento dal pulsante dell'app; le foto si analizzano quando il Mac è libero."""
         self.service.enable(bool(params.get("on")))
         return await self.people({})
+
+    async def analyze(self, _params: dict[str, Any]) -> dict[str, Any]:
+        """"Analizza adesso": tutte le foto in attesa, subito, con avanzamento vero e Ferma.
+        Mentre lavora, l'indicizzazione automatica si fa da parte (vede un lavoro attivo)."""
+        from ..i18n import _
+
+        ctx = self.server.assistant.fork()
+        return {"job": self.server.start_job(_("app.people_analyze"), ctx, lambda: self._analyze(ctx),
+                                             command="people").id}
+
+    async def _analyze(self, ctx: Any):
+        from ..commands.base import CommandResult
+        from ..i18n import _
+        from ..threads import run_blocking
+
+        svc = self.service
+        total = await run_blocking(svc.pending)
+        done = 0
+        ctx.status(_("app.background_people"))
+        ctx.progress("people", 0, total)
+        while total and not ctx.cancel.is_set():
+            batch = await svc.analyze_pending(limit=40, cancel=ctx.cancel,
+                                              progress=lambda n: ctx.progress("people", done + n, total))
+            if not batch:
+                break
+            done += batch
+        ctx.intelligence.index.flush(force=True)
+        return CommandResult(_("app.people_analyzed", n=done), {"people_analyzed": done})
 
     async def name(self, params: dict[str, Any]) -> dict[str, Any]:
         named = self.service.name_group(int(params.get("group", -1)), str(params.get("name", "")).strip())

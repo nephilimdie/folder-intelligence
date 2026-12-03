@@ -14,6 +14,9 @@ final class SearchStore: ObservableObject {
     @Published private(set) var status: EngineClient.Status = .starting
     @Published private(set) var jobs: [EngineJob] = []
     @Published private(set) var idlePhase = ""
+    @Published private(set) var background: BackgroundWork?
+    /// Why background work is not running ("battery", "busy", "chat-active", "off"), when it is not.
+    @Published private(set) var idleReason = ""
     @Published private(set) var notice: String?
     @Published private(set) var version = ""
     @Published private(set) var focusRequest = 0
@@ -179,6 +182,9 @@ final class SearchStore: ObservableObject {
         case "jobs":
             jobs = JSONBridge.decode([EngineJob].self, from: body["jobs"]) ?? jobs
             idlePhase = (body["idle"] as? [String: Any])?["phase"] as? String ?? ""
+            idleReason = (body["idle"] as? [String: Any])?["reason"] as? String ?? ""
+            let work = JSONBridge.decode(BackgroundWork.self, from: body["background"])
+            if work != background { background = work }
             if let id = turn?.jobId, turn?.done == false, let live = jobs.first(where: { $0.id == id }) {
                 turn?.progress = live.progress
             }
