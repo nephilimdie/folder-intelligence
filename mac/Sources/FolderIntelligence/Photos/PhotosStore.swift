@@ -24,6 +24,9 @@ final class PhotosStore: ObservableObject {
     @Published private(set) var groups: [FaceGroupItem] = []
     @Published var portraits: [String: NSImage] = [:]
     @Published var shownPerson: PersonItem?
+    @Published var shownGroup: FaceGroupItem?
+    /// The person's photo shown large with the face circled (index in personPhotos).
+    @Published var facePreview: Int?
     @Published var personPhotos: [FileHit] = []
     @Published private(set) var background: BackgroundWork?
     @Published private(set) var waitingReason = ""
@@ -183,12 +186,14 @@ final class PhotosStore: ObservableObject {
         var params: [String: Any] = ["group": group.id, "name": trimmed]
         if let contact { params["contact"] = contact.id }
         engine.request("people_name", params) { [weak self] _ in
+            if self?.shownGroup?.id == group.id { self?.shownGroup = nil }   // named: back to everyone
             self?.refreshPeople()
         }
     }
 
     func show(_ person: PersonItem?) {
         shownPerson = person
+        shownGroup = nil
         personPhotos = []
         guard let person else { return }
         engine.request("people_photos", ["person": person.id]) { [weak self] result in

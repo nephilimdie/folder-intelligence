@@ -182,3 +182,29 @@ def test_a_wrong_photo_leaves_the_person_and_does_not_come_back(tmp_path):
     assert repo.remove_from_person(person.id, "/f/2.jpg") == 1
     FaceClusterer(repo).run()
     assert sorted(repo.photos_of([person.id])) == ["/f/1.jpg", "/f/3.jpg"]
+
+
+def test_a_wrong_photo_leaves_an_unnamed_group(tmp_path):
+    from folder_intelligence.index import Index
+    from folder_intelligence.people.face_repository import FaceRepository
+
+    index = Index(tmp_path / "i.db.enc")
+    repo = FaceRepository(index)
+    with index.conn() as c:
+        for i in (1, 2):
+            c.execute("INSERT INTO docs(id, path, name, ext) VALUES (?, ?, ?, '.jpg')", (i, f"/f/{i}.jpg", f"{i}.jpg"))
+            c.execute("INSERT INTO faces(id, doc, kind, box, cluster) VALUES (?, ?, 'person', '[0,0,0.2,0.2]', 5)", (i, i))
+    assert repo.remove_from_group(5, "/f/1.jpg") == 1
+    assert repo.photos_of(group=5) == ["/f/2.jpg"]
+
+
+def test_face_positions_for_the_preview(tmp_path):
+    from folder_intelligence.index import Index
+    from folder_intelligence.people.face_repository import FaceRepository
+
+    index = Index(tmp_path / "i.db.enc")
+    repo = FaceRepository(index)
+    with index.conn() as c:
+        c.execute("INSERT INTO docs(id, path, name, ext) VALUES (1, '/f/1.jpg', '1.jpg', '.jpg')")
+        c.execute("INSERT INTO faces(id, doc, kind, box, cluster) VALUES (1, 1, 'person', '[0.1, 0.2, 0.3, 0.4]', 4)")
+    assert repo.boxes(group=4) == {"/f/1.jpg": [[0.1, 0.2, 0.3, 0.4]]}

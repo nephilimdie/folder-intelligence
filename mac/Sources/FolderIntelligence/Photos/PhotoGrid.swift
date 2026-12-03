@@ -38,7 +38,7 @@ struct PhotoGrid: View {
     private func cell(_ file: FileHit, index: Int) -> some View {
         let chosen = selection == index
         return VStack(alignment: .leading, spacing: 6) {
-            ThumbnailView(url: file.url, size: CGSize(width: 340, height: 340))
+            ThumbnailView(url: file.url, size: CGSize(width: 340, height: 340), marks: file.faceRects)
                 .frame(height: 150)
                 .frame(maxWidth: .infinity)
             Text(file.name)

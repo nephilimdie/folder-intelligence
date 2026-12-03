@@ -96,7 +96,9 @@ class PeopleMethods:
 
     async def remove(self, params: dict[str, Any]) -> dict[str, Any]:
         """L'algoritmo ha sbagliato: in questa foto non c'è questa persona."""
-        removed = self.service.repository.remove_from_person(int(params.get("person", -1)), str(params.get("path", "")))
+        repo, path = self.service.repository, str(params.get("path", ""))
+        removed = repo.remove_from_person(int(params["person"]), path) if params.get("person") is not None \
+            else repo.remove_from_group(int(params.get("group", -1)), path)
         return {"removed": removed}
 
     async def link(self, params: dict[str, Any]) -> dict[str, Any]:
@@ -118,7 +120,9 @@ class PeopleMethods:
         else:
             paths = repo.photos_of(group=int(params.get("group", -1)))
         found = ResultSet.from_paths("", paths, self.server.assistant.intelligence.index, "faces", limit=None)
-        return {"items": [JobView.hit(h) for h in found.hits]}
+        boxes = repo.boxes(person=int(params["person"])) if params.get("person") is not None \
+            else repo.boxes(group=int(params.get("group", -1)))
+        return {"items": [{**JobView.hit(h), "faces": boxes.get(h.path, [])} for h in found.hits]}
 
     async def forget(self, _params: dict[str, Any]) -> dict[str, Any]:
         """Cancella volti e nomi (l'app chiede prima conferma) e spegne il riconoscimento."""

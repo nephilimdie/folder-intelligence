@@ -13,6 +13,14 @@ struct FileHit: Decodable, Identifiable, Equatable {
     let mtime: Double?
     let date: String?
     let match: String?   // cercando con una foto: perché corrisponde ("ritaglio", "stessa foto"…)
+    let faces: [[Double]]?   // foto di una persona: dove sta il suo volto (0…1, origine in alto a sinistra)
+
+    /// The person's faces in this photo, as fractions of the photo.
+    var faceRects: [CGRect] {
+        (faces ?? []).compactMap { box in
+            box.count == 4 ? CGRect(x: box[0], y: box[1], width: box[2], height: box[3]) : nil
+        }
+    }
 
     var id: String { path }
     var url: URL { URL(fileURLWithPath: path) }

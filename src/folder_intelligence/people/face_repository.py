@@ -142,15 +142,23 @@ class FaceRepository:
     def remove_from_person(self, person: int, path: str) -> int:
         """"Non è lui/lei": i volti di quella persona in quella foto perdono il nome e vanno in un gruppo
         tutto loro, così il prossimo raggruppamento non li rimette con lei. Restituisce quanti."""
+        return self._detach("f.person = ?", person, path, person)
+
+    def remove_from_group(self, group: int, path: str) -> int:
+        """Lo stesso per un gruppo ancora senza nome: quella foto non è di questa faccia."""
+        return self._detach("f.cluster = ?", group, path)
+
+    def _detach(self, where: str, value: int, path: str, person: int | None = None) -> int:
         with self.index.conn() as c:
             faces = [r["id"] for r in c.execute(
-                "SELECT f.id FROM faces f JOIN docs d ON d.id = f.doc WHERE f.person = ? AND d.path = ?",
-                (person, path)).fetchall()]
+                f"SELECT f.id FROM faces f JOIN docs d ON d.id = f.doc WHERE {where} AND d.path = ?",
+                (value, path)).fetchall()]
             group = c.execute("SELECT COALESCE(MAX(cluster), 0) + 1 g FROM faces").fetchone()["g"]
             for i, face in enumerate(faces):
                 c.execute("UPDATE faces SET person = NULL, cluster = ? WHERE id = ?", (group + i, face))
-            c.execute("UPDATE people SET portrait = NULL WHERE id = ? AND portrait IN (%s)"
-                      % ",".join("?" * len(faces)), (person, *faces)) if faces else None
+            if faces and person is not None:
+                c.execute("UPDATE people SET portrait = NULL WHERE id = ? AND portrait IN (%s)"
+                          % ",".join("?" * len(faces)), (person, *faces))
         return len(faces)
 
     def link_contact(self, person: int, contact: str | None, name: str | None = None) -> None:
@@ -159,6 +167,16 @@ class FaceRepository:
             c.execute("UPDATE people SET contact = ? WHERE id = ?", (contact, person))
             if name and not c.execute("SELECT 1 FROM people WHERE name = ? AND id != ?", (name, person)).fetchone():
                 c.execute("UPDATE people SET name = ? WHERE id = ?", (name, person))
+
+    def boxes(self, person: int | None = None, group: int | None = None) -> dict[str, list[list[float]]]:
+        """Dove sta il volto di quella persona (o gruppo) in ogni foto: per cerchiarlo nell'anteprima."""
+        where, value = ("f.person = ?", person) if person is not None else ("f.cluster = ?", group)
+        out: dict[str, list[list[float]]] = {}
+        with self.index.conn() as c:
+            for r in c.execute(f"SELECT d.path, f.box FROM faces f JOIN docs d ON d.id = f.doc WHERE {where}",
+                               (value,)).fetchall():
+                out.setdefault(r["path"], []).append(json.loads(r["box"]))
+        return out
 
     def photos_of(self, person_ids: list[int] | None = None, group: int | None = None) -> list[str]:
         """Foto in cui ci sono TUTTE le persone indicate (o il gruppo)."""

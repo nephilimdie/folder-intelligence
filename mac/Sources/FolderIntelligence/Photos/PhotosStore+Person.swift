@@ -44,6 +44,29 @@ extension PhotosStore {
         }
     }
 
+    /// The photos of a face that has no name yet.
+    func show(group: FaceGroupItem?) {
+        shownPerson = nil
+        shownGroup = group
+        personPhotos = []
+        guard let group else { return }
+        engine.request("people_photos", ["group": group.id]) { [weak self] result in
+            guard case .success(let reply) = result, self?.shownGroup?.id == group.id else { return }
+            self?.personPhotos = JSONBridge.decode([FileHit].self, from: reply["items"]) ?? []
+        }
+    }
+
+    /// This face is not in that photo (for a face without a name yet).
+    func remove(_ file: FileHit, from group: FaceGroupItem) {
+        personPhotos.removeAll { $0.path == file.path }
+        engine.request("people_remove", ["group": group.id, "path": file.path]) { [weak self] _ in
+            guard let self else { return }
+            self.portraits[Self.key(group: group.id)] = nil
+            self.loadPortrait(group: group.id)
+            self.refreshPeople()
+        }
+    }
+
     /// The algorithm got it wrong: this person is not in this photo. It will not be put back.
     func remove(_ file: FileHit, from person: PersonItem) {
         personPhotos.removeAll { $0.path == file.path }

@@ -15,12 +15,17 @@ struct PeopleView: View {
                 intro
             } else if let person = store.shownPerson {
                 photos(of: person)
+            } else if let group = store.shownGroup {
+                GroupPage(store: store, group: group, preview: preview)
             } else {
                 overview
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { store.refreshPeople() }
+        .sheet(isPresented: Binding(get: { store.facePreview != nil }, set: { if !$0 { store.facePreview = nil } })) {
+            FacePreview(files: store.personPhotos, index: $store.facePreview)
+        }
     }
 
     private var intro: some View {
@@ -116,7 +121,7 @@ struct PeopleView: View {
                 .font(.system(size: 12))
                 .foregroundStyle(Palette.muted)
                 .padding(.horizontal, 20)
-            PhotoGrid(files: store.personPhotos, preview: preview, findPhoto: { file in
+            PhotoGrid(files: store.personPhotos, preview: { _, index in store.facePreview = index }, findPhoto: { file in
                 store.tab = .search
                 store.load(file.url)
             }, remove: (String(localized: "Not \(person.name)"), { store.remove($0, from: person) }))

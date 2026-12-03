@@ -5,6 +5,8 @@ import SwiftUI
 struct ThumbnailView: View {
     let url: URL
     var size: CGSize = ThumbnailLoader.rowSize
+    /// Faces to circle on the print (a person's photos).
+    var marks: [CGRect] = []
     @State private var thumbnail: ThumbnailLoader.Thumbnail?
 
     var body: some View {
@@ -13,6 +15,7 @@ struct ThumbnailView: View {
                 Image(nsImage: thumbnail.image)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
+                    .overlay { if !marks.isEmpty { FaceMarks(rects: marks, lineWidth: 1.5) } }
                     .padding(2)
                     .background(Palette.print)
                     .shadow(color: .black.opacity(0.18), radius: 1.5, x: 0, y: 1)
