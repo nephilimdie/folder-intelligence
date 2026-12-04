@@ -1,7 +1,8 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The contact sheet: the field, the film edge, the answer, the frames, the key hints.
+/// The quick panel: the field, the answer, the files with their preview, the key hints. "Open in
+/// window" carries the same answer to the window's search page.
 struct SearchView: View {
     @ObservedObject var store: SearchStore
     let hide: () -> Void
@@ -27,7 +28,7 @@ struct SearchView: View {
     var body: some View {
         VStack(spacing: 0) {
             field
-            FilmEdge(store: store)
+            Divider()
             if showsAnswer {
                 AnswerView(store: store)
             }
@@ -57,7 +58,7 @@ struct SearchView: View {
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay {   // the sheet's rim, and a faint light on its top edge so it reads on a dark desktop
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(dropTargeted ? Palette.ink : Palette.rim, lineWidth: dropTargeted ? 2 : 1)
+                .strokeBorder(dropTargeted ? Palette.ink : Palette.hairline, lineWidth: dropTargeted ? 2 : 1)
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .inset(by: 1)
                 .strokeBorder(LinearGradient(colors: [.white.opacity(0.07), .clear], startPoint: .top,
@@ -98,32 +99,13 @@ struct SearchView: View {
                 .onKeyPress(characters: CharacterSet(charactersIn: "yY"), phases: .down) { press in
                     press.modifiers.contains(.command) && store.selection != nil ? look() : .ignored
                 }
-            if !store.isAnswering {   // the other ways in: a photo, the people in your photos
-                HStack(spacing: 14) {
-                    Button { store.openPhotos(.search, nil) } label: {
-                        Image(systemName: "photo.on.rectangle.angled").font(.system(size: 16))
-                    }
-                    .help(String(localized: "Search with a photo"))
-                    .accessibilityLabel(Text(String(localized: "Search with a photo")))
-                    Button { store.openPhotos(.people, nil) } label: {
-                        Image(systemName: "person.2").font(.system(size: 16))
-                    }
-                    .help(String(localized: "People"))
-                    .accessibilityLabel(Text(String(localized: "People")))
-                    Button { store.openSorting() } label: {
-                        Image(systemName: "tray.and.arrow.down").font(.system(size: 16))
-                    }
-                    .help(String(localized: "Put files away"))
-                    .accessibilityLabel(Text(String(localized: "Put files away")))
-                    Button { store.openOrganize(.organize) } label: {
-                        Image(systemName: "folder.badge.gearshape").font(.system(size: 16))
-                    }
-                    .help(String(localized: "Tidy up folders"))
-                    .accessibilityLabel(Text(String(localized: "Tidy up folders")))
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Palette.muted)
+            Button { store.openWindow() } label: {
+                Image(systemName: "macwindow").font(.system(size: 16))
             }
+            .buttonStyle(.plain)
+            .foregroundStyle(Palette.muted)
+            .help(String(localized: "Open in the window (photos, people, put away, tidy up…)"))
+            .accessibilityLabel(Text(String(localized: "Open in the window")))
             if store.isAnswering {
                 Button { store.cancel() } label: {
                     Image(systemName: "stop.circle.fill").font(.system(size: 18))

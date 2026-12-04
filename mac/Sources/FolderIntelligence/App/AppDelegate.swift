@@ -2,20 +2,20 @@ import AppKit
 import Combine
 import UniformTypeIdentifiers
 
-/// Wires the pieces together: engine (through the store), global shortcut, panel, Finder Services,
-/// notifications.
+/// Wires the pieces together: engine (through the store), the window, the quick panel, the global
+/// shortcut, Finder Services, notifications.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let store = SearchStore()
     let preferences = Preferences()
     lazy var panel = SearchPanelController(store: store)
-    lazy var photos = PhotosWindowController(store: PhotosStore(engine: store))
-    lazy var organize = OrganizeWindowController(store: OrganizeStore(engine: store))
-    lazy var sorting = SortingWindowController(store: SortingStore(engine: store))
+    lazy var main = MainWindowController(search: store, photos: PhotosStore(engine: store),
+                                         sorting: SortingStore(engine: store), organize: OrganizeStore(engine: store))
 
     private let hotKey = HotKey()
     private let services = ServiceProvider()
     private let notifier = Notifier()
     private let dockProgress = DockProgress()
+    private lazy var toast = ArrivalToastController(store: main.sorting)
     private var subscriptions = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -28,11 +28,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self.preferences.shortcutAvailable = self.hotKey.register(shortcut)
             }
             .store(in: &subscriptions)
-
-        store.openPhotos = { [weak self] tab, image in
-            self?.panel.hide()
-            self?.photos.show(tab, image: image)
-        }
         preferences.$showInDock
             .sink { show in NSApp.setActivationPolicy(show ? .regular : .accessory) }
             .store(in: &subscriptions)
@@ -44,19 +39,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             .sink { [weak self] fraction in self?.dockProgress.show(fraction) }
             .store(in: &subscriptions)
+
+        // every other part of the app is a page of the one window
+        store.openPhotos = { [weak self] tab, image in
+            guard let self else { return }
+            self.panel.hide()
+            if let image { self.main.photos.load(image) }
+            self.main.show(tab == .people ? .people : .photos)
+        }
         store.openOrganize = { [weak self] tab in
             self?.panel.hide()
-            self?.organize.show(tab)
+            self?.main.show(tab == .history ? .history : (tab == .talks ? .talks : .organize))
         }
         store.openSorting = { [weak self] in
             self?.panel.hide()
-            self?.sorting.show()
+            self?.main.show(.sorting)
         }
-        services.onPutAway = { [weak self] urls in self?.sorting.show(adding: urls) }
+        store.openWindow = { [weak self] in
+            self?.panel.hide()
+            self?.main.show(.search)
+        }
+
+        services.onPutAway = { [weak self] urls in self?.putAway(urls) }
         services.onFiles = { [weak self] urls in
             guard let self, let first = urls.first else { return }
             if UTType(filenameExtension: first.pathExtension)?.conforms(to: .image) == true {
-                self.photos.show(.search, image: first)
+                self.store.openPhotos(.search, first)
             } else {
                 self.store.handleDropped(urls)
                 self.panel.show()
@@ -65,30 +73,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.servicesProvider = services
         NSUpdateDynamicServices()
 
-        notifier.onOpen = { [weak self] in self?.panel.show() }
+        notifier.onOpen = { [weak self] in self?.main.show(.search) }
         notifier.onArrival = { [weak self] id, move in
-            if move { self?.sorting.store.moveToFirstChoice(id) } else { self?.sorting.show() }
+            if move { self?.main.sorting.moveToFirstChoice(id) } else { self?.main.show(.sorting) }
         }
         notifier.setup()
         watchArrivals()
         store.onJobFinished = { [weak self] job, seconds in
-            guard let self, job.placement == nil, !self.panel.isVisible, seconds >= Notifier.minimumSeconds
-            else { return }
+            guard let self, job.placement == nil, !self.panel.isVisible, !self.main.isVisible,
+                  seconds >= Notifier.minimumSeconds else { return }
             self.notifier.post(title: job.title, body: job.summaryLine)
         }
 
         store.start()
-        showOnFirstLaunch()
+        showOnLaunch()
     }
 
-    /// New files in watched folders: a notification with the proposal (unless the tray is open), and
+    /// New files in watched folders: a notification with the proposal (unless that page is open), and
     /// the Dock badge counts the files waiting for you.
     private func watchArrivals() {
-        let tray = sorting.store
+        let tray = main.sorting
+        // a pop-up with the proposal and its buttons (and the menu bar shows how many wait)
+        toast.openPage = { [weak self] in
+            self?.toast.hide()
+            self?.main.show(.sorting)
+        }
         tray.onProposal = { [weak self] arrival in
-            guard let self, !self.sorting.isVisible, let first = arrival.choices.first else { return }
-            self.notifier.post(title: arrival.url.lastPathComponent,
-                               body: String(localized: "Put it in \(first.display)? \(first.reason)"), arrival: arrival.id)
+            guard let self, !(self.main.shows(.sorting) && NSApp.isActive), !arrival.choices.isEmpty else { return }
+            self.toast.announce(arrival)
         }
         tray.$arrivals
             .map { arrivals in arrivals.filter { $0.state == .ready }.count }
@@ -97,51 +109,59 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .store(in: &subscriptions)
     }
 
-    /// Files dropped on the Dock icon (or opened with the app): onto the tray.
-    func application(_ application: NSApplication, open urls: [URL]) {
-        sorting.show(adding: urls.filter(\.isFileURL))
+    private func putAway(_ urls: [URL]) {
+        let files = urls.filter { $0.isFileURL && FileManager.default.fileExists(atPath: $0.path) }
+        guard !files.isEmpty else { return }   // launch arguments are not files to put away
+        main.sorting.add(files)
+        main.show(.sorting)
     }
 
-    /// The first time the app opens, the sheet appears so you see where it lives; afterwards only the
-    /// shortcut or the menu bar open it. `-FIQuery "text"` (command line) opens it with a question;
-    /// `-FIPhotos search|people [-FIPhotoImage path]` opens the Photos and people window.
-    private func showOnFirstLaunch() {
+    /// Files dropped on the Dock icon (or opened with the app): a proposal of where to put them.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        putAway(urls)
+    }
+
+    /// The first launch opens the window so you see where everything is; afterwards the window opens
+    /// from the Dock or the menu, the panel from the shortcut. `-FIQuery "text"` asks in the window;
+    /// `-FISection photos|people|…` opens that page (with `-FIPhotoImage path` for photos).
+    private func showOnLaunch() {
         let defaults = UserDefaults.standard
-        let query = defaults.string(forKey: "FIQuery")
-        if let tab = defaults.string(forKey: "FIPhotos").flatMap(PhotosStore.Tab.init(rawValue:)) {
-            let image = defaults.string(forKey: "FIPhotoImage").map { URL(fileURLWithPath: $0) }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.photos.show(tab, image: image) }
+        if let raw = defaults.string(forKey: "FISection"), let section = AppSection(rawValue: raw) {
+            if let image = defaults.string(forKey: "FIPhotoImage") { main.photos.load(URL(fileURLWithPath: image)) }
+            DispatchQueue.main.async { self.main.show(section) }
             return
         }
+        let query = defaults.string(forKey: "FIQuery")
         guard !defaults.bool(forKey: "launchedBefore") || query != nil else { return }
         defaults.set(true, forKey: "launchedBefore")
-        panel.show()
-        if let query { store.query = query }
+        DispatchQueue.main.async {
+            self.main.show(.search)
+            if let query { self.store.ask(query) }
+        }
     }
 
-    /// Click on the Dock icon: the search, like the shortcut.
+    /// Click on the Dock icon: the window.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        panel.show()
+        main.show()
         return false
     }
 
-    /// Right click on the Dock icon.
+    /// Right click on the Dock icon: straight to a page.
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
         let menu = NSMenu()
-        menu.addItem(withTitle: String(localized: "Search Your Files…"), action: #selector(dockSearch), keyEquivalent: "")
-        menu.addItem(withTitle: String(localized: "Search with a Photo…"), action: #selector(dockPhoto), keyEquivalent: "")
-        menu.addItem(withTitle: String(localized: "People in Photos…"), action: #selector(dockPeople), keyEquivalent: "")
-        menu.addItem(withTitle: String(localized: "Put Files Away…"), action: #selector(dockSorting), keyEquivalent: "")
-        menu.addItem(withTitle: String(localized: "Tidy Up Folders…"), action: #selector(dockOrganize), keyEquivalent: "")
-        menu.items.forEach { $0.target = self }
+        for section in AppSection.allCases {
+            let item = NSMenuItem(title: section.title, action: #selector(dockSection(_:)), keyEquivalent: "")
+            item.representedObject = section.rawValue
+            item.target = self
+            menu.addItem(item)
+        }
         return menu
     }
 
-    @objc private func dockSearch() { panel.show() }
-    @objc private func dockPhoto() { photos.show(.search) }
-    @objc private func dockPeople() { photos.show(.people) }
-    @objc private func dockOrganize() { organize.show(.organize) }
-    @objc private func dockSorting() { sorting.show() }
+    @objc private func dockSection(_ item: NSMenuItem) {
+        guard let raw = item.representedObject as? String, let section = AppSection(rawValue: raw) else { return }
+        main.show(section)
+    }
 
     func applicationWillTerminate(_ notification: Notification) {
         store.stop()   // the engine saves the encrypted index before it exits

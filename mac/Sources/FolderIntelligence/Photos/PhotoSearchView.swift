@@ -44,7 +44,6 @@ struct PhotoSearchView: View {
                     } else {
                         Button(String(localized: "Search"), action: store.search)
                             .buttonStyle(.borderedProminent)
-                            .tint(Palette.ink)
                             .keyboardShortcut(.defaultAction)
                     }
                 }
@@ -74,7 +73,7 @@ struct PhotoSearchView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(dropTargeted ? Palette.ink : Palette.rim,
+                .strokeBorder(dropTargeted ? Palette.ink : Palette.hairline,
                               style: StrokeStyle(lineWidth: dropTargeted ? 2 : 1, dash: [6, 5]))
                 .padding(20)
         }

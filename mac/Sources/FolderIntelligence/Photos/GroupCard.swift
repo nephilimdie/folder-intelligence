@@ -15,8 +15,7 @@ struct GroupCard: View {
             .help(String(localized: "See the photos"))
             Button { store.show(group: group) } label: {
                 Text(String(localized: "\(group.photos) photos"))
-                    .font(.system(size: 11.5, design: .monospaced))
-                    .underline()
+                    .font(.system(size: 11.5)).monospacedDigit()
             }
             .buttonStyle(.plain)
             .foregroundStyle(Palette.muted)

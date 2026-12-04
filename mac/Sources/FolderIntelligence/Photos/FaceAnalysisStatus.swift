@@ -20,7 +20,6 @@ struct FaceAnalysisStatus: View {
                     .foregroundStyle(Palette.muted)
                 Button(String(localized: "Analyze now"), action: store.analyzeNow)
                     .buttonStyle(.borderedProminent)
-                    .tint(Palette.ink)
                     .padding(.top, 2)
             }
         }
@@ -48,7 +47,7 @@ struct FaceAnalysisStatus: View {
                 Spacer()
                 if let done, let total, total > 0 {
                     Text("\(done.formatted()) / \(total.formatted())")
-                        .font(.system(size: 11.5, design: .monospaced))
+                        .font(.system(size: 11.5)).monospacedDigit()
                         .foregroundStyle(Palette.muted)
                 }
             }

@@ -49,11 +49,11 @@ struct HintBar: View {
     private func hint(_ key: String, _ label: String) -> some View {
         HStack(spacing: 6) {
             Text(key)
-                .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                .font(.system(size: 10.5, weight: .semibold)).monospacedDigit()
                 .foregroundStyle(Palette.ink)
                 .padding(.horizontal, 5)
                 .padding(.vertical, 1)
-                .background(Palette.keyCap, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .background(Palette.chip, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
             Text(label)
         }
     }

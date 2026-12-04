@@ -17,7 +17,7 @@ struct PersonHeader: View {
                 Text(person.name).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
                 HStack(spacing: 8) {
                     Text(String(localized: "\(person.photos) photos"))
-                        .font(.system(size: 11.5, design: .monospaced))
+                        .font(.system(size: 11.5)).monospacedDigit()
                     if person.contact {
                         Label(String(localized: "In Contacts"), systemImage: "person.crop.circle.badge.checkmark")
                             .font(.system(size: 11.5))

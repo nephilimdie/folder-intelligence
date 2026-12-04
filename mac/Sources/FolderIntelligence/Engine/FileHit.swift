@@ -12,6 +12,7 @@ struct FileHit: Decodable, Identifiable, Equatable {
     let size: Int?
     let mtime: Double?
     let date: String?
+    let amount: LenientNumber?   // an invoice's or a bill's total, when the engine read it
     let match: String?   // cercando con una foto: perché corrisponde ("ritaglio", "stessa foto"…)
     let faces: [[Double]]?   // foto di una persona: dove sta il suo volto (0…1, origine in alto a sinistra)
 
@@ -25,9 +26,13 @@ struct FileHit: Decodable, Identifiable, Equatable {
     var id: String { path }
     var url: URL { URL(fileURLWithPath: path) }
 
+    /// Where it is, as a person says it: the last two folders ("Casa › Utenze"); the full path is
+    /// in the tooltip.
     var shortFolder: String {
         let home = NSHomeDirectory()
-        return folder.hasPrefix(home) ? "~" + folder.dropFirst(home.count) : folder
+        let inside = folder.hasPrefix(home) ? String(folder.dropFirst(home.count)) : folder
+        let parts = inside.split(separator: "/").map(String.init)
+        return parts.isEmpty ? "~" : parts.suffix(2).joined(separator: " › ")
     }
 
     /// The document's own date when known (an invoice's date), otherwise when it was last changed.
@@ -46,6 +51,11 @@ struct FileHit: Decodable, Identifiable, Equatable {
         let raw = [snippet, description].compactMap { $0 }.first { !$0.isEmpty }
         let words = raw?.split(whereSeparator: { $0.isWhitespace }) ?? []
         return words.isEmpty ? nil : words.joined(separator: " ")
+    }
+
+    /// The amount as money ("84,20 €").
+    var amountText: String? {
+        amount?.value.map { $0.formatted(.currency(code: "EUR")) }
     }
 
     var isImage: Bool {

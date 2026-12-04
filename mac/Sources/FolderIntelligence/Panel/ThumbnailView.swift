@@ -17,7 +17,7 @@ struct ThumbnailView: View {
                     .aspectRatio(contentMode: .fit)
                     .overlay { if !marks.isEmpty { FaceMarks(rects: marks, lineWidth: 1.5) } }
                     .padding(2)
-                    .background(Palette.print)
+                    .background(Palette.page)
                     .shadow(color: .black.opacity(0.18), radius: 1.5, x: 0, y: 1)
             } else if let thumbnail {
                 Image(nsImage: thumbnail.image).resizable().aspectRatio(contentMode: .fit)

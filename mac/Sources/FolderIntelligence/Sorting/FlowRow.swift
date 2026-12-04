@@ -5,9 +5,11 @@ struct FlowRow: Layout {
     var spacing: CGFloat = 6
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let rows = arrange(subviews, width: proposal.width ?? .infinity)
+        let available = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? .infinity
+        let rows = arrange(subviews, width: available)
         let height = rows.map(\.height).reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
-        return CGSize(width: proposal.width ?? rows.map(\.width).max() ?? 0, height: height)
+        let used = rows.map(\.width).max() ?? 0
+        return CGSize(width: available.isFinite ? available : used, height: height)   // never an infinite size
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {

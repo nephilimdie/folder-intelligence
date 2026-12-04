@@ -14,7 +14,7 @@ struct TalkBubble: View {
                 .textSelection(.enabled)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(fromUser ? Palette.keyCap : Palette.hover,
+                .background(fromUser ? Palette.chip : Palette.hover,
                             in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             if !fromUser { Spacer(minLength: 80) }
         }

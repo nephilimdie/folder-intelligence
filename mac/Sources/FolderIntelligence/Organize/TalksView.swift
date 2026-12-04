@@ -14,7 +14,7 @@ struct TalksView: View {
                     Text(talk.first).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(2)
                     Text("\(talk.date?.formatted(date: .abbreviated, time: .shortened) ?? talk.updated) · "
                          + String(localized: "\(talk.proposals) proposals"))
-                        .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
+                        .font(.system(size: 11)).monospacedDigit().foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 3)
                 .tag(talk.id)

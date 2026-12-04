@@ -7,8 +7,10 @@ struct MenuContent: View {
     let open: () -> Void
 
     var body: some View {
-        Button(String(localized: "Search Your Files…"), action: open)
+        Button(String(localized: "Open Folder Intelligence")) { store.openWindow() }
+        Button(String(localized: "Quick Search…"), action: open)
             .keyboardShortcut(preferences.shortcut.keyboardShortcut)
+        Divider()
         Button(String(localized: "Search with a Photo…")) { store.openPhotos(.search, nil) }
         Button(String(localized: "People in Photos…")) { store.openPhotos(.people, nil) }
         Button(String(localized: "Put Files Away…")) { store.openSorting() }

@@ -8,7 +8,7 @@ struct BeforeColumn: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(String(localized: "Now")).font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.ink)
-            Text(String(localized: "\(proposal.beforeTree.count) files")).font(.system(size: 11.5, design: .monospaced))
+            Text(String(localized: "\(proposal.beforeTree.count) files")).font(.system(size: 11.5)).monospacedDigit()
                 .foregroundStyle(Palette.muted)
             ScrollView {
                 VStack(alignment: .leading, spacing: 4) {

@@ -56,7 +56,7 @@ struct PhotoGrid: View {
                         .foregroundStyle(Palette.ink)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 1)
-                        .background(Palette.keyCap, in: Capsule())
+                        .background(Palette.chip, in: Capsule())
                 }
                 Text(file.shortFolder)
                     .font(.system(size: 11))

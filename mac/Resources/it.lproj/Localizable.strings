@@ -242,3 +242,48 @@
 "not applied" = "non applicata";
 "Reopen" = "Riapri";
 "%lld files of this proposal are no longer where they were." = "%lld file di questa proposta non sono più dove erano.";
+
+/* One window: sections and the search page */
+"Photos" = "Foto";
+"Put Away" = "Smista";
+"Tidy Up" = "Riordina";
+"Recent questions" = "Domande recenti";
+"Ask in your own words or type a name: the answer and the files, from everywhere on the Mac." = "Chiedi con parole tue o scrivi un nome: la risposta e i file, da tutto il Mac.";
+"Find a photo from another photo, or from a piece of it." = "Trova una foto partendo da un'altra foto, o da un suo pezzo.";
+"The faces in your photos: give them a name, then search by person." = "I volti nelle tue foto: dagli un nome, poi cerca per persona.";
+"New files get a proposal of where to put them; nothing moves until you choose." = "Per ogni file nuovo ricevi una proposta di dove metterlo; niente si sposta finché non scegli.";
+"See how a folder would be tidied, talk it over with the AI, then move." = "Guarda come verrebbe riordinata una cartella, parlane con l'AI, poi sposta.";
+"Every conversation about tidying a folder, with its proposals." = "Ogni conversazione sul riordino di una cartella, con le sue proposte.";
+"Every change made to your files, with Undo." = "Ogni modifica fatta ai tuoi file, con Annulla.";
+"Ask something else…" = "Chiedi qualcos'altro…";
+"What are you looking for?" = "Cosa stai cercando?";
+"Ask in your own words, or type a file name" = "Chiedi con parole tue, o scrivi il nome di un file";
+"my most recent CV" = "il mio cv più recente";
+"the invoices from March" = "le fatture di marzo";
+"photos from last summer" = "le foto dell'estate scorsa";
+"Search · working…" = "Cerca · ci sto lavorando…";
+"Search · %lld files" = "Cerca · %lld file";
+"The others" = "Gli altri";
+"Ask (↵)" = "Chiedi (↵)";
+"Open Folder Intelligence" = "Apri Folder Intelligence";
+"Quick Search…" = "Ricerca rapida…";
+"Open in the window (photos, people, put away, tidy up…)" = "Apri nella finestra (foto, persone, smista, riordina…)";
+"Open in the window" = "Apri nella finestra";
+
+/* Arrivals: pop-up and menu bar */
+"A new file to put away" = "Un file nuovo da smistare";
+"%lld new files to put away" = "%lld file nuovi da smistare";
+"Close (the files stay in Put Away)" = "Chiudi (i file restano in Smista)";
+"And %lld more in Put Away…" = "E altri %lld in Smista…";
+"Moved to %@" = "Spostato in %@";
+"Other…" = "Altra…";
+"Leave" = "Lascia";
+"To put away" = "Da smistare";
+"All in Put Away…" = "Tutti in Smista…";
+"Folder Intelligence: %lld files to put away" = "Folder Intelligence: %lld file da smistare";
+"Choose a folder to tidy up" = "Scegli una cartella da riordinare";
+"You will see how it would be tidied before anything moves." = "Vedrai come verrebbe riordinata prima che si muova qualcosa.";
+"Files you move, tidy up or put away appear here, each with Undo." = "Qui compaiono i file che sposti, riordini o smisti, ognuno con Annulla.";
+"%lld files for “%@”." = "%lld file per «%@».";
+"%lld of them are in %@." = "%lld sono in %@.";
+"The newest is from %@." = "Il più recente è del %@.";

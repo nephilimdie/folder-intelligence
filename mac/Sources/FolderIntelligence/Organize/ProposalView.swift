@@ -8,7 +8,7 @@ struct ProposalView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            options
+            if store.folder != nil { options }
             if store.folder != nil {
                 AIConversation(store: store)
             }
@@ -26,10 +26,16 @@ struct ProposalView: View {
                 }
                 applyBar(proposal)
             } else {
-                Text(String(localized: "Choose a folder: you will see how it would be tidied before anything moves."))
-                    .font(.system(size: 13))
-                    .foregroundStyle(Palette.muted)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                ContentUnavailableView {
+                    Label(String(localized: "Choose a folder to tidy up"), systemImage: "folder.badge.gearshape")
+                } description: {
+                    Text(String(localized: "You will see how it would be tidied before anything moves."))
+                } actions: {
+                    Button(String(localized: "Choose folder…"), action: choose)
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
@@ -70,12 +76,11 @@ struct ProposalView: View {
     private func applyBar(_ proposal: OrganizeProposal) -> some View {
         HStack(spacing: 12) {
             Text(String(localized: "\(store.toMove) files to move · \(store.excluded.count) left out"))
-                .font(.system(size: 12.5, design: .monospaced))
+                .font(.system(size: 12.5)).monospacedDigit()
                 .foregroundStyle(Palette.muted)
             Spacer()
             Button(String(localized: "Move \(store.toMove) files")) { confirming = true }
                 .buttonStyle(.borderedProminent)
-                .tint(Palette.ink)
                 .disabled(store.toMove == 0)
                 .keyboardShortcut(.defaultAction)
         }

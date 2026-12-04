@@ -17,9 +17,9 @@ struct FrameRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(String(format: "%02dA", number))
-                .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                .foregroundStyle(selected ? Palette.mark : Palette.frameNumber)
+            Text("\(number)")
+                .font(.system(size: 11, weight: .semibold)).monospacedDigit()
+                .foregroundStyle(selected ? Palette.mark : Palette.faint)
                 .frame(width: 32, alignment: .trailing)
             ThumbnailView(url: hit.url)
                 .frame(width: 40, height: 48)
@@ -98,7 +98,7 @@ struct FrameRow: View {
                 Text(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))
             }
         }
-        .font(.system(size: 11.5, design: .monospaced))
+        .font(.system(size: 11.5)).monospacedDigit()
         .foregroundStyle(Palette.muted)
         .lineLimit(1)
     }

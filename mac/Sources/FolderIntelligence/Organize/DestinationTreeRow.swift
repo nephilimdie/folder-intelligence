@@ -15,7 +15,7 @@ struct DestinationTreeRow: View {
                 HStack(spacing: 8) {
                     Image(systemName: "folder.fill").foregroundStyle(Palette.muted)
                     Text(node.name).font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                    Text("\(node.count)").font(.system(size: 11.5, design: .monospaced)).foregroundStyle(Palette.muted)
+                    Text("\(node.count)").font(.system(size: 11.5)).monospacedDigit().foregroundStyle(Palette.muted)
                     if node.new { NewFolderTag() }
                     if let purpose = proposal.purpose(of: node.path), !purpose.isEmpty {
                         Text(purpose).font(.system(size: 11.5)).foregroundStyle(Palette.muted).lineLimit(1)

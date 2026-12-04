@@ -19,7 +19,7 @@ struct SuggestionList: View {
                     HStack(spacing: 12) {
                         Image(systemName: "arrow.turn.down.right")
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(Palette.frameNumber)
+                            .foregroundStyle(Palette.faint)
                             .frame(width: 32, alignment: .trailing)
                         Text(example)
                             .font(.system(size: 14))

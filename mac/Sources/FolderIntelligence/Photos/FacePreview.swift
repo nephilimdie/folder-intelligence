@@ -17,7 +17,7 @@ struct FacePreview: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Text("\(index + 1) / \(files.count)")
-                        .font(.system(size: 11.5, design: .monospaced))
+                        .font(.system(size: 11.5)).monospacedDigit()
                         .foregroundStyle(Palette.muted)
                     Spacer()
                     Button { move(-1) } label: { Image(systemName: "chevron.left") }

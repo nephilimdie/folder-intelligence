@@ -10,18 +10,18 @@ struct PortraitView: View {
     var body: some View {
         let image = store.portraits[PhotosStore.key(person: person, group: group)]
         ZStack {
-            Circle().fill(Palette.keyCap)
+            Circle().fill(Palette.chip)
             if let image, image.isValid {
                 Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
             } else {
                 Image(systemName: "person.fill")
                     .font(.system(size: size * 0.38))
-                    .foregroundStyle(Palette.frameNumber)
+                    .foregroundStyle(Palette.faint)
             }
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
-        .overlay { Circle().strokeBorder(Palette.rim, lineWidth: 1) }
+        .overlay { Circle().strokeBorder(Palette.hairline, lineWidth: 1) }
         .task { store.loadPortrait(person: person, group: group) }
         .accessibilityHidden(true)
     }

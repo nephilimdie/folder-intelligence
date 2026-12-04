@@ -22,6 +22,9 @@ final class SearchStore: ObservableObject {
     @Published private(set) var focusRequest = 0
     @Published private(set) var chatModel = ""
     @Published private(set) var modelChoices: [String] = []
+    /// The questions asked in this session, newest first (in memory only: nothing about your files is
+    /// written unencrypted).
+    @Published private(set) var recent: [String] = []
 
     /// A request finished (job, seconds it took): the app may notify when the panel is closed.
     var onJobFinished: (EngineJob, Double) -> Void = { _, _ in }
@@ -29,6 +32,8 @@ final class SearchStore: ObservableObject {
     var openPhotos: (PhotosStore.Tab, URL?) -> Void = { _, _ in }
     /// Opens the "Tidy up" window (proposal or history).
     var openOrganize: (OrganizeStore.Tab) -> Void = { _ in }
+    /// Opens the window on the search page (the answer shown in the panel, larger).
+    var openWindow: () -> Void = {}
     /// Opens the tray that puts files away.
     var openSorting: () -> Void = {}
     /// Other parts of the app (Photos and people) waiting for their own requests.
@@ -118,6 +123,7 @@ final class SearchStore: ObservableObject {
     func ask(_ text: String? = nil) {
         let question = (text ?? query).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !question.isEmpty else { return }
+        recent = Array(([question] + recent.filter { $0 != question }).prefix(8))
         let fresh = Turn(question: question)
         turn = fresh
         if query != question { query = question }

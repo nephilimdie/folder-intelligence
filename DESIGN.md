@@ -1,288 +1,305 @@
 ---
 name: Folder Intelligence
-description: A contact sheet for your Mac's files; the chosen print is lifted off the sheet.
+description: A native Mac window where every section is a page and an answer is a document.
 colors:
-  paper: "#F4F1EA"
-  paper-dark: "#1C1A17"
-  ink: "#1B1B1A"
-  ink-dark: "#ECE6D8"
-  muted: "#5E5C57"
-  muted-dark: "#A59F92"
-  hairline: "#E0DACC"
-  hairline-dark: "#312E29"
-  rim: "#D9D3C4"
-  rim-dark: "#3D3933"
-  hover: "#ECE7DB"
-  hover-dark: "#23211D"
-  lifted: "#FCFBF7"
-  lifted-dark: "#2B2824"
-  lifted-edge: "#E2DCCE"
-  lifted-edge-dark: "#403C36"
-  key-cap: "#E6E0D2"
-  key-cap-dark: "#2D2A26"
-  mark: "#1B1B1A"
-  mark-dark: "#EE5A62"
-  frame-number: "#6E6A62"
-  frame-number-dark: "#8F8A80"
-  edge: "#141414"
-  edge-dark: "#070606"
-  edge-text: "#CFCABD"
-  edge-text-dark: "#B3AC9D"
-  sprocket: "#34332F"
-  sprocket-dark: "#2F2C28"
-  print: "#FFFFFF"
-  print-dark: "#F2EEE4"
+  tint-search: "#3B82F5"
+  tint-photos: "#FA7317"
+  tint-people: "#ED4799"
+  tint-sorting: "#0FA878"
+  tint-organize: "#8C5CF5"
+  tint-talks: "#0D949E"
+  tint-history: "#63738C"
+  page: "#FFFFFF"
+  page-dark: "#1E1E1E"
+  card: "#FFFFFF"
+  card-dark: "#1E1E1E"
+  ink: "#000000D9"
+  ink-dark: "#FFFFFFD9"
+  muted: "#00000080"
+  muted-dark: "#FFFFFF8C"
+  faint: "#0000004D"
+  faint-dark: "#FFFFFF40"
+  hairline: "#0000001A"
+  hairline-dark: "#FFFFFF1A"
+  card-edge: "#00000014"
+  card-edge-dark: "#FFFFFF14"
+  well: "#0000000B"
+  well-dark: "#FFFFFF0B"
+  hover: "#0000000D"
+  hover-dark: "#FFFFFF0D"
+  chip: "#0000000F"
+  chip-dark: "#FFFFFF0F"
+  page: "#FFFFFF"
 typography:
   display:
+    fontFamily: "SF Pro, -apple-system, system-ui"
+    fontSize: "32px"
+    fontWeight: 700
+  headline:
+    fontFamily: "SF Pro, -apple-system, system-ui"
+    fontSize: "26px"
+    fontWeight: 700
+  prose:
+    fontFamily: "SF Pro, -apple-system, system-ui"
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: 1.5
+  prose-fact:
+    fontFamily: "SF Pro, -apple-system, system-ui"
+    fontSize: "17px"
+    fontWeight: 600
+  panel-field:
     fontFamily: "SF Pro, -apple-system, system-ui"
     fontSize: "24px"
     fontWeight: 400
   title:
     fontFamily: "SF Pro, -apple-system, system-ui"
-    fontSize: "14px"
+    fontSize: "13.5px"
     fontWeight: 600
   body:
     fontFamily: "SF Pro, -apple-system, system-ui"
-    fontSize: "14px"
+    fontSize: "13.5px"
     fontWeight: 400
-    lineHeight: "1.3"
-  body-sm:
+  label:
     fontFamily: "SF Pro, -apple-system, system-ui"
-    fontSize: "12px"
+    fontSize: "13px"
+    fontWeight: 600
+  secondary:
+    fontFamily: "SF Pro, -apple-system, system-ui"
+    fontSize: "12.5px"
     fontWeight: 400
   caption:
     fontFamily: "SF Pro, -apple-system, system-ui"
-    fontSize: "12px"
-    fontWeight: 500
-  hint:
-    fontFamily: "SF Pro, -apple-system, system-ui"
     fontSize: "11.5px"
     fontWeight: 400
-  edge-label:
-    fontFamily: "SF Mono, ui-monospace, monospace"
-    fontSize: "10px"
-    fontWeight: 600
-    letterSpacing: "0.8px"
-  frame-number:
-    fontFamily: "SF Mono, ui-monospace, monospace"
-    fontSize: "11px"
-    fontWeight: 600
-  facts:
-    fontFamily: "SF Mono, ui-monospace, monospace"
-    fontSize: "11.5px"
-    fontWeight: 400
-  key-cap:
-    fontFamily: "SF Mono, ui-monospace, monospace"
-    fontSize: "10.5px"
-    fontWeight: 600
 rounded:
-  sprocket: "1.2px"
-  key-cap: "4px"
-  row: "10px"
+  key: "4px"
+  row: "8px"
+  selection: "10px"
+  card: "12px"
   panel: "18px"
+  capsule: "9999px"
 spacing:
-  xs: "6px"
+  xxs: "4px"
+  xs: "8px"
   sm: "12px"
   md: "16px"
-  gutter: "20px"
+  lg: "20px"
+  xl: "28px"
+  xxl: "36px"
 components:
-  panel:
-    backgroundColor: "{colors.paper}"
-    rounded: "{rounded.panel}"
-    width: "728px"
-  panel-with-files:
-    backgroundColor: "{colors.paper}"
-    rounded: "{rounded.panel}"
-    width: "1128px"
-  search-field:
-    textColor: "{colors.ink}"
-    typography: "{typography.display}"
-    padding: "16px 20px"
-  film-edge:
-    backgroundColor: "{colors.edge}"
-    textColor: "{colors.edge-text}"
-    typography: "{typography.edge-label}"
-    padding: "5px 20px"
-  frame-row:
+  section-tile:
+    backgroundColor: "{colors.tint-search}"
+    textColor: "{colors.page}"
+    size: "22px"
+  section-tile-header:
+    backgroundColor: "{colors.tint-search}"
+    textColor: "{colors.page}"
+    size: "40px"
+  file-card:
+    backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
     typography: "{typography.title}"
-    height: "64px"
-    padding: "6px 22px 6px 14px"
-  frame-row-hover:
+    rounded: "{rounded.card}"
+  file-card-preview-well:
+    backgroundColor: "{colors.well}"
+    height: "176px"
+    padding: "14px"
+  file-list-row:
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.row}"
+    padding: "5px 8px"
+  file-list-row-hover:
     backgroundColor: "{colors.hover}"
     rounded: "{rounded.row}"
-  frame-row-selected:
-    backgroundColor: "{colors.lifted}"
-    rounded: "{rounded.row}"
-  frame-number-selected:
-    textColor: "{colors.mark}"
-    typography: "{typography.frame-number}"
-  loupe-pane:
-    backgroundColor: "{colors.paper}"
-    width: "400px"
-  loupe-caption:
+  ask-field:
+    backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
-    typography: "{typography.caption}"
-    padding: "8px 14px"
-  key-cap:
-    backgroundColor: "{colors.key-cap}"
+    rounded: "{rounded.capsule}"
+    height: "46px"
+    padding: "0 8px 0 16px"
+  ask-field-large:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.capsule}"
+    height: "54px"
+  page-header:
+    typography: "{typography.headline}"
     textColor: "{colors.ink}"
-    typography: "{typography.key-cap}"
-    rounded: "{rounded.key-cap}"
-    padding: "1px 5px"
-  hint-bar:
-    textColor: "{colors.muted}"
-    typography: "{typography.hint}"
-    padding: "9px 20px"
-  progress-bar:
-    backgroundColor: "{colors.hairline}"
-    height: "3px"
+    padding: "18px 28px 16px"
+  preview-pane:
+    backgroundColor: "{colors.page}"
+    width: "340px"
+    padding: "16px"
+  quick-panel:
+    backgroundColor: "{colors.page}"
+    rounded: "{rounded.panel}"
+    width: "728px"
+  chip:
+    backgroundColor: "{colors.chip}"
+    rounded: "{rounded.key}"
 ---
 
 # Design System: Folder Intelligence
 
 ## Overview
 
-**Creative North Star: "Provino a contatto"**
+**Creative North Star: "The Answer Is a Document"**
 
-Every search is a contact sheet. The floating panel is a sheet of photographic paper; the results are numbered frames with real prints of the files; a thin film-rebate band carries the count and the engine's state; the file ↵ will open is a print lifted off the sheet, and beside the frames a loupe shows it through Quick Look. It replaces the grey list with a blue highlight bar.
+Folder Intelligence looks like a Mac app made by Apple's own hand, then gives every section a page. One window, a translucent system sidebar on the left, and on the right a page with the same anatomy in every section: the section's colour tile, a large bold title, one line of what the page is for, a hairline, then the work. Search goes furthest: the question becomes the page title, the AI's lines are set as readable prose with the facts lifted out in the section's tint, the three best files become large preview cards, and the rest fall into a quiet list.
 
-The world is narrow on purpose. It owns the search panel only: paper ground, ink type, the edge band, the frame numbers, the lifted print and the loupe. Everything else (buttons, menus, the Settings form, the menu bar menu) is stock macOS, so the app behaves like Spotlight and Finder. Density is that of a launcher: a 728px sheet that becomes 1128px while there are files, 64px frames, no chrome beyond a hairline. In the dark the sheet is a darkroom, and red appears only as the safelight on the chosen number and the caret.
+Everything that can be the system's is the system's: SF Pro, SF Symbols, semantic label and background colours that follow light and dark, native bordered and prominent buttons, Quick Look for previews. The app's own voice is narrow and specific: seven section tints, the rounded colour tile, the 12pt card with its hairline edge and soft shadow, the floating capsule ask field, and the tinted fact highlight in prose. The retired contact-sheet world (film edges, paper, frame numbers as decoration) is gone; the build refuses themed costume.
+
+Density is calm, not sparse: a centred reading column capped near 860pt, generous header padding, list rows tight enough to scan a hundred files.
 
 **Key Characteristics:**
-- Warm paper and ink in both appearances; the dark sheet is a warm darkroom, never cool system greys.
-- Selection is physical: the chosen row is lighter paper with a 1px edge and a soft shadow.
-- One mark colour (`mark`): ink in light, safelight red in dark, only on the chosen number and the caret.
-- Monospaced frame numbers (01A, 02A…) that are functional: ⌘1–⌘9 open that file. Copy says "files", never "frames".
-- Real system thumbnails printed on white with a 2px border; a Quick Look loupe for the chosen one.
-- Native controls everywhere outside the sheet.
+- Native first: system sidebar, semantic colours, SF Pro and SF Symbols, standard control styles.
+- One tint per section, carried by its tile and used as the accent inside its page.
+- Same page anatomy in every section (tile, title, subtitle, divider, work).
+- Answers read as prose; facts (amounts, dates, counts) highlighted in tint.
+- Files are shown as their real previews, never as generic icons.
 
 ## Colors
 
-Photographic paper and ink, a near-black film band, and in the dark a single safelight. Every token is a light/dark pair resolved by the system appearance; the `-dark` key is the same role in the darkroom.
+A neutral system canvas that belongs to macOS, punctuated by seven saturated section tints that never compete because only one is in play per page.
 
-### Primary
-- **Mark** (`mark`): the chosen file's frame number and the field's caret tint. Light: ink. Dark: safelight red. Nothing else.
+### Primary (the seven section tints)
+- **Search Blue** (tint-search): Search tile, the search page accent, the fact highlight behind amounts and dates in answers.
+- **Photos Orange** (tint-photos): Photos tile and page accent.
+- **People Pink** (tint-people): People tile and page accent.
+- **Put Away Green** (tint-sorting): Put Away (sorting) tile and page accent.
+- **Tidy Up Violet** (tint-organize): Tidy Up (organize) tile and page accent.
+- **Conversations Teal** (tint-talks): Conversations tile and page accent.
+- **History Slate** (tint-history): History tile and page accent; the quietest, because History is a record.
+
+Tiles fill with the tint's system `.gradient` and carry a white symbol.
 
 ### Neutral
-- **Photographic Paper** (`paper`): the panel ground and the loupe column. Dark: darkroom near-black.
-- **Ink** (`ink`): file names, the query, answers, key-cap glyphs, the loupe caption, the filled part of progress bars, the tint of the prominent confirm button, and the rim while a drop is targeted.
-- **Faded Ink** (`muted`): folder lines, dates and sizes, hints, status and progress messages, the search and eye glyphs, the loupe placeholder.
-- **Frame Number Grey** (`frame-number`): unchosen frame numbers and the suggestion arrow.
-- **Paper Hairline** (`hairline`): the rule above the hint bar, the loupe's left rule and caption rule, the empty track of a progress bar.
-- **Sheet Rim** (`rim`): the sheet's 1px outline, so it reads on any desktop.
-- **Handled Paper** (`hover`): the hover wash behind a frame or a suggestion.
-- **Lifted Print** (`lifted`) and **Print Edge** (`lifted-edge`): the chosen row's fill and its 1px stroke.
-- **Key Cap** (`key-cap`): the small chip behind each key in the hint bar.
-- **Film Rebate** (`edge`), **Edge Print** (`edge-text`), **Sprocket** (`sprocket`): the film band and its stamped text and holes.
-- **Print White** (`print`): the border behind a thumbnail. Dark: a warm off-white.
+- **Page** (page / page-dark): `textBackgroundColor`. The background of every page and of the quick panel.
+- **Card** (card / card-dark): `controlBackgroundColor`. File cards and the ask field.
+- **Ink** (ink / ink-dark): `labelColor`. Titles, file names, prose, and the deciding fact on a card or row.
+- **Muted** (muted / muted-dark): `secondaryLabelColor`. Subtitles, folders, crumbs, section labels like "The others", background status.
+- **Faint** (faint / faint-dark): `tertiaryLabelColor`. Result index numbers in the quick panel.
+- **Hairline** (hairline / hairline-dark): `separatorColor`. Dividers under page headers, the preview pane's leading edge, the panel rim.
+- **Card Edge** (card-edge): primary at 8%. The 1pt edge on cards and the ask field.
+- **Well** (well): primary at 4.5%. The tray behind a preview inside a card.
+- **Hover** (hover) and **Chip** (chip): primary at 5% and 6%. Row hover and keyboard-hint caps.
+- **Page** (page): pure white. The page of a document inside a preview, and the symbol on a tile.
+
+The hex values for neutrals are the light/dark resolutions of the named NSColor semantics; the semantic name is the source of truth (see sidecar).
 
 ### Named Rules
-**The Safelight Rule.** `mark` touches exactly two things: the chosen file's number and the caret. In light it is ink; in the dark it is the safelight red. It never fills a surface, tints a button or marks status.
+**The One Tint Per Page Rule.** A page uses only its own section's tint. Another section's colour appears only on that section's tile (sidebar, crumbs).
 
-**The Darkroom Rule.** Dark mode is a darkroom: warm near-black paper (`paper-dark`), the film band blacker still (`edge-dark`), never the system's cool grey materials.
+**The System Owns Neutrals Rule.** Neutrals are NSColor semantics or `primary` at a stated opacity, never fixed greys, so light and dark come for free.
+
+**The Tinted Fact Rule.** Inside answer prose, amounts, dates and counts get the page tint at 14% behind them and semibold weight; nothing else in the prose is coloured.
 
 ## Typography
 
-**Display / Body Font:** SF Pro (system)
-**Label/Mono Font:** SF Mono (system monospaced)
+**Display Font:** SF Pro (system)
+**Body Font:** SF Pro (system)
 
-**Character:** The system sans for everything the person reads; SF Mono for everything printed by the film or measured: frame numbers, edge stamps, dates, sizes, key caps.
+**Character:** One family, worked through weight and size alone. Big bold titles do the hierarchy, 17pt prose makes answers readable, and 12 to 13.5pt carries the dense file lists the way Finder does.
 
 ### Hierarchy
-- **Display** (400, 24px): the query field only.
-- **Title** (600, 14px): file names, and the confirmation question.
-- **Body** (400, 14px, +2pt line spacing): the assistant's answer and suggestions. Long answers (over 7 lines or 600 characters) scroll in a 150px box.
-- **Body small** (400, 12–13.5px): folder line (12), loupe placeholder (12.5), progress message (13), status and "No files for…" line (13.5).
-- **Caption** (500, 12px): the file name under the loupe.
-- **Hint** (400, 11.5px): the hint bar labels.
-- **Edge label** (SF Mono 600, 10px, 0.8 tracking, uppercase): the film band only.
-- **Frame number** (SF Mono 600, 11px, format `%02dA`), **Facts** (SF Mono 400, 11.5px, right-aligned), **Key cap** (SF Mono 600, 10.5px).
+- **Display** (700, 32px): the question as the title of a search answer. The empty search page uses 30px bold for "What are you looking for?".
+- **Headline** (700, 26px): every section page title in the page header.
+- **Prose** (400, 17px, +4pt line spacing, max 640pt wide): the AI's answer text. Facts inside it step to 600.
+- **Panel Field** (400, 24px): the quick panel's search field.
+- **Title** (600, 13.5px): file card names; 14px semibold in quick-panel rows and the confirm bar question.
+- **Body** (400, 13.5px): list-row file names, ask field text (14.5px; 18px when large).
+- **Label** (600, 13px): section labels inside a page ("The others"), sidebar is system list type.
+- **Secondary** (400, 12 to 12.5px): folders, crumbs, card metadata, link buttons in the preview pane.
+- **Caption** (400, 11.5px): background status, preview-pane path, hints.
+
+Numbers that matter (amounts, dates, counts) use `monospacedDigit()` so columns of amounts align.
 
 ### Named Rules
-**The Film Prints in Mono Rule.** Anything the film or the engine stamps (numbers, counts, sizes, dates, keys) is SF Mono; anything a person wrote or reads as prose is SF Pro.
-
-**The Uppercase Lives on the Edge Rule.** Tracked uppercase exists only inside the film band, where it imitates rebate printing. Nowhere else in the panel.
+**The Title Carries the Page Rule.** Each page has exactly one bold title at 26px or above; nothing else on the page goes above 18px except answer prose at 17px.
 
 ## Layout
 
-The sheet sits in a 1176×660 transparent window (24px margin for the shadow), anchored at the top. Top to bottom: search field (16px vertical, 20px horizontal), film band, optional answer block (14px top, 10px bottom), frames or suggestions, hint bar (9px vertical, 1px hairline above). The common horizontal gutter is 20px.
+A `NavigationSplitView`: sidebar 210 to 300pt (ideal 232pt), window minimum 960 x 620pt. The sidebar lists the seven sections with 22pt tiles and counts as badges, then "Recent questions", and pins background progress (label, count, linear progress) to its bottom.
 
-With no files the sheet is a single 728px column. With files it is 1128px: the frame list on the left and a 400px loupe column on the right, at least 360px tall. Width animates 0.18s ease-out only when files appear or disappear.
+Every non-search section is a `SectionPage`: the page header (40pt tile, 14pt gap, title over subtitle with 4pt between; 28pt horizontal, 18pt top, 16pt bottom), a full-width divider, then the content filling the remaining space and clipped so a tall page never resizes the window.
 
-Frames are fixed at 64px; the list grows with the results up to 400px, then scrolls and follows the selection. Inside a row: frame number column (32px, right-aligned), 12px gap, 40×48 print, the name/folder stack (2px apart), flexible space, a Quick Look eye button on hover or selection, the facts column. Suggestions align their arrow to the same 32px number column, so the empty sheet and the full sheet share one left edge.
+The search answer is a centred document column, max 860pt, 36pt side padding, 28pt top, 18pt between blocks: crumb (20pt tile + "Search · N files"), question title, prose, progress, confirm bar, then files. The best three files sit in an adaptive grid (200 to 300pt per column, 16pt gaps); the others follow as a list with 2pt row gaps. The ask field floats over the bottom (max 640pt wide, 20pt from the bottom; the scroll content reserves 96pt so nothing hides behind it). Choosing a file slides a 340pt preview pane in from the trailing edge (0.2s ease-out).
 
-**The Steady Sheet Rule.** While there are files the loupe column is always present, with a placeholder when nothing is chosen, so the sheet never changes shape on ↓ or a click.
+The quick panel is 728pt wide, growing by a 400pt preview column when there are files, so the width does not change while moving through results.
 
-**The Name Once Rule.** A row says its name once, its folder once, and date and size only as decision aids. A content hint is shown only when no other row in the list carries the same hint.
+Spacing steps observed: 4, 8, 12, 16, 20, 28, 36pt; 40pt pads empty states.
 
 ## Elevation & Depth
 
-Paper floating over the desktop. The sheet casts `black 32%`, 26pt blur, 16pt down; its edge is a 1px `rim` plus a faint inner top highlight (white 7% fading to clear by the middle) so it reads on a dark desktop. Inside the sheet two things lift: thumbnail prints (`black 18%`, 1.5pt blur, 1pt down) and the chosen row (`black 10%`, 4pt blur, 2pt down). Everything else is tonal: hover washes and the black film band.
+Mostly flat, as macOS is: pages sit on the window, separated by hairlines. Shadows are soft, offset downward, and reserved for things that float or can be picked up.
 
-**The Lifted Print Rule.** Exactly one row is lifted at a time: the file ↵ will open. Lifting is lighter paper (`lifted`), a 1px `lifted-edge` stroke and the soft row shadow, eased in over 0.14s (instant under Reduce Motion). Never a coloured fill or a system accent bar.
+### Shadow Vocabulary
+- **Card rest** (black 6%, radius 6, y 2): file cards; also arrival cards in Put Away (black 6%, radius 3, y 1).
+- **Floating field** (black 8%, radius 12, y 4): the ask field hovering over the answer.
+- **Panel** (black 32%, radius 26, y 16): the quick panel over the desktop, with a 1pt white-7% top-edge light so it reads on dark wallpapers.
+- **Selected row** (black 10%, radius 4, y 2): appears only on the selected row/photo, otherwise zero.
+
+### Named Rules
+**The Soft Lift Rule.** A shadow is always blurred and offset downward; there are no hard offset shadows and no glows.
 
 ## Shapes
 
-Continuous (squircle) corners throughout: 18px for the sheet, 10px for hover and lifted rows and suggestions, 4px for key caps, 1.2px for sprocket holes. The film band, the loupe column and its caption are hard-edged.
+Continuous (squircle) corners everywhere, matching the system. Radii by role: 4pt for key caps and inline filename chips, 7 to 8pt for list rows and the preview image, 10pt for selection fills and proposal/arrival/talk cards, 12pt for file cards and the confirm bar, 18pt for the quick panel, capsule for the ask field. Section tiles scale their radius with their size (27% of the edge).
 
 ## Components
 
-### Search Field
-- **Style:** plain, borderless TextField on paper; 20pt medium magnifying-glass symbol in `muted`; placeholder "Ask or search your files".
-- **Caret:** `mark`.
-- **Busy:** a plain `stop.circle.fill` button appears at the right while the assistant answers.
+### Section Tile
+The app's signature. An SF Symbol, semibold at 52% of the tile size, white on the section tint's gradient, in a continuous rounded square. Sizes: 20pt in crumbs, 22pt in the sidebar, 40pt in page headers, 52pt on the empty search page. Decorative to accessibility (the label beside it names the section).
 
-### Film Edge
-- **Style:** full-width `edge` strip, 5px vertical padding, three 9×6 sprocket holes at each end, edge-label type.
-- **Content:** left, the app name and file count ("Folder Intelligence · 4 files"); right, real engine state (working job, reading folders, ready/local and encrypted). It carries status, never decoration alone.
+### Page Header
+Tile, bold 26pt title, muted 13pt subtitle that says what the page is for, optional trailing controls, then a divider. Every section uses it unchanged; that sameness is the point.
 
-### Frame Row (signature)
-- **Default:** frame number in `frame-number`, print, name in `ink`, folder (head-truncated) in `muted`, facts in mono `muted`.
-- **Hover:** `hover` wash, 10px radius; a 28×28 eye button (Quick Look) appears.
-- **Selected:** the lifted print (see The Lifted Print Rule); number turns `mark`; the eye button stays.
-- **Interaction:** click selects, double-click opens, drag exports the file, context menu holds file actions, tooltip shows the full path.
+### File Card
+- **Corner Style:** 12pt continuous.
+- **Background:** card colour; the top 176pt is a well holding the file's real thumbnail with 14pt inset.
+- **Border:** 1pt card-edge; selected becomes a 2pt accent ring.
+- **Shadow Strategy:** card rest.
+- **Content:** 13.5pt semibold name (middle-truncated), then folder (head-truncated, muted 12pt) and the deciding fact (amount or date) in ink semibold, 12pt horizontal / 10pt vertical padding.
+- **Behaviour:** click selects and opens the preview pane, double-click opens, draggable, context menu.
 
-### Loupe
-- **Style:** 400px `paper` column with a 1px `hairline` on its left; the Mac's Quick Look preview (compact style, media does not autostart) fills it.
-- **Caption:** the chosen file's name (caption type, middle-truncated) and a small native Open button, 8×14 padding, hairline above.
-- **Empty:** centred muted 12.5px note "Choose a file with ↓ or a click to preview it here."
+### File List Row
+A 28 x 34pt thumbnail, name (13.5pt), folder (12.5pt muted), then the fact right-aligned in 13pt semibold monospaced digits. 8pt horizontal, 5pt vertical padding, 8pt radius; hover fills with hover, selection with the 10% accent fill.
 
-### Print (thumbnail)
-- **Style:** the system thumbnail fitted into 40×48, 2px `print` border, soft print shadow. Files without a thumbnail show their Finder icon bare, with no border.
+### Buttons
+Native only: `.bordered` for secondary, `.borderedProminent` for the primary action, `.link` for inline actions, `.plain` for icon-only. Controls are `.large` in the confirm bar. When an action would change files, the prominent button and Return are bound to No.
 
-### Answer and Confirmation
-- **Answer:** body type in `ink`, selectable, inline Markdown only.
-- **Progress:** message in `muted`, optional mono count "done / total"; a 3px capsule bar (`hairline` track, `ink` fill) appears only when the total is known, animating 0.2s ease-out. Without a known total, a small native spinner.
-- **Confirm:** native large bordered buttons. The prominent one is tinted `ink` and is what ↵ does; when files would change, it is No, and Yes carries the native destructive role.
+### Ask Field
+A capsule on the card colour with a 1pt card-edge (accent at 60% when focused), a muted magnifying glass, plain text field, and a 28pt circular send button with a white arrow, at 40% opacity until there is text. 46pt tall floating; 54pt tall and auto-focused on the empty page, with bordered example chips beneath.
 
-### Hint Bar
-- **Style:** hint type in `muted`, 18px between hints; each key in a `key-cap` chip; Close (esc) always at the far right.
-- **States:** empty (↑ Last question, only when there is one), typing (↵ Ask), files (↵ Ask, ↓ Choose a file, ⌘1–n Open by number), choosing (↵ Open, space Quick Look, ⌘↵ Show in Finder, ⌘1–n), confirming (↵ Yes or No, matching the default). Only keys that work now are shown.
+### Answer Prose
+17pt prose, +4pt line spacing, max 640pt, selectable, with markdown inline styles; facts highlighted per the Tinted Fact Rule.
 
-### Suggestion List
-- **Style:** four example questions as plain buttons, 14px `ink`, 8×10 padding, hover wash; a 12px muted note below explains dropping a photo or folder.
+### Confirm Bar
+A 12pt-radius fill of the 10% accent, a filled question-mark symbol, the question in 14pt semibold, and the two native buttons on the right.
 
-### Native Surfaces
-- **Menu bar menu and Settings:** stock SwiftUI. Settings is a grouped Form, 500px wide, sections for shortcut/login and Engine; captions in `.callout` secondary. No Palette tokens are used outside the panel.
-- **App icon:** a film strip of prints with the middle one lifted, white-bordered and shadowed; no red.
+### Preview Pane
+340pt wide, 16pt padding, leading hairline. File name (13pt semibold, up to two lines) over its folder (11.5pt muted), a close button bound to Escape, the Quick Look preview clipped to 8pt with a hairline, and Open / Show in Finder as 12.5pt link buttons.
+
+### Navigation
+The system sidebar list: section rows with 22pt tiles and count badges, system selection highlight, a "Recent questions" section of plain buttons, background status pinned at the bottom.
+
+### Quick Panel
+The menu-bar panel uses the same neutrals: page background, 18pt continuous radius, hairline rim, panel shadow, 24pt field, result rows at 10pt radius with hover and selection fills, a 400pt preview column, and a hint bar of 4pt-radius key caps.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** show the selection as the lifted print: `lifted` fill, 1px `lifted-edge`, soft shadow.
-- **Do** keep `mark` for the chosen number and the caret only.
-- **Do** keep the loupe column present while there are files, so nothing jumps on selection.
-- **Do** set every stamped value (frame numbers, sizes, dates, counts, keys) in SF Mono.
-- **Do** make the film band carry real status (count, engine state) and keep it a single thin strip.
-- **Do** use exact progress: a bar only when the total is known, exactly as long as the work done.
-- **Do** say "file" and "files" in copy; frame numbers stay as the visual index.
-- **Do** use native controls, menus and forms outside the panel.
-- **Do** respect Reduce Motion: the lift and the sheet width change are instant.
+- **Do** build every section on the shared page anatomy: 40pt tile, 26pt bold title, 13pt muted subtitle, divider, work.
+- **Do** take colours from NSColor semantics or `primary` at a stated opacity; only the seven section tints are fixed values.
+- **Do** apply the page's section tint with `.tint(section.tint)` at the page root so native controls inherit it.
+- **Do** show files as their real previews (thumbnail or Quick Look), with the deciding fact (amount or date) in ink semibold monospaced digits.
+- **Do** use 12pt continuous corners, a 1pt card edge and the card-rest shadow for any card that holds a file.
+- **Do** keep a reading column (max 860pt page, max 640pt prose) on document-like pages.
 
 ### Don't:
-- **Don't** use a coloured highlight bar (blue or otherwise) for the selection.
-- **Don't** use red beyond dark `mark` and the native destructive role; never tint buttons red.
-- **Don't** repeat a fact in a row (name, folder, hint) or show a hint every row shares.
-- **Don't** add indeterminate progress bars or decorative film elements (extra bands, perforations, grain) that carry no information.
-- **Don't** use cool system greys for the dark panel.
+- **Don't** dress the app in a theme: no film edges, sprockets, paper textures or contact-sheet framing.
+- **Don't** use another section's tint inside a page, or a second accent alongside the page tint.
+- **Don't** use hard offset shadows or glows; shadows are soft and downward only.
+- **Don't** show a file as a generic document icon when a preview can be drawn.
+- **Don't** replace native buttons, sidebar or Quick Look with custom-drawn equivalents.

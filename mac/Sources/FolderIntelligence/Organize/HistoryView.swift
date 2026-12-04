@@ -6,6 +6,15 @@ struct HistoryView: View {
     @State private var confirmUndo: HistoryOperation?
 
     var body: some View {
+        if store.operations.isEmpty {
+            ContentUnavailableView(String(localized: "No changes yet."), systemImage: "clock.arrow.circlepath",
+                                   description: Text(String(localized: "Files you move, tidy up or put away appear here, each with Undo.")))
+        } else {
+            list
+        }
+    }
+
+    private var list: some View {
         HStack(spacing: 0) {
             List(store.operations, selection: $store.selectedOperation) { op in
                 VStack(alignment: .leading, spacing: 3) {
@@ -18,7 +27,7 @@ struct HistoryView: View {
                         .truncationMode(.head)
                     Text("\(op.date?.formatted(date: .abbreviated, time: .shortened) ?? op.ts) · "
                          + String(localized: "\(op.moved) files"))
-                        .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
+                        .font(.system(size: 11)).monospacedDigit().foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 3)
                 .tag(op.id)

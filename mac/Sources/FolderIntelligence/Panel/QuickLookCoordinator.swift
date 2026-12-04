@@ -22,6 +22,10 @@ final class QuickLookCoordinator: NSObject, QLPreviewPanelDataSource, QLPreviewP
     func show(urls: [URL], index: Int) {
         guard let panel = QLPreviewPanel.shared() else { return }
         self.urls = urls
+        if panel.dataSource == nil {   // a window with no preview controller of its own (the main window)
+            panel.dataSource = self
+            panel.delegate = self
+        }
         if !panel.isVisible { panel.makeKeyAndOrderFront(nil) }
         panel.reloadData()
         panel.currentPreviewItemIndex = index

@@ -9,12 +9,6 @@ struct WatchedFoldersBar: View {
             Text(String(localized: "Watched folders"))
                 .font(.system(size: 11.5, weight: .semibold))
                 .foregroundStyle(Palette.muted)
-            if store.watched.isEmpty {
-                Text(String(localized: "Watch a folder such as Downloads: every new file there gets a proposal, with a notification."))
-                    .font(.system(size: 12))
-                    .foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
             FlowRow(spacing: 6) {
                 ForEach(store.watched, id: \.self) { folder in
                     HStack(spacing: 5) {
@@ -30,11 +24,11 @@ struct WatchedFoldersBar: View {
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 4)
-                    .background(Palette.keyCap, in: Capsule())
+                    .background(Palette.chip, in: Capsule())
                     .help(folder.path)
                 }
                 Button(String(localized: "Watch a Folder…"), action: store.chooseWatchedFolder)
-                    .buttonStyle(.link)
+                    .buttonStyle(TintLink())
                     .font(.system(size: 12))
             }
         }

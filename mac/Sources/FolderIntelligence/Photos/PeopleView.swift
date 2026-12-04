@@ -61,7 +61,6 @@ struct PeopleView: View {
                 .frame(maxWidth: 440)
             Button(String(localized: "Turn on face recognition")) { store.enableFaces(true) }
                 .buttonStyle(.borderedProminent)
-                .tint(Palette.ink)
                 .controlSize(.large)
         }
         .padding(40)
@@ -99,7 +98,7 @@ struct PeopleView: View {
                                 VStack(spacing: 6) {
                                     PortraitView(store: store, group: group.id, size: 64)
                                     Text(String(localized: "\(group.photos) photos"))
-                                        .font(.system(size: 11, design: .monospaced)).foregroundStyle(Palette.muted)
+                                        .font(.system(size: 11)).monospacedDigit().foregroundStyle(Palette.muted)
                                     Button(String(localized: "Restore")) { store.restoreIgnored(group) }
                                         .controlSize(.small)
                                 }
@@ -144,7 +143,7 @@ struct PeopleView: View {
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
             Text(String(localized: "\(person.photos) photos"))
-                .font(.system(size: 11.5, design: .monospaced))
+                .font(.system(size: 11.5)).monospacedDigit()
                 .foregroundStyle(Palette.muted)
         }
         .frame(maxWidth: .infinity)

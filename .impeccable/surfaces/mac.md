@@ -5,27 +5,30 @@ primary_target: "mac"
 related_targets: []
 ---
 
-# Surface: Mac search panel (mac/)
+# Surface: Folder Intelligence for Mac (mac/)
 
-Scope: the floating search panel, its results, reply and confirmations, plus the menu bar menu and Settings.
-Mode: Operate. Task: summon (⌃⌥Space), ask or type, pick the right file, open / Quick Look / reveal / drag it out,
-confirm actions with a yes or no. Used dozens of times a day, in any light, over any app.
+Scope: the main window (sidebar: Cerca, Foto, Persone, Smista, Riordina, Conversazioni, Cronologia), the quick
+panel (⌃⌥Space) and its answer, the menu bar menu and Settings. Mode: Operate. Used many times a day, in any light.
+The user asked (2026-12-04) for one window instead of five scattered ones, "più Mac", modern, with colour and
+character, more images and fewer tables; reference: Notion / Craft. The film/contact-sheet world is retired.
 
 ## Direction contract
 
-FORM: Provino a contatto (contact sheet). seed: seed:153ae045600bcd22
-THESIS: every search is a contact sheet: all files in a row as prints; the chosen one is lifted off the sheet and
-at it through the loupe. Refuses the grey list with a blue highlight bar.
-OWN-WORLD: photographic paper ground (#f4f1ea light) / the darkroom (#1c1a17 dark), ink text, film-rebate edge
-band in near-black with SF Mono frame numbers (01A, 02A…) and sprocket ticks; red only as the darkroom
-safelight (#ee5a62) on the chosen file's number and the caret, in dark mode. Real thumbnails as prints with a thin white
-border. Native controls everywhere else (TextField, buttons, menus, Settings form).
-STORY: the panel opens over whatever you are doing, the answer line says what was found, the frames show the
-files, the lifted print says which one ↵ will open.
-SIGNATURE (revised 2026-12-03, the user found the red loop ugly): the chosen file is a print lifted off the sheet
-(lighter paper, 1px edge, soft shadow) beside a Quick Look loupe; dark mode is the darkroom, red only as the
-safelight on the chosen number and caret. Previously: the hand-drawn red loop around the selected frame, redrawn when
-the selection moves; frame numbers are functional (⌘1…⌘9 open that frame).
-RAISES: nothing labelled twice (name once, folder once, date/size only as decision aids) · progress bars are exact
-lengths of work done, never indeterminate theatre.
-RISK: the film edge turning into costume; keep it to one thin band carrying real status (count, engine state).
+THESIS: every section is a page, and an answer is a document: the question as the title, the AI's two lines in
+prose, the best files as large preview cards, the rest as a quiet list. Refuses five floating windows, the
+grey table with a blue bar, and any themed costume (film, paper).
+OWN-WORLD: native macOS: system sidebar (translucent), system backgrounds and label colours in light and dark,
+SF Pro with a real scale (34 bold page titles, 17 prose, 13 secondary), SF Symbols in rounded colour tiles, one
+tile colour per section (Cerca blue, Foto orange, Persone pink, Smista green, Riordina purple, Conversazioni teal,
+Cronologia slate); cards with 12pt radius, hairline edge and soft offset shadow; the section colour as the accent
+inside its page (selection ring, primary button, highlight behind key facts in the answer).
+STORY: open the window (or the panel, then "open in window"), pick a section in the sidebar, read the page:
+what was found or proposed, see the files as previews, act with native buttons; the sidebar shows counts and
+background progress, so the whole app reads as one place.
+FIRST VIEWPORT: sidebar 232pt (section rows with colour tiles and counts; recent questions; background progress
+at the bottom). Content: a centred document column ~820pt: crumb (tile + section · scope · count), question as
+34pt title, answer prose with highlighted facts, a row of three large preview cards (best files), "Gli altri" list
+with mini thumbnails, an ask field floating at the bottom. Preview slides in on the right when a file is chosen.
+Signature move: the answer page — facts highlighted in the section's tint inside the prose, cards beneath.
+FORM: grounded "Risposta come documento" (Craft/Notion native), safer register round 2, seed:373633de019f01e4.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

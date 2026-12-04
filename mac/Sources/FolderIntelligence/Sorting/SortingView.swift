@@ -8,7 +8,7 @@ struct SortingView: View {
         VStack(spacing: 0) {
             DropZone(compact: !store.arrivals.isEmpty, choose: chooseFiles, dropped: store.add)
                 .padding(.horizontal, 16)
-                .padding(.top, 34)   // under the title bar
+                .padding(.top, 16)
                 .padding(.bottom, 12)
             if !store.arrivals.isEmpty {
                 Rectangle().fill(Palette.hairline).frame(height: 1)
@@ -23,7 +23,7 @@ struct SortingView: View {
                     HStack {
                         Spacer()
                         Button(String(localized: "Clear Moved Files"), action: store.clearDone)
-                            .buttonStyle(.link)
+                            .buttonStyle(TintLink())
                             .font(.system(size: 12))
                     }
                     .padding(.horizontal, 16)

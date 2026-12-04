@@ -26,7 +26,7 @@ struct AIConversation: View {
             }
             if !store.conversation.isEmpty && store.aiJob == nil {
                 Button(String(localized: "New Conversation"), action: store.newConversation)
-                    .buttonStyle(.link)
+                    .buttonStyle(TintLink())
                     .font(.system(size: 12))
                     .help(String(localized: "Start over on this folder; this conversation stays in Conversations."))
             }

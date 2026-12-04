@@ -15,7 +15,7 @@ struct GroupPage: View {
                     .buttonStyle(.borderless)
                 PortraitView(store: store, group: group.id, size: 48)
                 Text(String(localized: "\(store.personPhotos.count) photos"))
-                    .font(.system(size: 11.5, design: .monospaced))
+                    .font(.system(size: 11.5)).monospacedDigit()
                     .foregroundStyle(Palette.muted)
                 Spacer()
                 Menu {

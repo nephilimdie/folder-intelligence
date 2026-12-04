@@ -13,7 +13,7 @@ struct FolderTreeRow: View {
                 Image(systemName: "folder").foregroundStyle(Palette.muted)
                 Text(node.name).font(.system(size: 13)).foregroundStyle(Palette.ink).lineLimit(1)
                 Spacer(minLength: 8)
-                Text("\(node.count)").font(.system(size: 11.5, design: .monospaced)).foregroundStyle(Palette.muted)
+                Text("\(node.count)").font(.system(size: 11.5)).monospacedDigit().foregroundStyle(Palette.muted)
             }
         } content: {
             FolderTreeContent(store: store, root: root, node: node, depth: depth + 1)

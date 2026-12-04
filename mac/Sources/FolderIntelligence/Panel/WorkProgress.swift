@@ -19,7 +19,7 @@ struct WorkProgress: View {
                 Spacer()
                 if let count {
                     Text(count)
-                        .font(.system(size: 11.5, design: .monospaced))
+                        .font(.system(size: 11.5)).monospacedDigit()
                         .foregroundStyle(Palette.muted)
                 }
             }

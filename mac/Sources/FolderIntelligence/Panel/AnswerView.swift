@@ -65,13 +65,11 @@ struct AnswerView: View {
                 .buttonStyle(.bordered)
                 Button(question.noLabel ?? String(localized: "No")) { store.answer(false) }
                     .buttonStyle(.borderedProminent)
-                    .tint(Palette.ink)
             } else {
                 Button(question.noLabel ?? String(localized: "No")) { store.answer(false) }
                     .buttonStyle(.bordered)
                 Button(question.yesLabel ?? String(localized: "Yes")) { store.answer(true) }
                     .buttonStyle(.borderedProminent)
-                    .tint(Palette.ink)
             }
         }
         .controlSize(.large)

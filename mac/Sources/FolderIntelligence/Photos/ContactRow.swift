@@ -7,7 +7,7 @@ struct ContactRow: View {
     var body: some View {
         HStack(spacing: 8) {
             ZStack {
-                Circle().fill(Palette.keyCap)
+                Circle().fill(Palette.chip)
                 if let image = contact.image {
                     Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
                 } else {

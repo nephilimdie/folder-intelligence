@@ -20,7 +20,7 @@ struct FolderTrail: View {
         .help(url.path)
     }
 
-    static func steps(of url: URL, last: Int = 3) -> [String] {
+    static func steps(of url: URL, last: Int = 2) -> [String] {
         let home = FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL.pathComponents
         var parts = url.standardizedFileURL.pathComponents
         let inHome = parts.starts(with: home)
@@ -34,6 +34,6 @@ struct FolderTrail: View {
                          ? FileManager.default.displayName(atPath: path.path) : part)
         }
         parts = names
-        return parts.count > last ? ["…"] + parts.suffix(last) : (parts.isEmpty ? ["~"] : parts)
+        return parts.count > last ? Array(parts.suffix(last)) : (parts.isEmpty ? ["~"] : parts)
     }
 }

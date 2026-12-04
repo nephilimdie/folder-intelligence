@@ -20,7 +20,7 @@ struct FacePicker: View {
                             .aspectRatio(contentMode: .fill)
                             .frame(width: 72, height: 72)
                             .clipShape(Circle())
-                            .overlay { Circle().strokeBorder(index == 0 ? Palette.ink : Palette.rim,
+                            .overlay { Circle().strokeBorder(index == 0 ? Palette.ink : Palette.hairline,
                                                              lineWidth: index == 0 ? 2.5 : 1) }
                     }
                     .buttonStyle(.plain)

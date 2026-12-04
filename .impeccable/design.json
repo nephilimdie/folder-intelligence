@@ -1,514 +1,432 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T16:05:06+00:00",
+  "generatedAt": "2026-12-04T14:07:26.076236+00:00",
   "title": "Design System: Folder Intelligence",
   "extensions": {
     "colorMeta": {
-      "paper": {
-        "role": "neutral",
-        "displayName": "Photographic Paper",
+      "tint-search": {
+        "role": "primary",
+        "displayName": "Search Blue",
+        "canonical": "Color(red: 0.23, green: 0.51, blue: 0.96)",
         "tonalRamp": [
-          "#0c0b0a",
-          "#252421",
-          "#41403c",
-          "#605d58",
-          "#82807a",
-          "#a6a4a0",
-          "#cccac7",
-          "#efeeec"
-        ],
-        "darkToken": "paper-dark"
+          "#12274A",
+          "#1E417A",
+          "#295BAC",
+          "#3472D8",
+          "#3B82F5",
+          "#80AEF8",
+          "#BAD3FC",
+          "#E7F0FE"
+        ]
       },
-      "paper-dark": {
+      "tint-photos": {
+        "role": "primary",
+        "displayName": "Photos Orange",
+        "canonical": "Color(red: 0.98, green: 0.45, blue: 0.09)",
+        "tonalRamp": [
+          "#4B2307",
+          "#7D3A0C",
+          "#AF5010",
+          "#DC6514",
+          "#FA7317",
+          "#FCA468",
+          "#FDCEAE",
+          "#FEEEE3"
+        ]
+      },
+      "tint-people": {
+        "role": "primary",
+        "displayName": "People Pink",
+        "canonical": "Color(red: 0.93, green: 0.28, blue: 0.60)",
+        "tonalRamp": [
+          "#47152E",
+          "#76244C",
+          "#A6326B",
+          "#D13E87",
+          "#ED4799",
+          "#F387BD",
+          "#F9BFDB",
+          "#FDE9F3"
+        ]
+      },
+      "tint-sorting": {
+        "role": "primary",
+        "displayName": "Put Away Green",
+        "canonical": "Color(red: 0.06, green: 0.66, blue: 0.47)",
+        "tonalRamp": [
+          "#053224",
+          "#08543C",
+          "#0A7654",
+          "#0D946A",
+          "#0FA878",
+          "#63C6A7",
+          "#ABE1D0",
+          "#E2F5EF"
+        ]
+      },
+      "tint-organize": {
+        "role": "primary",
+        "displayName": "Tidy Up Violet",
+        "canonical": "Color(red: 0.55, green: 0.36, blue: 0.96)",
+        "tonalRamp": [
+          "#2A1C4A",
+          "#462E7A",
+          "#6240AC",
+          "#7B51D8",
+          "#8C5CF5",
+          "#B495F8",
+          "#D7C6FC",
+          "#F1EBFE"
+        ]
+      },
+      "tint-talks": {
+        "role": "primary",
+        "displayName": "Conversations Teal",
+        "canonical": "Color(red: 0.05, green: 0.58, blue: 0.62)",
+        "tonalRamp": [
+          "#042C2F",
+          "#064A4F",
+          "#09686F",
+          "#0B828B",
+          "#0D949E",
+          "#62B9C0",
+          "#AADADD",
+          "#E2F2F3"
+        ]
+      },
+      "tint-history": {
+        "role": "primary",
+        "displayName": "History Slate",
+        "canonical": "Color(red: 0.39, green: 0.45, blue: 0.55)",
+        "tonalRamp": [
+          "#1E232A",
+          "#323A46",
+          "#455062",
+          "#57657B",
+          "#63738C",
+          "#9AA4B4",
+          "#C8CED7",
+          "#ECEEF1"
+        ]
+      },
+      "page": {
         "role": "neutral",
-        "displayName": "Photographic Paper (dark)"
+        "displayName": "Page",
+        "canonical": "NSColor.textBackgroundColor"
+      },
+      "page-dark": {
+        "role": "neutral",
+        "displayName": "Page (dark)",
+        "canonical": "NSColor.textBackgroundColor in dark appearance"
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "NSColor.controlBackgroundColor"
+      },
+      "card-dark": {
+        "role": "neutral",
+        "displayName": "Card (dark)",
+        "canonical": "NSColor.controlBackgroundColor in dark appearance"
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#242423",
-          "#40403f",
-          "#5e5e5c",
-          "#80807f",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
-        ],
-        "darkToken": "ink-dark"
+        "canonical": "NSColor.labelColor"
       },
       "ink-dark": {
         "role": "neutral",
-        "displayName": "Ink (dark)"
+        "displayName": "Ink (dark)",
+        "canonical": "NSColor.labelColor in dark appearance"
       },
       "muted": {
         "role": "neutral",
-        "displayName": "Faded Ink",
-        "tonalRamp": [
-          "#0c0b0a",
-          "#252422",
-          "#41403c",
-          "#5f5d59",
-          "#82807b",
-          "#a6a4a0",
-          "#cbcac7",
-          "#efeeec"
-        ],
-        "darkToken": "muted-dark"
+        "displayName": "Muted",
+        "canonical": "NSColor.secondaryLabelColor"
       },
       "muted-dark": {
         "role": "neutral",
-        "displayName": "Faded Ink (dark)"
+        "displayName": "Muted (dark)",
+        "canonical": "NSColor.secondaryLabelColor in dark appearance"
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Faint",
+        "canonical": "NSColor.tertiaryLabelColor"
+      },
+      "faint-dark": {
+        "role": "neutral",
+        "displayName": "Faint (dark)",
+        "canonical": "NSColor.tertiaryLabelColor in dark appearance"
       },
       "hairline": {
         "role": "neutral",
-        "displayName": "Paper Hairline",
-        "tonalRamp": [
-          "#0c0b08",
-          "#26241e",
-          "#433f37",
-          "#625d53",
-          "#858074",
-          "#a8a49b",
-          "#cdcac3",
-          "#f0eee9"
-        ],
-        "darkToken": "hairline-dark"
+        "displayName": "Hairline",
+        "canonical": "NSColor.separatorColor"
       },
       "hairline-dark": {
         "role": "neutral",
-        "displayName": "Paper Hairline (dark)"
+        "displayName": "Hairline (dark)",
+        "canonical": "NSColor.separatorColor in dark appearance"
       },
-      "rim": {
+      "card-edge": {
         "role": "neutral",
-        "displayName": "Sheet Rim",
-        "tonalRamp": [
-          "#0d0b07",
-          "#28251e",
-          "#464238",
-          "#666155",
-          "#878275",
-          "#a9a599",
-          "#cdc9bf",
-          "#f1eee7"
-        ],
-        "darkToken": "rim-dark"
+        "displayName": "Card Edge",
+        "canonical": "Color.primary.opacity(0.08)"
       },
-      "rim-dark": {
+      "card-edge-dark": {
         "role": "neutral",
-        "displayName": "Sheet Rim (dark)"
+        "displayName": "Card Edge (dark)",
+        "canonical": "Color.primary.opacity(0.08) in dark appearance"
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Well",
+        "canonical": "Color.primary.opacity(0.045)"
+      },
+      "well-dark": {
+        "role": "neutral",
+        "displayName": "Well (dark)",
+        "canonical": "Color.primary.opacity(0.045) in dark appearance"
       },
       "hover": {
         "role": "neutral",
-        "displayName": "Handled Paper",
-        "tonalRamp": [
-          "#0d0b07",
-          "#27251f",
-          "#45423a",
-          "#656157",
-          "#868278",
-          "#a8a59c",
-          "#ccc9c1",
-          "#f1eee8"
-        ],
-        "darkToken": "hover-dark"
+        "displayName": "Hover",
+        "canonical": "Color.primary.opacity(0.05)"
       },
       "hover-dark": {
         "role": "neutral",
-        "displayName": "Handled Paper (dark)"
+        "displayName": "Hover (dark)",
+        "canonical": "Color.primary.opacity(0.05) in dark appearance"
       },
-      "lifted": {
-        "role": "neutral",
-        "displayName": "Lifted Print",
-        "tonalRamp": [
-          "#0b0b0a",
-          "#252523",
-          "#43423f",
-          "#62615e",
-          "#83827f",
-          "#a6a5a2",
-          "#cac9c7",
-          "#efeeec"
-        ],
-        "darkToken": "lifted-dark"
-      },
-      "lifted-dark": {
-        "role": "neutral",
-        "displayName": "Lifted Print (dark)"
-      },
-      "lifted-edge": {
-        "role": "neutral",
-        "displayName": "Print Edge",
-        "tonalRamp": [
-          "#0d0b07",
-          "#28251e",
-          "#454239",
-          "#666156",
-          "#878276",
-          "#a9a59a",
-          "#cdc9c0",
-          "#f1eee7"
-        ],
-        "darkToken": "lifted-edge-dark"
-      },
-      "lifted-edge-dark": {
-        "role": "neutral",
-        "displayName": "Print Edge (dark)"
-      },
-      "key-cap": {
+      "chip": {
         "role": "neutral",
         "displayName": "Key Cap",
-        "tonalRamp": [
-          "#0c0b08",
-          "#26241e",
-          "#433f38",
-          "#625d53",
-          "#858074",
-          "#a8a49b",
-          "#cdcac3",
-          "#f0eeea"
-        ],
-        "darkToken": "key-cap-dark"
+        "canonical": "Color.primary.opacity(0.06)"
       },
-      "key-cap-dark": {
+      "chip-dark": {
         "role": "neutral",
-        "displayName": "Key Cap (dark)"
+        "displayName": "Key Cap (dark)",
+        "canonical": "Color.primary.opacity(0.06) in dark appearance"
       },
-      "mark": {
-        "role": "primary",
-        "displayName": "Mark (ink / safelight)",
-        "tonalRamp": [
-          "#260000",
-          "#4f000a",
-          "#7c0d1f",
-          "#ad2636",
-          "#d44e56",
-          "#f17d7f",
-          "#ffaaa9",
-          "#ffd7d5"
-        ],
-        "darkToken": "mark-dark",
-        "canonical": "light #1B1B1A (ink), dark #EE5A62 (safelight); ramp shows the safelight"
-      },
-      "mark-dark": {
-        "role": "primary",
-        "displayName": "Safelight (dark)"
-      },
-      "frame-number": {
+      "page": {
         "role": "neutral",
-        "displayName": "Frame Number Grey",
-        "tonalRamp": [
-          "#0c0b09",
-          "#262420",
-          "#423f3a",
-          "#615d56",
-          "#848078",
-          "#a7a49e",
-          "#cccac6",
-          "#f0eeeb"
-        ],
-        "darkToken": "frame-number-dark"
-      },
-      "frame-number-dark": {
-        "role": "neutral",
-        "displayName": "Frame Number Grey (dark)"
-      },
-      "edge": {
-        "role": "neutral",
-        "displayName": "Film Rebate",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
-        ],
-        "darkToken": "edge-dark"
-      },
-      "edge-dark": {
-        "role": "neutral",
-        "displayName": "Film Rebate (dark)"
-      },
-      "edge-text": {
-        "role": "neutral",
-        "displayName": "Edge Print",
-        "tonalRamp": [
-          "#0c0b08",
-          "#26241f",
-          "#424038",
-          "#615d53",
-          "#848075",
-          "#a8a49b",
-          "#cdcac4",
-          "#f0eeea"
-        ],
-        "darkToken": "edge-text-dark"
-      },
-      "edge-text-dark": {
-        "role": "neutral",
-        "displayName": "Edge Print (dark)"
-      },
-      "sprocket": {
-        "role": "neutral",
-        "displayName": "Sprocket",
-        "tonalRamp": [
-          "#0b0b0a",
-          "#242422",
-          "#40403d",
-          "#5f5e5a",
-          "#81807c",
-          "#a5a5a1",
-          "#cbcac8",
-          "#efeeed"
-        ],
-        "darkToken": "sprocket-dark"
-      },
-      "sprocket-dark": {
-        "role": "neutral",
-        "displayName": "Sprocket (dark)"
-      },
-      "print": {
-        "role": "neutral",
-        "displayName": "Print White",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
-        ],
-        "darkToken": "print-dark"
-      },
-      "print-dark": {
-        "role": "neutral",
-        "displayName": "Print White (dark)"
+        "displayName": "Page",
+        "canonical": "Color.white"
       }
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Query",
-        "purpose": "The search field only."
+        "displayName": "Display",
+        "purpose": "The question as a search answer's title (32pt bold); 30pt on the empty search page."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section page titles in the page header."
+      },
+      "prose": {
+        "displayName": "Prose",
+        "purpose": "AI answer text, +4pt line spacing, max 640pt."
+      },
+      "prose-fact": {
+        "displayName": "Prose Fact",
+        "purpose": "Amounts, dates, counts inside prose, on a 14% tint fill."
+      },
+      "panel-field": {
+        "displayName": "Panel Field",
+        "purpose": "The quick panel's search field."
       },
       "title": {
-        "displayName": "File name",
-        "purpose": "File names and the confirmation question."
+        "displayName": "Title",
+        "purpose": "File card names; 14pt in quick-panel rows."
       },
       "body": {
-        "displayName": "Answer",
-        "purpose": "Assistant answers and suggestions."
+        "displayName": "Body",
+        "purpose": "File names in lists."
       },
-      "body-sm": {
-        "displayName": "Folder line",
-        "purpose": "Folder line; 12.5-13.5px variants for loupe placeholder, progress and status."
+      "label": {
+        "displayName": "Label",
+        "purpose": "Section labels inside a page."
+      },
+      "secondary": {
+        "displayName": "Secondary",
+        "purpose": "Folders, crumbs, card metadata."
       },
       "caption": {
-        "displayName": "Loupe caption",
-        "purpose": "The chosen file's name under the loupe."
-      },
-      "hint": {
-        "displayName": "Hint",
-        "purpose": "Hint bar labels."
-      },
-      "edge-label": {
-        "displayName": "Edge stamp",
-        "purpose": "Film band only, uppercase."
-      },
-      "frame-number": {
-        "displayName": "Frame number",
-        "purpose": "%02dA numbers; mark when chosen."
-      },
-      "facts": {
-        "displayName": "Facts",
-        "purpose": "Date and size, right-aligned."
-      },
-      "key-cap": {
-        "displayName": "Key cap",
-        "purpose": "Keys in the hint bar."
+        "displayName": "Caption",
+        "purpose": "Background status, preview path, hints."
       }
     },
     "shadows": [
       {
+        "name": "card-rest",
+        "value": "0 2px 12px rgba(0,0,0,0.06)",
+        "purpose": "File cards (SwiftUI radius 6, y 2)."
+      },
+      {
+        "name": "floating-field",
+        "value": "0 4px 24px rgba(0,0,0,0.08)",
+        "purpose": "Ask field floating over an answer (radius 12, y 4)."
+      },
+      {
         "name": "panel",
         "value": "0 16px 52px rgba(0,0,0,0.32)",
-        "purpose": "The floating sheet over the desktop (SwiftUI radius 26, y 16)."
+        "purpose": "Quick panel over the desktop (radius 26, y 16), plus a 1pt white 7% top-edge light."
       },
       {
-        "name": "sheet-rim",
-        "value": "inset 0 0 0 1px var(--rim), inset 0 1px 0 rgba(255,255,255,0.07)",
-        "purpose": "1px rim plus a faint top highlight (white 7% fading to clear by the middle), so the sheet reads on a dark desktop."
-      },
-      {
-        "name": "lifted",
+        "name": "selected-row",
         "value": "0 2px 8px rgba(0,0,0,0.10)",
-        "purpose": "The chosen row lifted off the sheet (SwiftUI radius 4, y 2)."
-      },
-      {
-        "name": "print",
-        "value": "0 1px 3px rgba(0,0,0,0.18)",
-        "purpose": "Lifts a thumbnail print off the paper (SwiftUI radius 1.5, y 1)."
+        "purpose": "Only on the selected quick-panel row or photo."
       }
     ],
     "motion": [
       {
-        "name": "lift",
-        "value": "0.14s ease-out",
-        "purpose": "Chosen row fades to the lifted print; instant under Reduce Motion."
+        "name": "preview-slide",
+        "value": "easeOut 0.2s, move from trailing edge",
+        "purpose": "Preview pane entering when a file is chosen."
       },
       {
-        "name": "sheet-width",
-        "value": "0.18s ease-out",
-        "purpose": "Sheet widens 728 to 1128px when files appear, and back; instant under Reduce Motion. Never on selection."
+        "name": "panel-resize",
+        "value": "easeOut 0.18s; none under Reduce Motion",
+        "purpose": "Quick panel widening for its preview column."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "window-min",
+        "value": "960x620pt"
       },
       {
-        "name": "progress",
-        "value": "0.2s ease-out",
-        "purpose": "Progress bar width change."
+        "name": "sidebar",
+        "value": "210-300pt, ideal 232pt"
       },
       {
-        "name": "scroll-follow",
-        "value": "0.15s ease-out",
-        "purpose": "Frame list scrolls to the selection."
+        "name": "page-column",
+        "value": "860pt max"
+      },
+      {
+        "name": "prose",
+        "value": "640pt max"
       }
     ]
   },
   "components": [
     {
-      "name": "Search Field",
-      "kind": "input",
-      "refersTo": "search-field",
-      "description": "Borderless query field on paper; mark-coloured caret.",
-      "html": "<label class=\"ds-field\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.5 15.5 21 21\"/></svg><input placeholder=\"Ask or search your files\"></label>",
-      "css": ":host{--paper:#F4F1EA;--ink:#1B1B1A;--muted:#5E5C57;--hairline:#E0DACC;--rim:#D9D3C4;--hover:#ECE7DB;--lifted:#FCFBF7;--lifted-edge:#E2DCCE;--key-cap:#E6E0D2;--mark:#1B1B1A;--frame-number:#6E6A62;--edge:#141414;--edge-text:#CFCABD;--sprocket:#34332F;--print:#FFFFFF}@media (prefers-color-scheme:dark){:host{--paper:#1C1A17;--ink:#ECE6D8;--muted:#A59F92;--hairline:#312E29;--rim:#3D3933;--hover:#23211D;--lifted:#2B2824;--lifted-edge:#403C36;--key-cap:#2D2A26;--mark:#EE5A62;--frame-number:#8F8A80;--edge:#070606;--edge-text:#B3AC9D;--sprocket:#2F2C28;--print:#F2EEE4}}.ds-field{display:flex;align-items:center;gap:12px;padding:16px 20px;background:var(--paper);color:var(--muted)}.ds-field input{flex:1;border:0;outline:0;background:transparent;font-family:-apple-system,system-ui,sans-serif;font-size:24px;color:var(--ink);caret-color:var(--mark)}.ds-field input::placeholder{color:var(--muted)}"
-    },
-    {
-      "name": "Film Edge",
+      "name": "Section Tile",
       "kind": "custom",
-      "refersTo": "film-edge",
-      "description": "The rebate band: sprockets, file count and engine state.",
-      "html": "<div class=\"ds-edge\"><span class=\"ds-sp\"><i></i><i></i><i></i></span><span>Folder Intelligence · 4 files</span><span class=\"ds-grow\"></span><span>Ready · local and encrypted</span><span class=\"ds-sp\"><i></i><i></i><i></i></span></div>",
-      "css": ":host{--paper:#F4F1EA;--ink:#1B1B1A;--muted:#5E5C57;--hairline:#E0DACC;--rim:#D9D3C4;--hover:#ECE7DB;--lifted:#FCFBF7;--lifted-edge:#E2DCCE;--key-cap:#E6E0D2;--mark:#1B1B1A;--frame-number:#6E6A62;--edge:#141414;--edge-text:#CFCABD;--sprocket:#34332F;--print:#FFFFFF}@media (prefers-color-scheme:dark){:host{--paper:#1C1A17;--ink:#ECE6D8;--muted:#A59F92;--hairline:#312E29;--rim:#3D3933;--hover:#23211D;--lifted:#2B2824;--lifted-edge:#403C36;--key-cap:#2D2A26;--mark:#EE5A62;--frame-number:#8F8A80;--edge:#070606;--edge-text:#B3AC9D;--sprocket:#2F2C28;--print:#F2EEE4}}.ds-edge{display:flex;align-items:center;gap:10px;padding:5px 20px;background:var(--edge);color:var(--edge-text);font-family:ui-monospace,'SF Mono',monospace;font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase}.ds-grow{flex:1}.ds-sp{display:flex;gap:6px}.ds-sp i{width:9px;height:6px;border-radius:1.2px;background:var(--sprocket)}"
+      "refersTo": "section-tile",
+      "description": "SF Symbol in the section tint's gradient; sidebar 22pt, header 40pt.",
+      "html": "<span class=\"ds-tile\"><svg viewBox=\"0 0 24 24\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6\"/><path d=\"M15 15l5 5\"/></svg></span><span class=\"ds-tile ds-tile-lg ds-green\"><svg viewBox=\"0 0 24 24\" width=\"21\" height=\"21\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 13l2.5-7h11L20 13v5H4z\"/><path d=\"M4 13h5l1 2h4l1-2h5\"/><path d=\"M12 3v7M9.5 7.5L12 10l2.5-2.5\"/></svg></span>",
+      "css": ".ds-tile{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:linear-gradient(#5a98f7,#3B82F5);margin-right:10px;vertical-align:middle}.ds-tile-lg{width:40px;height:40px;border-radius:11px}.ds-green{background:linear-gradient(#36b98f,#0FA878)}"
     },
     {
-      "name": "Frame Row",
+      "name": "Page Header",
       "kind": "custom",
-      "refersTo": "frame-row",
-      "description": "A numbered frame; hover washes, the chosen one is a print lifted off the sheet.",
-      "html": "<div class=\"ds-row\" tabindex=\"0\"><span class=\"ds-num\">01A</span><span class=\"ds-print\"><span></span></span><span class=\"ds-txt\"><b>Contratto_Enel.pdf</b><small>~/Documents/Casa/Forniture</small></span><span class=\"ds-facts\">23 Oct 2017<br>289 KB</span></div><div class=\"ds-row ds-sel\" tabindex=\"0\"><span class=\"ds-num\">02A</span><span class=\"ds-print\"><span></span></span><span class=\"ds-txt\"><b>Fattura_marzo.pdf</b><small>~/Documents/Casa/Forniture</small></span><span class=\"ds-facts\">12 Mar<br>140 KB</span></div>",
-      "css": ":host{--paper:#F4F1EA;--ink:#1B1B1A;--muted:#5E5C57;--hairline:#E0DACC;--rim:#D9D3C4;--hover:#ECE7DB;--lifted:#FCFBF7;--lifted-edge:#E2DCCE;--key-cap:#E6E0D2;--mark:#1B1B1A;--frame-number:#6E6A62;--edge:#141414;--edge-text:#CFCABD;--sprocket:#34332F;--print:#FFFFFF}@media (prefers-color-scheme:dark){:host{--paper:#1C1A17;--ink:#ECE6D8;--muted:#A59F92;--hairline:#312E29;--rim:#3D3933;--hover:#23211D;--lifted:#2B2824;--lifted-edge:#403C36;--key-cap:#2D2A26;--mark:#EE5A62;--frame-number:#8F8A80;--edge:#070606;--edge-text:#B3AC9D;--sprocket:#2F2C28;--print:#F2EEE4}}.ds-row{position:relative;display:flex;align-items:center;gap:12px;height:64px;box-sizing:border-box;padding:6px 22px 6px 14px;margin:0 12px;border-radius:10px;background:var(--paper);outline:none}.ds-row{transition:background .14s ease-out,box-shadow .14s ease-out,border-color .14s ease-out;border:1px solid transparent}.ds-row:hover:not(.ds-sel),.ds-row:focus-visible:not(.ds-sel){background:var(--hover)}.ds-sel{background:var(--lifted);border-color:var(--lifted-edge);box-shadow:0 2px 8px rgba(0,0,0,.10)}@media (prefers-reduced-motion:reduce){.ds-row{transition:none}}.ds-num{width:32px;text-align:right;font-family:ui-monospace,'SF Mono',monospace;font-size:11px;font-weight:600;color:var(--frame-number)}.ds-sel .ds-num{color:var(--mark)}.ds-print{width:40px;height:48px;display:flex;align-items:center;justify-content:center}.ds-print span{width:34px;height:44px;background:#ddd;border:2px solid var(--print);box-shadow:0 1px 1.5px rgba(0,0,0,.18)}.ds-txt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0;font-family:-apple-system,system-ui,sans-serif;}.ds-txt b{font-size:14px;font-weight:600;color:var(--ink)}.ds-txt small{font-size:12px;color:var(--muted)}.ds-facts{text-align:right;font-family:ui-monospace,'SF Mono',monospace;font-size:11.5px;color:var(--muted)}"
+      "refersTo": "page-header",
+      "description": "Same anatomy on every section page: tile, 26pt bold title, muted subtitle, divider.",
+      "html": "<div class=\"ds-ph\"><span class=\"ds-ph-tile\"></span><div><div class=\"ds-ph-t\">Put Away</div><div class=\"ds-ph-s\">New files get a proposal of where to put them; nothing moves until you choose.</div></div></div>",
+      "css": ".ds-ph{display:flex;gap:14px;align-items:flex-start;padding:18px 28px 16px;border-bottom:1px solid rgba(0,0,0,.1);background:#fff;font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;}.ds-ph-tile{flex:none;width:40px;height:40px;border-radius:11px;background:linear-gradient(#36b98f,#0FA878)}.ds-ph-t{font-size:26px;font-weight:700;color:rgba(0,0,0,.85)}.ds-ph-s{margin-top:4px;font-size:13px;color:rgba(0,0,0,.5)}"
     },
     {
-      "name": "Loupe",
+      "name": "File Card",
       "kind": "card",
-      "refersTo": "loupe-pane",
-      "description": "400px Quick Look column beside the frames, with caption and Open; a placeholder when nothing is chosen.",
-      "html": "<div class=\"ds-loupe\"><div class=\"ds-view\"><span class=\"ds-page\"></span></div><div class=\"ds-cap\"><span>Contratto_Enel.pdf</span><button>Open</button></div></div><div class=\"ds-loupe ds-empty\"><p>Choose a file with ↓ or a click to preview it here.</p></div>",
-      "css": ":host{--paper:#F4F1EA;--ink:#1B1B1A;--muted:#5E5C57;--hairline:#E0DACC;--rim:#D9D3C4;--hover:#ECE7DB;--lifted:#FCFBF7;--lifted-edge:#E2DCCE;--key-cap:#E6E0D2;--mark:#1B1B1A;--frame-number:#6E6A62;--edge:#141414;--edge-text:#CFCABD;--sprocket:#34332F;--print:#FFFFFF}@media (prefers-color-scheme:dark){:host{--paper:#1C1A17;--ink:#ECE6D8;--muted:#A59F92;--hairline:#312E29;--rim:#3D3933;--hover:#23211D;--lifted:#2B2824;--lifted-edge:#403C36;--key-cap:#2D2A26;--mark:#EE5A62;--frame-number:#8F8A80;--edge:#070606;--edge-text:#B3AC9D;--sprocket:#2F2C28;--print:#F2EEE4}}.ds-loupe{display:flex;flex-direction:column;width:400px;height:240px;background:var(--paper);border-left:1px solid var(--hairline);font-family:-apple-system,system-ui,sans-serif;margin-bottom:12px}.ds-view{flex:1;display:flex;align-items:center;justify-content:center}.ds-page{width:120px;height:160px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18)}.ds-cap{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--hairline);font-size:12px;font-weight:500;color:var(--ink)}.ds-cap span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-cap button{font:inherit;font-size:11px;font-weight:400;padding:2px 8px;border:0;border-radius:5px;background:rgba(0,0,0,.08);color:var(--ink)}.ds-empty{align-items:center;justify-content:center}.ds-empty p{margin:0;padding:32px;text-align:center;font-size:12.5px;color:var(--muted)}"
+      "refersTo": "file-card",
+      "description": "One of the best three files: real preview in a well, name, folder and the deciding fact.",
+      "html": "<div class=\"ds-card\" tabindex=\"0\"><div class=\"ds-well\"><div class=\"ds-doc\"></div></div><div class=\"ds-meta\"><div class=\"ds-name\">Fattura Wind Tre</div><div class=\"ds-sub\"><span>~/Private/CASA/WIND</span><b>45,28 €</b></div></div></div>",
+      "css": ".ds-card{width:240px;background:#fff;border-radius:12px;border:1px solid rgba(0,0,0,.08);box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden;cursor:default;outline:none;font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;}.ds-card:hover{border-color:rgba(0,0,0,.14)}.ds-card:focus-visible{box-shadow:0 0 0 2px #3B82F5,0 2px 12px rgba(0,0,0,.06);border-color:transparent}.ds-well{height:176px;padding:14px;background:rgba(0,0,0,.045);display:flex;justify-content:center}.ds-doc{width:110px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18)}.ds-meta{padding:10px 12px}.ds-name{font-size:13.5px;font-weight:600;color:rgba(0,0,0,.85)}.ds-sub{display:flex;justify-content:space-between;gap:6px;margin-top:3px;font-size:12px;color:rgba(0,0,0,.5)}.ds-sub b{color:rgba(0,0,0,.85);font-variant-numeric:tabular-nums}"
     },
     {
-      "name": "Hint Bar",
-      "kind": "nav",
-      "refersTo": "hint-bar",
-      "description": "The keys that work right now (state-driven), with key-cap chips.",
-      "html": "<div class=\"ds-hints\"><span><kbd>↵</kbd>Open</span><span><kbd>space</kbd>Quick Look</span><span><kbd>⌘1–9</kbd>Open by number</span><span class=\"ds-grow\"></span><span><kbd>esc</kbd>Close</span></div>",
-      "css": ":host{--paper:#F4F1EA;--ink:#1B1B1A;--muted:#5E5C57;--hairline:#E0DACC;--rim:#D9D3C4;--hover:#ECE7DB;--lifted:#FCFBF7;--lifted-edge:#E2DCCE;--key-cap:#E6E0D2;--mark:#1B1B1A;--frame-number:#6E6A62;--edge:#141414;--edge-text:#CFCABD;--sprocket:#34332F;--print:#FFFFFF}@media (prefers-color-scheme:dark){:host{--paper:#1C1A17;--ink:#ECE6D8;--muted:#A59F92;--hairline:#312E29;--rim:#3D3933;--hover:#23211D;--lifted:#2B2824;--lifted-edge:#403C36;--key-cap:#2D2A26;--mark:#EE5A62;--frame-number:#8F8A80;--edge:#070606;--edge-text:#B3AC9D;--sprocket:#2F2C28;--print:#F2EEE4}}.ds-hints{display:flex;gap:18px;padding:9px 20px;border-top:1px solid var(--hairline);background:var(--paper);font-family:-apple-system,system-ui,sans-serif;font-size:11.5px;color:var(--muted)}.ds-grow{flex:1}.ds-hints span{display:flex;align-items:center;gap:6px}.ds-hints kbd{font-family:ui-monospace,'SF Mono',monospace;font-size:10.5px;font-weight:600;color:var(--ink);background:var(--key-cap);padding:1px 5px;border-radius:4px}"
-    },
-    {
-      "name": "Exact Progress",
+      "name": "File List Row",
       "kind": "custom",
-      "refersTo": "progress-bar",
-      "description": "Message, mono count, and a bar exactly as long as the work done.",
-      "html": "<div class=\"ds-prog\"><div class=\"ds-line\"><span>Reading invoices</span><span class=\"ds-count\">120 / 480</span></div><div class=\"ds-track\"><div class=\"ds-fill\" style=\"width:25%\"></div></div></div>",
-      "css": ":host{--paper:#F4F1EA;--ink:#1B1B1A;--muted:#5E5C57;--hairline:#E0DACC;--rim:#D9D3C4;--hover:#ECE7DB;--lifted:#FCFBF7;--lifted-edge:#E2DCCE;--key-cap:#E6E0D2;--mark:#1B1B1A;--frame-number:#6E6A62;--edge:#141414;--edge-text:#CFCABD;--sprocket:#34332F;--print:#FFFFFF}@media (prefers-color-scheme:dark){:host{--paper:#1C1A17;--ink:#ECE6D8;--muted:#A59F92;--hairline:#312E29;--rim:#3D3933;--hover:#23211D;--lifted:#2B2824;--lifted-edge:#403C36;--key-cap:#2D2A26;--mark:#EE5A62;--frame-number:#8F8A80;--edge:#070606;--edge-text:#B3AC9D;--sprocket:#2F2C28;--print:#F2EEE4}}.ds-prog{padding:14px 20px 10px;background:var(--paper);font-family:-apple-system,system-ui,sans-serif;}.ds-line{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}.ds-count{font-family:ui-monospace,'SF Mono',monospace;font-size:11.5px}.ds-track{height:3px;border-radius:2px;background:var(--hairline)}.ds-fill{height:3px;border-radius:2px;background:var(--ink);transition:width .2s ease-out}"
+      "refersTo": "file-list-row",
+      "description": "The quiet list under the cards: mini thumbnail, name, folder, fact.",
+      "html": "<div class=\"ds-row\" tabindex=\"0\"><span class=\"ds-mini\"></span><span class=\"ds-rn\">CDI_fattura_3.pdf</span><span class=\"ds-rf\">~/Documents/Private/Salute</span><b class=\"ds-rv\">51,00 €</b></div>",
+      "css": ".ds-row{display:flex;align-items:center;gap:12px;padding:5px 8px;border-radius:8px;width:520px;outline:none;font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;}.ds-row:hover{background:rgba(0,0,0,.05)}.ds-row:focus-visible{background:rgba(59,130,245,.10)}.ds-mini{width:28px;height:34px;background:#fff;box-shadow:0 1px 1.5px rgba(0,0,0,.18)}.ds-rn{font-size:13.5px;color:rgba(0,0,0,.85)}.ds-rf{font-size:12.5px;color:rgba(0,0,0,.5);flex:1}.ds-rv{font-size:13px;font-weight:600;color:rgba(0,0,0,.85);font-variant-numeric:tabular-nums}"
     },
     {
-      "name": "Confirm Buttons",
+      "name": "Ask Field",
+      "kind": "input",
+      "refersTo": "ask-field",
+      "description": "Capsule field floating over an answer, circular send button in the accent.",
+      "html": "<label class=\"ds-ask\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"rgba(0,0,0,.5)\" stroke-width=\"2.4\" stroke-linecap=\"round\"><circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.5 15.5l5 5\"/></svg><input placeholder=\"Ask something else…\"><button aria-label=\"Ask\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19V5M6 11l6-6 6 6\"/></svg></button></label>",
+      "css": ".ds-ask{display:flex;align-items:center;gap:10px;width:460px;height:46px;padding:0 8px 0 16px;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:999px;box-shadow:0 4px 24px rgba(0,0,0,.08);font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;}.ds-ask:focus-within{border-color:rgba(59,130,245,.6)}.ds-ask input{flex:1;border:0;outline:0;font-size:14.5px;background:transparent;color:rgba(0,0,0,.85)}.ds-ask button{width:28px;height:28px;border:0;border-radius:50%;background:#3B82F5;display:flex;align-items:center;justify-content:center;cursor:pointer}.ds-ask button:hover{filter:brightness(1.08)}.ds-ask button:focus-visible{outline:2px solid rgba(59,130,245,.5);outline-offset:2px}"
+    },
+    {
+      "name": "Prominent Button",
       "kind": "button",
-      "refersTo": "confirm",
-      "description": "Native bordered buttons; the ink-tinted prominent one is what return does (No when files change).",
-      "html": "<div class=\"ds-confirm\"><b>Rename 12 files?</b><span class=\"ds-grow\"></span><button class=\"ds-btn ds-destructive\">Yes</button><button class=\"ds-btn ds-prominent\">No</button></div>",
-      "css": ":host{--paper:#F4F1EA;--ink:#1B1B1A;--muted:#5E5C57;--hairline:#E0DACC;--rim:#D9D3C4;--hover:#ECE7DB;--lifted:#FCFBF7;--lifted-edge:#E2DCCE;--key-cap:#E6E0D2;--mark:#1B1B1A;--frame-number:#6E6A62;--edge:#141414;--edge-text:#CFCABD;--sprocket:#34332F;--print:#FFFFFF}@media (prefers-color-scheme:dark){:host{--paper:#1C1A17;--ink:#ECE6D8;--muted:#A59F92;--hairline:#312E29;--rim:#3D3933;--hover:#23211D;--lifted:#2B2824;--lifted-edge:#403C36;--key-cap:#2D2A26;--mark:#EE5A62;--frame-number:#8F8A80;--edge:#070606;--edge-text:#B3AC9D;--sprocket:#2F2C28;--print:#F2EEE4}}.ds-confirm{display:flex;align-items:center;gap:10px;padding:10px 20px;background:var(--paper);font-family:-apple-system,system-ui,sans-serif;}.ds-confirm b{font-size:14px;color:var(--ink)}.ds-grow{flex:1}.ds-btn{font:inherit;font-size:13px;padding:5px 14px;border-radius:7px;border:0;background:rgba(0,0,0,.07);color:var(--ink);cursor:pointer}.ds-btn:hover{background:rgba(0,0,0,.11)}.ds-btn:focus-visible{outline:3px solid rgba(0,122,255,.5)}.ds-destructive{color:#FF3B30}.ds-prominent{background:var(--ink);color:var(--paper)}.ds-prominent:hover{background:#000}"
+      "refersTo": "button-prominent",
+      "description": "Native borderedProminent in the page tint; the default action.",
+      "html": "<button class=\"ds-btn\">Move Here</button> <button class=\"ds-btn ds-btn-2\">Not Now</button>",
+      "css": ".ds-btn{font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;font-size:13px;font-weight:500;padding:5px 14px;border-radius:6px;border:0;background:#0FA878;color:#fff;box-shadow:0 0.5px 1px rgba(0,0,0,.2);cursor:default}.ds-btn:active{filter:brightness(.92)}.ds-btn:focus-visible{outline:3px solid rgba(15,168,120,.45);outline-offset:1px}.ds-btn-2{background:rgba(0,0,0,.06);color:rgba(0,0,0,.85)}"
     },
     {
-      "name": "Suggestion",
-      "kind": "chip",
-      "refersTo": "suggestion-row",
-      "description": "An example question on the empty sheet, aligned to the frame-number column.",
-      "html": "<button class=\"ds-sug\"><span class=\"ds-arrow\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 1.5v4.5h8M7.5 3.5 10 6 7.5 8.5\"/></svg></span>invoices from this year</button>",
-      "css": ":host{--paper:#F4F1EA;--ink:#1B1B1A;--muted:#5E5C57;--hairline:#E0DACC;--rim:#D9D3C4;--hover:#ECE7DB;--lifted:#FCFBF7;--lifted-edge:#E2DCCE;--key-cap:#E6E0D2;--mark:#1B1B1A;--frame-number:#6E6A62;--edge:#141414;--edge-text:#CFCABD;--sprocket:#34332F;--print:#FFFFFF}@media (prefers-color-scheme:dark){:host{--paper:#1C1A17;--ink:#ECE6D8;--muted:#A59F92;--hairline:#312E29;--rim:#3D3933;--hover:#23211D;--lifted:#2B2824;--lifted-edge:#403C36;--key-cap:#2D2A26;--mark:#EE5A62;--frame-number:#8F8A80;--edge:#070606;--edge-text:#B3AC9D;--sprocket:#2F2C28;--print:#F2EEE4}}.ds-sug{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border:0;border-radius:9px;background:var(--paper);font-family:-apple-system,system-ui,sans-serif;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}.ds-sug:hover,.ds-sug:focus-visible{background:var(--hover);outline:none}.ds-arrow{width:32px;text-align:right;font-weight:600;font-size:12px;color:var(--frame-number)}"
+      "name": "Answer Prose",
+      "kind": "custom",
+      "refersTo": "prose",
+      "description": "The AI's answer as 17pt prose; facts highlighted in the page tint.",
+      "html": "<p class=\"ds-prose\"><mark>100 file</mark> per «fattura»; la più recente è di <mark>3 mar 2024</mark> per <mark>45,28 €</mark>.</p>",
+      "css": ".ds-prose{font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;font-size:17px;line-height:1.5;max-width:640px;color:rgba(0,0,0,.85)}.ds-prose mark{background:rgba(59,130,245,.14);color:inherit;font-weight:600;padding:0 1px}"
+    },
+    {
+      "name": "Sidebar Row",
+      "kind": "nav",
+      "refersTo": "section-tile",
+      "description": "System sidebar row: 22pt tile, label, count badge.",
+      "html": "<nav class=\"ds-side\"><a class=\"on\"><i style=\"background:#3B82F5\"></i>Search</a><a><i style=\"background:#0FA878\"></i>Put Away<em>3</em></a><a><i style=\"background:#8C5CF5\"></i>Tidy Up</a></nav>",
+      "css": ".ds-side{width:232px;padding:10px;background:#e8e8e8;font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;font-size:13px}.ds-side a{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:6px;color:rgba(0,0,0,.85)}.ds-side a:hover{background:rgba(0,0,0,.04)}.ds-side a.on{background:rgba(0,0,0,.1);font-weight:600}.ds-side i{width:22px;height:22px;border-radius:6px}.ds-side em{margin-left:auto;font-style:normal;color:rgba(0,0,0,.5)}"
     }
   ],
   "narrative": {
-    "northStar": "Provino a contatto",
-    "overview": "Every search is a contact sheet. The floating panel is a sheet of photographic paper; the results are numbered frames with real prints of the files; a thin film-rebate band carries the count and the engine's state; the file ↵ will open is a print lifted off the sheet, and beside the frames a loupe shows it through Quick Look. It replaces the grey list with a blue highlight bar.\n\nThe world is narrow on purpose. It owns the search panel only: paper ground, ink type, the edge band, the frame numbers, the lifted print and the loupe. Everything else (buttons, menus, the Settings form, the menu bar menu) is stock macOS, so the app behaves like Spotlight and Finder. Density is that of a launcher: a 728px sheet that becomes 1128px while there are files, 64px frames, no chrome beyond a hairline. In the dark the sheet is a darkroom, and red appears only as the safelight on the chosen number and the caret.",
+    "northStar": "The Answer Is a Document",
+    "overview": "Folder Intelligence looks like a Mac app made by Apple's own hand, then gives every section a page. One window, a translucent system sidebar on the left, and on the right a page with the same anatomy in every section: the section's colour tile, a large bold title, one line of what the page is for, a hairline, then the work. Search goes furthest: the question becomes the page title, the AI's lines are set as readable prose with the facts lifted out in the section's tint, the three best files become large preview cards, and the rest fall into a quiet list.\n\nEverything that can be the system's is the system's: SF Pro, SF Symbols, semantic label and background colours that follow light and dark, native bordered and prominent buttons, Quick Look for previews. The app's own voice is narrow and specific: seven section tints, the rounded colour tile, the 12pt card with its hairline edge and soft shadow, the floating capsule ask field, and the tinted fact highlight in prose. The retired contact-sheet world (film edges, paper, frame numbers as decoration) is gone; the build refuses themed costume.\n\nDensity is calm, not sparse: a centred reading column capped near 860pt, generous header padding, list rows tight enough to scan a hundred files.",
     "keyCharacteristics": [
-      "Warm paper and ink in both appearances; the dark sheet is a warm darkroom, never cool system greys.",
-      "Selection is physical: the chosen row is lighter paper with a 1px edge and a soft shadow.",
-      "One mark colour (`mark`): ink in light, safelight red in dark, only on the chosen number and the caret.",
-      "Monospaced frame numbers (01A, 02A…) that are functional: ⌘1–⌘9 open that file. Copy says \"files\", never \"frames\".",
-      "Real system thumbnails printed on white with a 2px border; a Quick Look loupe for the chosen one.",
-      "Native controls everywhere outside the sheet."
+      "Native first: system sidebar, semantic colours, SF Pro and SF Symbols, standard control styles.",
+      "One tint per section, carried by its tile and used as the accent inside its page.",
+      "Same page anatomy in every section (tile, title, subtitle, divider, work).",
+      "Answers read as prose; facts (amounts, dates, counts) highlighted in tint.",
+      "Files are shown as their real previews, never as generic icons."
     ],
     "rules": [
       {
-        "name": "The Safelight Rule",
-        "body": "`mark` touches exactly two things: the chosen file's number and the caret. In light it is ink; in the dark it is the safelight red. It never fills a surface, tints a button or marks status.",
+        "name": "The One Tint Per Page Rule",
+        "body": "A page uses only its own section's tint. Another section's colour appears only on that section's tile (sidebar, crumbs).",
         "section": "colors"
       },
       {
-        "name": "The Darkroom Rule",
-        "body": "Dark mode is a darkroom: warm near-black paper (`paper-dark`), the film band blacker still (`edge-dark`), never the system's cool grey materials.",
+        "name": "The System Owns Neutrals Rule",
+        "body": "Neutrals are NSColor semantics or `primary` at a stated opacity, never fixed greys, so light and dark come for free.",
         "section": "colors"
       },
       {
-        "name": "The Film Prints in Mono Rule",
-        "body": "Anything the film or the engine stamps (numbers, counts, sizes, dates, keys) is SF Mono; anything a person wrote or reads as prose is SF Pro.",
+        "name": "The Tinted Fact Rule",
+        "body": "Inside answer prose, amounts, dates and counts get the page tint at 14% behind them and semibold weight; nothing else in the prose is coloured.",
+        "section": "colors"
+      },
+      {
+        "name": "The Title Carries the Page Rule",
+        "body": "Each page has exactly one bold title at 26px or above; nothing else on the page goes above 18px except answer prose at 17px.",
         "section": "typography"
       },
       {
-        "name": "The Uppercase Lives on the Edge Rule",
-        "body": "Tracked uppercase exists only inside the film band, where it imitates rebate printing. Nowhere else in the panel.",
-        "section": "typography"
-      },
-      {
-        "name": "The Steady Sheet Rule",
-        "body": "While there are files the loupe column is always present, with a placeholder when nothing is chosen, so the sheet never changes shape on ↓ or a click.",
-        "section": "layout"
-      },
-      {
-        "name": "The Name Once Rule",
-        "body": "A row says its name once, its folder once, and date and size only as decision aids. A content hint is shown only when no other row in the list carries the same hint.",
-        "section": "layout"
-      },
-      {
-        "name": "The Lifted Print Rule",
-        "body": "Exactly one row is lifted at a time: the file ↵ will open. Lifting is lighter paper (`lifted`), a 1px `lifted-edge` stroke and the soft row shadow, eased in over 0.14s (instant under Reduce Motion). Never a coloured fill or a system accent bar.",
+        "name": "The Soft Lift Rule",
+        "body": "A shadow is always blurred and offset downward; there are no hard offset shadows and no glows.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** show the selection as the lifted print: `lifted` fill, 1px `lifted-edge`, soft shadow.",
-      "**Do** keep `mark` for the chosen number and the caret only.",
-      "**Do** keep the loupe column present while there are files, so nothing jumps on selection.",
-      "**Do** set every stamped value (frame numbers, sizes, dates, counts, keys) in SF Mono.",
-      "**Do** make the film band carry real status (count, engine state) and keep it a single thin strip.",
-      "**Do** use exact progress: a bar only when the total is known, exactly as long as the work done.",
-      "**Do** say \"file\" and \"files\" in copy; frame numbers stay as the visual index.",
-      "**Do** use native controls, menus and forms outside the panel.",
-      "**Do** respect Reduce Motion: the lift and the sheet width change are instant."
+      "Do build every section on the shared page anatomy: 40pt tile, 26pt bold title, 13pt muted subtitle, divider, work.",
+      "Do take colours from NSColor semantics or `primary` at a stated opacity; only the seven section tints are fixed values.",
+      "Do apply the page's section tint with `.tint(section.tint)` at the page root so native controls inherit it.",
+      "Do show files as their real previews (thumbnail or Quick Look), with the deciding fact (amount or date) in ink semibold monospaced digits.",
+      "Do use 12pt continuous corners, a 1pt card edge and the card-rest shadow for any card that holds a file.",
+      "Do keep a reading column (max 860pt page, max 640pt prose) on document-like pages."
     ],
     "donts": [
-      "**Don't** use a coloured highlight bar (blue or otherwise) for the selection.",
-      "**Don't** use red beyond dark `mark` and the native destructive role; never tint buttons red.",
-      "**Don't** repeat a fact in a row (name, folder, hint) or show a hint every row shares.",
-      "**Don't** add indeterminate progress bars or decorative film elements (extra bands, perforations, grain) that carry no information.",
-      "**Don't** use cool system greys for the dark panel."
+      "Don't dress the app in a theme: no film edges, sprockets, paper textures or contact-sheet framing.",
+      "Don't use another section's tint inside a page, or a second accent alongside the page tint.",
+      "Don't use hard offset shadows or glows; shadows are soft and downward only.",
+      "Don't show a file as a generic document icon when a preview can be drawn.",
+      "Don't replace native buttons, sidebar or Quick Look with custom-drawn equivalents."
     ]
   }
 }

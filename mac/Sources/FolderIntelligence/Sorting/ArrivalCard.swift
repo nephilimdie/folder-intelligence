@@ -73,7 +73,6 @@ struct ArrivalCard: View {
                     Spacer(minLength: 8)
                     Button(String(localized: "Move Here")) { store.move(arrival, to: best.url) }
                         .buttonStyle(.borderedProminent)
-                        .tint(Palette.ink)
                 }
                 if !best.reason.isEmpty {
                     Text(best.reason)
@@ -101,7 +100,7 @@ struct ArrivalCard: View {
             note(String(localized: "No folder with similar files yet."))
         }
         Button(String(localized: "Another Folder…")) { store.chooseFolder(for: arrival) }
-            .buttonStyle(.link)
+            .buttonStyle(TintLink())
             .font(.system(size: 12.5))
     }
 
@@ -116,7 +115,7 @@ struct ArrivalCard: View {
             Button(String(localized: "Show")) { NSWorkspace.shared.activateFileViewerSelecting([destination]) }
             if undoable { Button(String(localized: "Undo")) { store.undo(arrival) } }
         }
-        .buttonStyle(.link)
+        .buttonStyle(TintLink())
         .font(.system(size: 12.5))
     }
 
