@@ -20,10 +20,14 @@ class RefineResultsCommand(Command):
     _START = re.compile(rf"^(?:(?:{vocab.alt('refine.and')})\s+)?(?:{vocab.alt('refine.start')})")
 
     def match(self, req: Request):
+        from ..search_followup import AMOUNT_ORDERS, modifiers
+
         norm = req.norm.strip(" ?!.")
         if req.has(*vocab.words("refine.not_mine")):
             return None
-        return {"text": req.text, "path": None} if self._START.search(norm) else None
+        if self._START.search(norm) or set(modifiers(norm)) & AMOUNT_ORDERS:   # "qual è la più cara?"
+            return {"text": req.text, "path": None}
+        return None
 
     async def run(self, ctx, intent: Intent) -> str:
         rs = ctx.last_results

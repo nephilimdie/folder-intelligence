@@ -136,7 +136,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         defaults.set(true, forKey: "launchedBefore")
         DispatchQueue.main.async {
             self.main.show(.search)
-            if let query { self.store.ask(query) }
+            // "fatture >> solo del 2019": a search and its refinements, asked one after the other
+            let questions = (query ?? "").components(separatedBy: ">>").map { $0.trimmingCharacters(in: .whitespaces) }
+            if let first = questions.first, !first.isEmpty {
+                self.store.ask(first)
+                questions.dropFirst().forEach { self.store.ask($0, refine: true) }
+            }
         }
     }
 

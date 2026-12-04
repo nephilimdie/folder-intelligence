@@ -255,6 +255,14 @@ class Assistant:
             child.status = status
         return child
 
+    def session(self) -> "Assistant":
+        """Una conversazione a sé (una ricerca dell'app): ultima ricerca e domande proprie, così le
+        richieste di seguito si riferiscono a lei; indice, AI e memoria restano condivisi."""
+        child = self.fork()
+        child.history = []
+        child.shared = {"last_results": None, "result_sets": []}
+        return child
+
     # --------------------------------------------------------------- dispatch
     async def handle(self, text: str) -> CommandResult:
         """Interpreta ed esegue una frase: il router (AI + regole) produce un piano di 1-4

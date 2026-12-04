@@ -291,3 +291,14 @@
 /* Smart table of results */
 "All the files" = "Tutti i file";
 "Sort by %@" = "Ordina per %@";
+
+/* Search threads */
+"Refine this search, or ask about these files…" = "Raffina la ricerca, o chiedi qualcosa su questi file…";
+"Then: %@" = "Poi: %@";
+"Searches" = "Ricerche";
+"New search" = "Nuova ricerca";
+"Forget This Search" = "Dimentica questa ricerca";
+"Earlier" = "Precedenti";
+"Your searches will gather here; they keep working while you start another one." = "Qui si raccolgono le tue ricerche; continuano a lavorare mentre ne inizi un'altra.";
+"Working…" = "Ci sto lavorando…";
+"%lld refinements" = "%lld raffinamenti";

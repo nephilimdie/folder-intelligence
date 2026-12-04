@@ -672,6 +672,21 @@ recall:
   - ricordi
   - cosa abbiamo fatto
 refine:
+  expensive:
+  - più car\w*
+  - piu car\w*
+  - più costos\w*
+  - piu costos\w*
+  - importo (?:più |piu )?(?:alto|maggiore)
+  - spesa (?:più |piu )?(?:alta|maggiore)
+  - la più alta
+  - il più alto
+  cheap:
+  - più economic\w*
+  - piu economic\w*
+  - meno car\w*
+  - meno costos\w*
+  - importo (?:più |piu )?(?:basso|minore)
   above:
   - sopra
   - oltre
@@ -1105,4 +1120,5 @@ versions:
   - versioni
   - stesso nome
 result_table:
+  tax: [cud, "certificazione unica", f24, "730", "modello redditi", "dichiarazione dei redditi", "unico", isee]
   money: [fattur, bollett, scontrin, ricevut, "busta paga", "buste paga", cedolin, "estratto conto", "estratti conto", spese, pagament, importi]

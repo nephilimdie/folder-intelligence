@@ -15,6 +15,8 @@ class DocumentKind(str, Enum):
     TICKET = "ticket"
     ID_DOCUMENT = "id_document"
     LETTER = "letter"
+    TAX_DOCUMENT = "tax_document"    # CUD, F24, 730, dichiarazione dei redditi
+    CERTIFICATE = "certificate"      # certificati, attestati, diplomi
     OTHER = "other"
 
     @classmethod

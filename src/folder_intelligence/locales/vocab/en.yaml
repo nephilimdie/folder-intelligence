@@ -553,6 +553,15 @@ recall:
   - memory
   - what did we do
 refine:
+  expensive:
+  - most expensive
+  - priciest
+  - highest (?:amount|total|bill|invoice)
+  - biggest (?:amount|total|bill|invoice)
+  cheap:
+  - cheapest
+  - least expensive
+  - lowest (?:amount|total|bill|invoice)
   above:
   - above
   - over
@@ -882,4 +891,5 @@ versions:
   - versions
   - same name
 result_table:
+  tax: ["tax return", "w-2", "p60", "tax certificate"]
   money: [invoice, bill, receipt, payslip, "pay slip", "bank statement", expense, payment, amount]

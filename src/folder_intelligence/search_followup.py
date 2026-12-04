@@ -12,6 +12,9 @@ from . import vocab
 
 RECENT = re.compile(rf"\b({vocab.alt('refine.recent')})\b")
 OLD = re.compile(rf"\b({vocab.alt('refine.old')})\b")
+EXPENSIVE = re.compile(rf"({vocab.alt('refine.expensive')})")
+CHEAP = re.compile(rf"({vocab.alt('refine.cheap')})")
+AMOUNT_ORDERS = {"expensive", "cheap"}
 
 
 def modifiers(text: str) -> list[str]:
@@ -21,4 +24,8 @@ def modifiers(text: str) -> list[str]:
         found.append("recent")
     if OLD.search(text):
         found.append("old")
+    if EXPENSIVE.search(text):
+        found.append("expensive")
+    if CHEAP.search(text):
+        found.append("cheap")
     return found

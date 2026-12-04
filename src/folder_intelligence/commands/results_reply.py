@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from .. import results
-from ..i18n import _
+from ..i18n import N_, _
 from .base import CommandResult
 
 
@@ -32,7 +32,13 @@ def follow_up_reply(rs: results.ResultSet, text: str) -> CommandResult:
     rs.refine(text)
     visible = rs.visible()
     head = _("results_reply.still_search", query=rs.query, filters=rs.filters.describe() or "—")
-    if visible and "recent" in modifiers(text.lower()):
+    wanted = modifiers(text.lower())
+    if visible and visible[0].amount is not None and set(wanted) & {"expensive", "cheap"}:
+        top = visible[0]
+        key = N_("results_reply.highest") if "expensive" in wanted else N_("results_reply.lowest")
+        head += " " + _(key, title=top.title or top.name, amount=f"{top.amount:,.2f} €".replace(",", "X")
+                        .replace(".", ",").replace("X", "."))
+    if visible and "recent" in wanted:
         newest = visible[0]
         head += " " + _("results_reply.most_recent", title=newest.title,
                         date=newest.when.strftime("%d/%m/%Y"))

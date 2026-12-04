@@ -19,4 +19,5 @@ TYPE_GROUPS = {
     "email": {".eml", ".emlx", ".msg"},
 }
 TYPE_WORDS = vocab.groups("refine.types")   # tipo di file → parole che lo nominano, in ogni lingua
-SORT_LABELS = {"relevance": N_("constants.relevance"), "date": N_("common.date"), "name": N_("common.name"), "size": N_("constants.size")}
+SORT_LABELS = {"relevance": N_("constants.relevance"), "date": N_("common.date"), "name": N_("common.name"), "size": N_("constants.size"),
+               "amount": N_("constants.amount_high"), "amount_asc": N_("constants.amount_low")}

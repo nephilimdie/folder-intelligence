@@ -50,3 +50,11 @@ def test_asking_for_invoices_gives_the_amount_table_even_with_other_files():
     hits = [Hit(path=p, title="", score=1, amount=12.0 if p.endswith("f.pdf") else None) for p in docs]
     assert ResultTable.of(hits, FakeIndex(docs), "le fatture di marzo")["layout"] == "money"
     assert ResultTable.of(hits, FakeIndex(docs), "appunti")["layout"] == "documents"
+
+
+def test_a_cud_read_as_an_identity_document_is_a_tax_document():
+    docs = {"/d/CUD_2022.pdf": {"name": "CUD_2022.pdf", "description": "Certificazione di lavoro per Stefano",
+                                "metadata": {"fields": {"kind": "id_document", "issuer": "NEXTIP SRL"}}}}
+    hits = [Hit(path=p, title="", score=1) for p in docs]
+    table = ResultTable.of(hits, FakeIndex(docs))
+    assert table["rows"][0]["cells"]["kind"] in ("Documento fiscale", "Tax document")

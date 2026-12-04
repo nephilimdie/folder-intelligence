@@ -9,8 +9,10 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
-MONEY_KINDS = {"invoice", "bill", "receipt", "payslip", "bank_statement"}
-PAPER_KINDS = {"contract", "letter", "id_document", "ticket"}
+MONEY_KINDS = {"invoice", "bill", "receipt", "payslip", "bank_statement", "tax_document"}
+PAPER_KINDS = {"contract", "letter", "id_document", "ticket", "certificate"}
+# letti prima che esistesse il tipo "documento fiscale": un CUD non è un documento d'identità
+UNSURE_KINDS = {"", "other", "id_document", "certificate"}
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".heic", ".heif", ".gif", ".webp", ".tif", ".tiff", ".dng", ".raw"}
 MEDIA_EXT = {".mp3", ".m4a", ".wav", ".aac", ".flac", ".ogg", ".opus", ".mp4", ".mov", ".m4v", ".mkv", ".avi"}
 
@@ -48,6 +50,9 @@ class FileFacts:
         doc = doc or {}
         meta = doc.get("metadata") or {}
         kind = str((meta.get("fields") or {}).get("kind") or meta.get("doc_type") or "").lower()
+        if kind in UNSURE_KINDS and _is_tax(" ".join(str(doc.get(k) or "") for k in ("name", "title", "description"))
+                                            + " " + Path(path).name):
+            kind = "tax_document"
         return cls(path, str(doc.get("category") or ""), "" if kind == "other" else kind, meta)
 
     @property
@@ -86,3 +91,12 @@ def choose(facts: list[FileFacts], amounts: int, query: str = "") -> TableLayout
         votes[TableLayout.MONEY] += amounts
     layout, count = votes.most_common(1)[0] if votes else (TableLayout.DOCUMENTS, 0)
     return layout if count >= half else TableLayout.DOCUMENTS
+
+
+def _is_tax(text: str) -> bool:
+    import re
+
+    from .. import vocab
+
+    words = "|".join(re.escape(w) for w in vocab.words("result_table.tax"))
+    return bool(words) and re.search(rf"(?<![a-z0-9])({words})(?![a-z0-9])", text.lower()) is not None

@@ -334,6 +334,8 @@ confirm:
   text: '{kind} su {root}: {summary}'
   there_no_operation_waiting_confirmation: Non c'è nessuna operazione in attesa di conferma.
 constants:
+  amount_high: importo (dal più alto)
+  amount_low: importo (dal più basso)
   relevance: pertinenza
   size: dimensione
 crypto:
@@ -507,6 +509,8 @@ kind_labels:
   letter: Lettera
   payslip: Busta paga
   receipt: Scontrino
+  tax_document: Documento fiscale
+  certificate: Certificato
   ticket: Biglietto
 largest:
   icloud_only_not_downloaded_mac: ⛅ = solo su iCloud (non scaricato su questo Mac)
@@ -653,6 +657,8 @@ results_refine:
   files: '🔎 «{query}»: {n} file ({filters}).'
   filtersre_sorts_results_last_search: Filtra o riordina i risultati dell'ultima ricerca (tipo, data, cartella, ordine)
 results_reply:
+  highest: "La più alta è {title}: {amount}."
+  lowest: "La più bassa è {title}: {amount}."
   if_have_newer_one_may_folder: 'Se ne hai uno più nuovo forse è in una cartella non ancora indicizzata (es. la libreria di Foto o iCloud Drive): dimmi dove e lo cerco lì.'
   look_something_else_new_search: 'Per cercare altro: ''nuova ricerca''.'
   most_recent: 'Il più recente: «{title}», del {date}.'

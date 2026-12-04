@@ -10,6 +10,7 @@ LABELS = {
     DocumentKind.BANK_STATEMENT: N_("kind_labels.bank_statement"), DocumentKind.PAYSLIP: N_("kind_labels.payslip"),
     DocumentKind.CONTRACT: N_("kind_labels.contract"), DocumentKind.TICKET: N_("kind_labels.ticket"),
     DocumentKind.ID_DOCUMENT: N_("kind_labels.id_document"), DocumentKind.LETTER: N_("kind_labels.letter"),
+    DocumentKind.TAX_DOCUMENT: N_("kind_labels.tax_document"), DocumentKind.CERTIFICATE: N_("kind_labels.certificate"),
 }
 
 

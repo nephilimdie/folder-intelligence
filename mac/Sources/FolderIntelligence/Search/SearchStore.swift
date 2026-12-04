@@ -10,7 +10,11 @@ final class SearchStore: ObservableObject {
     @Published var selection: Int?
     @Published private(set) var quickHits: [FileHit] = []
     @Published private(set) var searching = false
-    @Published private(set) var turn: Turn?
+    /// The searches of this session, newest first, each with its refinements (see SearchStore+Threads).
+    @Published var threads: [SearchThread] = []
+    @Published var currentThread: String?
+    /// Earlier searches the engine remembers (encrypted), to resume.
+    @Published var pastThreads: [ThreadSummary] = []
     @Published private(set) var status: EngineClient.Status = .starting
     @Published private(set) var jobs: [EngineJob] = []
     @Published private(set) var idlePhase = ""
@@ -22,9 +26,7 @@ final class SearchStore: ObservableObject {
     @Published private(set) var focusRequest = 0
     @Published private(set) var chatModel = ""
     @Published private(set) var modelChoices: [String] = []
-    /// The questions asked in this session, newest first (in memory only: nothing about your files is
-    /// written unencrypted).
-    @Published private(set) var recent: [String] = []
+
 
     /// A request finished (job, seconds it took): the app may notify when the panel is closed.
     var onJobFinished: (EngineJob, Double) -> Void = { _, _ in }
@@ -120,29 +122,46 @@ final class SearchStore: ObservableObject {
         selection = min(max(next, 0), hits.count - 1)
     }
 
-    func ask(_ text: String? = nil) {
+    /// A new search, or (refine) a question that refines the search on screen.
+    func ask(_ text: String? = nil, refine: Bool = false) {
         let question = (text ?? query).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !question.isEmpty else { return }
-        recent = Array(([question] + recent.filter { $0 != question }).prefix(8))
         let fresh = Turn(question: question)
-        turn = fresh
+        if refine, let id = currentThread, let at = threads.firstIndex(where: { $0.id == id }) {
+            if threads[at].isWorking {   // the search is still answering: this question waits its turn
+                threads[at].pending.append(question)
+                return
+            }
+            threads[at].turns.append(fresh)
+        } else {
+            let thread = SearchThread(id: UUID().uuidString, turns: [fresh])
+            threads.insert(thread, at: 0)
+            currentThread = thread.id
+        }
         if query != question { query = question }
         quickWork?.cancel()
         selection = nil
+        start(fresh)
+    }
+
+    /// Sends a question now, or shows why it waits (the engine is starting or busy).
+    func start(_ asked: Turn) {
         if isReady {
-            send(fresh)
+            send(asked)
         } else {
-            turn?.progress = EngineJob.Progress(phase: nil, done: nil, total: nil, fraction: nil, message: statusText)
+            update(asked.id) { $0.progress = EngineJob.Progress(phase: nil, done: nil, total: nil, fraction: nil,
+                                                                message: self.statusText) }
         }
     }
 
-    /// The question leaves for the engine; asked while it was starting or waiting, it leaves when ready.
+    /// The question leaves for the engine with its search's id: the engine answers in that search's session.
     private func send(_ asked: Turn) {
-        engine.request("ask", ["text": asked.question]) { [weak self] result in
-            guard let self, self.turn?.id == asked.id else { return }
+        let thread = threads.first { $0.turns.contains { $0.id == asked.id } }?.id ?? ""
+        engine.request("ask", ["text": asked.question, "thread": thread]) { [weak self] result in
+            guard let self else { return }
             switch result {
-            case .success(let reply): self.turn?.jobId = reply["job"] as? String
-            case .failure(let error): self.fail(error.message)
+            case .success(let reply): self.update(asked.id) { $0.jobId = reply["job"] as? String }
+            case .failure(let error): self.update(asked.id) { $0.done = true; $0.error = error.message }
             }
         }
     }
@@ -150,13 +169,12 @@ final class SearchStore: ObservableObject {
     /// Yes / no to the question shown with the answer: the engine continues on the same session.
     func answer(_ yes: Bool) {
         guard let jobId = turn?.jobId, let current = turn?.id else { return }
-        turn?.done = false
-        turn?.progress = nil
+        update(current) { $0.done = false; $0.progress = nil }
         engine.request("answer", ["job": jobId, "yes": yes]) { [weak self] result in
-            guard let self, self.turn?.id == current else { return }
+            guard let self else { return }
             switch result {
-            case .success(let reply): self.turn?.jobId = reply["job"] as? String
-            case .failure(let error): self.fail(error.message)
+            case .success(let reply): self.update(current) { $0.jobId = reply["job"] as? String }
+            case .failure(let error): self.fail(current, error.message)
             }
         }
     }
@@ -195,16 +213,13 @@ final class SearchStore: ObservableObject {
             idleReason = (body["idle"] as? [String: Any])?["reason"] as? String ?? ""
             let work = JSONBridge.decode(BackgroundWork.self, from: body["background"])
             if work != background { background = work }
-            if let id = turn?.jobId, turn?.done == false, let live = jobs.first(where: { $0.id == id }) {
-                turn?.progress = live.progress
-            }
+            followProgress()
         case "job_done":
             guard let job = JSONBridge.decode(EngineJob.self, from: body["job"]) else { return }
-            if turn?.jobId == job.id {
-                turn?.job = job
-                turn?.done = true
-                turn?.progress = nil
-                if showsTurn && !(job.results?.items.isEmpty ?? true) { selection = 0 }
+            if let asked = turn(ofJob: job.id) {
+                update(asked.id) { $0.job = job; $0.done = true; $0.progress = nil }
+                if asked.id == turn?.id && showsTurn && !(job.results?.items.isEmpty ?? true) { selection = 0 }
+                threadFinished(job.id)
             }
             onJobFinished(job, job.elapsedS ?? 0)
             jobDoneListeners.forEach { $0(job) }
@@ -218,24 +233,25 @@ final class SearchStore: ObservableObject {
     private func statusChanged(_ status: EngineClient.Status) {
         self.status = status
         if status == .ready && !query.isEmpty { queryChanged() }   // text typed while it was starting
-        guard let turn, !turn.done else { return }
-        if turn.jobId == nil {   // asked before the engine was ready: it goes now, or keeps waiting
-            if status == .ready {
-                send(turn)
-            } else if case .failed = status {
-                fail(statusText)
-            } else {
-                self.turn?.progress = EngineJob.Progress(phase: nil, done: nil, total: nil, fraction: nil,
-                                                         message: statusText)
+        if status == .ready { loadPastThreads() }
+        for waiting in threads.flatMap(\.turns) where !waiting.done {
+            if waiting.jobId == nil {   // asked before the engine was ready: it goes now, or keeps waiting
+                if status == .ready {
+                    send(waiting)
+                } else if case .failed = status {
+                    fail(waiting.id, statusText)
+                } else {
+                    update(waiting.id) { $0.progress = EngineJob.Progress(phase: nil, done: nil, total: nil,
+                                                                          fraction: nil, message: self.statusText) }
+                }
+            } else if status != .ready && status != .starting {
+                fail(waiting.id, statusText)
             }
-        } else if status != .ready && status != .starting {
-            fail(statusText)
         }
     }
 
-    private func fail(_ message: String) {
-        turn?.done = true
-        turn?.error = message
+    private func fail(_ id: UUID, _ message: String) {
+        update(id) { $0.done = true; $0.error = message }
     }
 
     private func show(notice text: String?) {

@@ -297,3 +297,24 @@ def test_talks_keep_conversation_and_proposals_and_reopen_one(tmp_path):
 
     asyncio.run(flow())
     assert b"lavori" not in (tmp_path / "organize.enc").read_bytes()   # cifrato
+
+
+def test_each_search_thread_keeps_its_own_results_and_is_remembered(tmp_path):
+    from types import SimpleNamespace
+
+    from folder_intelligence.app_engine.thread_methods import ThreadMethods
+    from folder_intelligence.assistant import Assistant
+    from folder_intelligence.memory import create_memory
+    from folder_intelligence.results.search_threads import SearchThreadRepository
+
+    server = SimpleNamespace(assistant=Assistant(tmp_path, memory=create_memory("inmemory"), use_ai=False))
+    threads = ThreadMethods(server)
+    threads.repository = SearchThreadRepository(tmp_path / "threads.enc")
+    a, a_again, b = threads.session("A"), threads.session("A"), threads.session("B")
+    a.last_results = "fatture"
+    assert a_again.last_results == "fatture" and b.last_results is None   # la ricerca B non vede quella di A
+    threads.repository.record("A", "fatture", 12)
+    threads.repository.record("A", "solo del 2022", 3)
+    saved = threads.repository.list()[0]
+    assert (saved["title"], saved["questions"], saved["total"]) == ("fatture", ["fatture", "solo del 2022"], 3)
+    assert b"fatture" not in (tmp_path / "threads.enc").read_bytes()

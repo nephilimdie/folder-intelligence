@@ -59,6 +59,10 @@ class EngineServer:
 
         self._methods.update(TalkMethods(organize).methods())
         self._methods.update(PlaceMethods(self).methods())
+        from .thread_methods import ThreadMethods
+
+        self.threads = ThreadMethods(self)
+        self._methods.update(self.threads.methods())
         from ..idle_indexer import IdleIndexer
 
         # app aperta ma ferma: indicizza lei le cartelle sorvegliate (tiene lei l'indice)
@@ -133,7 +137,10 @@ class EngineServer:
         if not text:
             raise ValueError("empty request")
         self.idle.touch()
-        return {"job": self._run(text, self.assistant.fork()).id}
+        thread = str(params.get("thread") or "") or None   # una ricerca dell'app: le domande di seguito la raffinano
+        job = self._run(text, self.threads.session(thread))
+        self.threads.record(thread, text, job)
+        return {"job": job.id}
 
     async def answer(self, params: dict[str, Any]) -> dict[str, Any]:
         """Sì/no a una domanda in sospeso: stessa sessione (contiene l'azione da confermare)."""

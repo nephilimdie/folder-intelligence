@@ -49,6 +49,8 @@ class Filters:
             hits = [h for h in hits if h.amount is not None and h.amount <= self.max_amount]
         key = {"date": lambda h: -h.when.timestamp(), "date_asc": lambda h: h.when.timestamp(),
                "name": lambda h: h.name.lower(),
+               "amount": lambda h: (h.amount is None, -(h.amount or 0)),
+               "amount_asc": lambda h: (h.amount is None, h.amount or 0),
                "size": lambda h: -h.size}.get(self.sort)
         return sorted(hits, key=key) if key else list(hits)
 

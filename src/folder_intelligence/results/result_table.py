@@ -54,9 +54,12 @@ class ResultTable:
         when = h.when
         for key in layout.columns:
             if key == "kind" and f.kind:
-                label = f.kind.replace("_", " ")
-                cells[key] = _(f"kind_labels.{f.kind}") if f.kind in _KINDS else \
-                    (label.upper() if len(label) <= 3 else label.capitalize())
+                from ..documents import DocumentKind
+                from ..renaming.kind_labels import label as kind_label
+
+                text = f.kind.replace("_", " ")
+                cells[key] = kind_label(DocumentKind.parse(f.kind)) or \
+                    (text.upper() if len(text) <= 3 else text.capitalize())
             elif key == "issuer" and fields.get("issuer"):
                 cells[key] = str(fields["issuer"])
             elif key in ("date", "taken", "modified"):
@@ -103,5 +106,3 @@ class ResultTable:
             size /= 1024
         return f"{size:.1f} GB"
 
-
-_KINDS = {"bank_statement", "bill", "contract", "id_document", "invoice", "letter", "payslip", "receipt", "ticket"}

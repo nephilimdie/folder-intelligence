@@ -60,7 +60,10 @@ def refine(filters: Filters, text: str) -> list[str]:
     from ..search_followup import modifiers
 
     wanted = modifiers(t)
-    if wanted:  # "che sia recente", "il più vecchio": per data, nel verso giusto
+    if "expensive" in wanted or "cheap" in wanted:   # "la più cara", "la più economica": per importo
+        filters.sort = "amount" if "expensive" in wanted else "amount_asc"
+        changed.append("sort")
+    elif wanted:  # "che sia recente", "il più vecchio": per data, nel verso giusto
         filters.sort = "date" if "recent" in wanted else "date_asc"
         changed.append("sort")
     m = re.search(rf"\b(?:{vocab.alt('refine.sort')})\b.*\b({_SORT_WORDS})", t)
