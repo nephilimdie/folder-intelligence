@@ -2,6 +2,8 @@ import SwiftUI
 
 /// A folder of the "Now" tree: name and count; opened, its subfolders and its files.
 struct FolderTreeRow: View {
+    @ObservedObject var store: OrganizeStore
+    let root: URL
     let node: FolderNode
     let depth: Int
 
@@ -14,22 +16,25 @@ struct FolderTreeRow: View {
                 Text("\(node.count)").font(.system(size: 11.5, design: .monospaced)).foregroundStyle(Palette.muted)
             }
         } content: {
-            FolderTreeContent(node: node, depth: depth + 1)
+            FolderTreeContent(store: store, root: root, node: node, depth: depth + 1)
         }
     }
 }
 
 /// What is inside a folder of the "Now" tree (also the top of the tree itself).
 struct FolderTreeContent: View {
+    @ObservedObject var store: OrganizeStore
+    let root: URL
     let node: FolderNode
     let depth: Int
 
     var body: some View {
-        ForEach(node.folders) { FolderTreeRow(node: $0, depth: depth) }
+        ForEach(node.folders) { FolderTreeRow(store: store, root: root, node: $0, depth: depth) }
         ForEach(node.files, id: \.self) { name in
             HStack(spacing: 8) {
                 Image(systemName: "doc").font(.system(size: 11)).foregroundStyle(Palette.muted)
-                Text(name).font(.system(size: 12.5)).foregroundStyle(Palette.ink).lineLimit(1).truncationMode(.middle)
+                FileNameButton(store: store, url: root.appendingPathComponent(node.path).appendingPathComponent(name),
+                               name: name)
             }
             .padding(.leading, TreeIndent.file(depth - 1))
         }

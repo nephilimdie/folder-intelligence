@@ -39,15 +39,15 @@ struct DestinationTreeContent: View {
     var body: some View {
         ForEach(node.folders) { DestinationTreeRow(store: store, proposal: proposal, node: $0, depth: depth) }
         ForEach(node.files) { move in
-            Toggle(isOn: Binding(get: { !store.excluded.contains(move.src) }, set: { _ in store.toggle(move) })) {
-                HStack(spacing: 6) {
-                    Text(move.name).font(.system(size: 12.5)).foregroundStyle(Palette.ink)
-                        .lineLimit(1).truncationMode(.middle)
-                    Text(move.from.isEmpty ? String(localized: "from the main folder") : String(localized: "from \(move.from)"))
-                        .font(.system(size: 11)).foregroundStyle(Palette.muted).lineLimit(1).truncationMode(.head)
-                }
+            HStack(spacing: 6) {
+                Toggle("", isOn: Binding(get: { !store.excluded.contains(move.src) }, set: { _ in store.toggle(move) }))
+                    .toggleStyle(.checkbox)
+                    .labelsHidden()
+                    .accessibilityLabel(Text(move.name))
+                FileNameButton(store: store, url: URL(fileURLWithPath: move.src), name: move.name)
+                Text(move.from.isEmpty ? String(localized: "from the main folder") : String(localized: "from \(move.from)"))
+                    .font(.system(size: 11)).foregroundStyle(Palette.muted).lineLimit(1).truncationMode(.head)
             }
-            .toggleStyle(.checkbox)
             .padding(.leading, TreeIndent.file(depth - 1))
         }
         if node.more > 0 {

@@ -221,3 +221,24 @@
 "and %lld more files" = "e altri %lld file";
 "from the main folder" = "dalla cartella principale";
 "%lld files stay where they are, with their subfolders" = "%lld file restano dove sono, con le loro sottocartelle";
+
+/* Tidy up: preview and saved conversations */
+"Preview" = "Anteprima";
+"Close the preview" = "Chiudi l'anteprima";
+"This file is no longer here." = "Questo file non è più qui.";
+"Conversations" = "Conversazioni";
+"New Conversation" = "Nuova conversazione";
+"Start over on this folder; this conversation stays in Conversations." = "Ricomincia su questa cartella; questa conversazione resta in Conversazioni.";
+"%lld proposals" = "%lld proposte";
+"Delete Conversation…" = "Elimina conversazione…";
+"No conversations yet." = "Ancora nessuna conversazione.";
+"Delete this conversation?" = "Eliminare questa conversazione?";
+"Delete" = "Elimina";
+"Only the conversation is deleted: files and changes already made stay as they are." = "Si elimina solo la conversazione: i file e le modifiche già fatte restano come sono.";
+"Started %@" = "Iniziata il %@";
+"Choose a conversation to read it again and reopen its proposals." = "Scegli una conversazione per rileggerla e riaprire le sue proposte.";
+"Proposal: %lld files to move" = "Proposta: %lld file da spostare";
+"applied" = "applicata";
+"not applied" = "non applicata";
+"Reopen" = "Riapri";
+"%lld files of this proposal are no longer where they were." = "%lld file di questa proposta non sono più dove erano.";

@@ -15,6 +15,7 @@ final class OrganizeWindowController: NSObject {
         store.tab = tab
         if let folder { store.choose(folder) }
         store.loadHistory()
+        store.loadTalks()
         NSApp.activate(ignoringOtherApps: true)
         if !window.isVisible { window.center() }
         window.makeKeyAndOrderFront(nil)

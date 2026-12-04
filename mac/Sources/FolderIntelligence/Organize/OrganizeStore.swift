@@ -4,7 +4,7 @@ import Combine
 /// The "Tidy up" window: a proposal to look at before anything moves, and the history of every
 /// change with Undo. Talks to the engine through the search store's private channel.
 final class OrganizeStore: ObservableObject {
-    enum Tab: String { case organize, history }
+    enum Tab: String { case organize, talks, history }
     enum Method: String, CaseIterable, Identifiable {
         case type, year, yearMonth = "year_month"
         var id: String { rawValue }
@@ -14,20 +14,27 @@ final class OrganizeStore: ObservableObject {
     @Published var folder: URL?
     @Published var method: Method = .type
     @Published var recursive = false
-    @Published private(set) var proposal: OrganizeProposal?
+    @Published var proposal: OrganizeProposal?
     @Published var excluded: Set<String> = []
-    @Published private(set) var working = false
-    @Published private(set) var message: String?
+    @Published var working = false
+    @Published var message: String?
     @Published private(set) var lastOperation: String?
     @Published private(set) var operations: [HistoryOperation] = []
     @Published var selectedOperation: HistoryOperation.ID?
     @Published private(set) var moves: [HistoryMove] = []
     // talking with the AI about the folder
-    @Published private(set) var conversation: [(fromUser: Bool, text: String)] = []
+    @Published var conversation: [(fromUser: Bool, text: String)] = []
     @Published private(set) var aiJob: String?
     @Published private(set) var aiProgress: EngineJob.Progress?
+    /// The file shown in the preview pane (clicked in Now or After).
+    @Published var previewed: URL?
+    // saved conversations (see OrganizeStore+Talks)
+    @Published var talks: [TalkSummary] = []
+    @Published var selectedTalk: TalkSummary.ID?
+    @Published var talk: Talk?
+    var startsNewTalk = false
 
-    private let engine: SearchStore
+    let engine: SearchStore
     private var subscriptions = Set<AnyCancellable>()
 
     init(engine: SearchStore) {
@@ -51,8 +58,10 @@ final class OrganizeStore: ObservableObject {
         aiJob = "…"
         aiProgress = nil
         message = nil
-        engine.request("organize_ai", ["path": folder.path, "note": text, "recursive": recursive,
-                                       "reset": conversation.count == 1]) { [weak self] result in
+        let reset = startsNewTalk
+        startsNewTalk = false
+        engine.request("organize_ai", ["path": folder.path, "note": text, "recursive": recursive, "reset": reset]) {
+            [weak self] result in
             switch result {
             case .success(let reply): self?.aiJob = reply["job"] as? String
             case .failure(let error):
@@ -84,8 +93,14 @@ final class OrganizeStore: ObservableObject {
     // MARK: - Proposal
 
     func choose(_ url: URL) {
-        if url != folder { conversation = [] }   // a new folder: a new conversation
+        let changed = url != folder
         folder = url
+        previewed = nil
+        if changed {   // another folder: its own conversation, the last one if there is one
+            conversation = []
+            startsNewTalk = false
+            resumeTalk(on: url)
+        }
         propose()
     }
 

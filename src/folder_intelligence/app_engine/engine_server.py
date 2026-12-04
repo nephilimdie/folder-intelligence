@@ -53,7 +53,11 @@ class EngineServer:
 
         self._methods.update(PhotoMethods(self).methods())
         self._methods.update(PeopleMethods(self).methods())
-        self._methods.update(OrganizeMethods(self).methods())
+        organize = OrganizeMethods(self)
+        self._methods.update(organize.methods())
+        from .talk_methods import TalkMethods
+
+        self._methods.update(TalkMethods(organize).methods())
         self._methods.update(PlaceMethods(self).methods())
         from ..idle_indexer import IdleIndexer
 

@@ -40,6 +40,9 @@ struct OrganizeProposal: Decodable {
     let staying: Int            // files that stay where they are
     let reply: String?          // the AI's explanation, when the proposal is the AI's
     let folders: [Purpose]?
+    let talk: String?           // the saved conversation it belongs to
+    let proposalId: String?
+    let gone: Int?              // reopened: files that are no longer where they were
 
     func purpose(of folder: String) -> String? {
         folders?.first { $0.name == folder }?.purpose

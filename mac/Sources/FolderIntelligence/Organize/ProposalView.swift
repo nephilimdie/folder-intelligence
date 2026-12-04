@@ -16,10 +16,13 @@ struct ProposalView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let proposal = store.proposal {
                 HStack(alignment: .top, spacing: 0) {
-                    BeforeColumn(proposal: proposal)
-                        .frame(width: 300)
+                    BeforeColumn(store: store, proposal: proposal)
+                        .frame(width: store.previewed == nil ? 300 : 260)
                         .overlay(alignment: .trailing) { Rectangle().fill(Palette.hairline).frame(width: 1) }
                     AfterColumn(store: store, proposal: proposal)
+                    if let url = store.previewed {
+                        PreviewPane(url: url) { store.previewed = nil }
+                    }
                 }
                 applyBar(proposal)
             } else {

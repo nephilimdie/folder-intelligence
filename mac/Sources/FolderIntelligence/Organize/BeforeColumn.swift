@@ -2,6 +2,7 @@ import SwiftUI
 
 /// How the folder is now: its folders and subfolders (open them to see the files) and the loose files.
 struct BeforeColumn: View {
+    @ObservedObject var store: OrganizeStore
     let proposal: OrganizeProposal
 
     var body: some View {
@@ -11,7 +12,8 @@ struct BeforeColumn: View {
                 .foregroundStyle(Palette.muted)
             ScrollView {
                 VStack(alignment: .leading, spacing: 4) {
-                    FolderTreeContent(node: proposal.beforeTree, depth: 0)
+                    FolderTreeContent(store: store, root: URL(fileURLWithPath: proposal.root, isDirectory: true),
+                                      node: proposal.beforeTree, depth: 0)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.trailing, 8)

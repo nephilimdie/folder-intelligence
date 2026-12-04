@@ -13,7 +13,7 @@ struct AIConversation: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(Array(store.conversation.enumerated()), id: \.offset) { index, message in
-                                bubble(message.text, fromUser: message.fromUser).id(index)
+                                TalkBubble(text: message.text, fromUser: message.fromUser).id(index)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -23,6 +23,12 @@ struct AIConversation: View {
                         withAnimation { proxy.scrollTo(count - 1, anchor: .bottom) }
                     }
                 }
+            }
+            if !store.conversation.isEmpty && store.aiJob == nil {
+                Button(String(localized: "New Conversation"), action: store.newConversation)
+                    .buttonStyle(.link)
+                    .font(.system(size: 12))
+                    .help(String(localized: "Start over on this folder; this conversation stays in Conversations."))
             }
             if store.aiJob != nil {
                 HStack(spacing: 12) {
@@ -54,20 +60,5 @@ struct AIConversation: View {
     private func send() {
         store.askAI(note)
         note = ""
-    }
-
-    private func bubble(_ text: String, fromUser: Bool) -> some View {
-        HStack {
-            if fromUser { Spacer(minLength: 80) }
-            Text(text)
-                .font(.system(size: 13))
-                .foregroundStyle(Palette.ink)
-                .textSelection(.enabled)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(fromUser ? Palette.keyCap : Palette.hover,
-                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            if !fromUser { Spacer(minLength: 80) }
-        }
     }
 }

@@ -21,7 +21,10 @@ class OrganizeMethods:
     def __init__(self, server: Any) -> None:
         self.server = server
         self.plans: dict[str, organizer.Plan] = {}
-        self.conversations: dict[str, list[dict[str, str]]] = {}   # per cartella: le tue note e le risposte
+        from ..organizing.talk_repository import TalkRepository
+
+        self.talks = TalkRepository()                  # conversazioni e proposte, cifrate (anche dopo un riavvio)
+        self.plan_proposals: dict[str, str] = {}       # piano mostrato → proposta dello storico
 
     def methods(self) -> dict[str, Method]:
         return {"organize_plan": self.plan, "organize_ai": self.ask_ai, "organize_apply": self.apply, "history": self.history,
@@ -73,27 +76,26 @@ class OrganizeMethods:
             raise ValueError("folder and a few words about it are needed")
         if self.ctx.ai is None:
             raise ValueError(_("app.organize_ai_off"))
-        if params.get("reset"):
-            self.conversations.pop(str(root), None)
         ctx = self.ctx.fork()
-        return {"job": self.server.start_job(_("app.organize_ai"), ctx,
-                                             lambda: self._ask_ai(ctx, root, note, bool(params.get("recursive"))),
-                                             command="organize").id}
+        work = lambda: self._ask_ai(ctx, root, note, bool(params.get("recursive")), bool(params.get("reset")))  # noqa: E731
+        return {"job": self.server.start_job(_("app.organize_ai"), ctx, work, command="organize").id}
 
-    async def _ask_ai(self, ctx: Any, root: Path, note: str, recursive: bool):
+    async def _ask_ai(self, ctx: Any, root: Path, note: str, recursive: bool, reset: bool):
         from ..commands.base import CommandResult
         from ..organizing import OrganizeAdvisor
 
         scan = await ctx.get_scan(root, refresh=True)
         files = scan.files if recursive else [f for f in scan.files if f.path.parent == root]
-        talk = self.conversations.setdefault(str(root), [])
-        talk.append({"role": "user", "content": note})
+        talk = None if reset else self.talks.current(root)   # si riprende l'ultima conversazione su quella cartella
+        talk_id = talk["id"] if talk else self.talks.start(root)
+        history = [{"role": m["role"], "content": m["content"]} for m in (talk or {}).get("messages", [])][-12:]
         reply, folders, plan = await OrganizeAdvisor(ctx.ai, ctx.intelligence.index).propose(
-            files, root, talk, ctx.progress, ctx.cancel)
-        talk.append({"role": "assistant",
-                     "content": reply + " Folders: " + ", ".join(f["name"] for f in folders)})
-        return CommandResult(reply, {"proposal": self._proposal(root, "ai", files, plan, everything=scan.files,
-                                                                reply=reply, folders=folders)})
+            files, root, [*history, {"role": "user", "content": note}], ctx.progress, ctx.cancel)
+        prop_id = self.talks.add_turn(talk_id, note, reply, folders, plan)
+        proposal = self._proposal(root, "ai", files, plan, everything=scan.files, reply=reply, folders=folders,
+                                  talk=talk_id, proposal_id=prop_id)
+        self.plan_proposals[proposal["plan"]] = prop_id
+        return CommandResult(reply, {"proposal": proposal})
 
     @staticmethod
     def _before(root: Path, paths: list[Path]) -> list[dict[str, Any]]:
@@ -126,6 +128,8 @@ class OrganizeMethods:
         for m in result.done:
             self.ctx.intelligence.index.move(m.src, m.dst)
         self.ctx.invalidate()
+        if (prop_id := self.plan_proposals.pop(str(params.get("plan", "")), None)) and result.done:
+            self.talks.mark_applied(prop_id, result.operation_id)
         return {"operation": result.operation_id, "moved": len(result.done),
                 "failed": [{"name": Path(m.src).name, "error": err} for m, err in result.failed]}
 

@@ -8,11 +8,12 @@ struct OrganizeView: View {
         VStack(spacing: 0) {
             Picker("", selection: $store.tab) {
                 Text(String(localized: "Tidy up")).tag(OrganizeStore.Tab.organize)
+                Text(String(localized: "Conversations")).tag(OrganizeStore.Tab.talks)
                 Text(String(localized: "History")).tag(OrganizeStore.Tab.history)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(width: 300)
+            .frame(width: 420)
             .padding(.top, 14)
             .padding(.bottom, 12)
             FilmStrip()
@@ -31,6 +32,7 @@ struct OrganizeView: View {
             }
             switch store.tab {
             case .organize: ProposalView(store: store)
+            case .talks: TalksView(store: store)
             case .history: HistoryView(store: store)
             }
         }

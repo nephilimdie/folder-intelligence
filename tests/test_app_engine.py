@@ -261,3 +261,39 @@ def test_only_loose_files_are_reorganized_inside_their_own_folder(tmp_path):
     groups = LooseFiles.groups([FileInfo(p, 1, 0.0) for p in paths], root)
     assert [(g.base.name, g.indexes) for g in groups] == [("Lavoro", [0]), ("Nextip", [1])]   # la busta paga è già a posto
     assert groups[0].existing == ["Nextip"] and groups[1].existing == ["BustePaga", "BustePaga/2025"]
+
+
+def test_talks_keep_conversation_and_proposals_and_reopen_one(tmp_path):
+    import asyncio
+    from types import SimpleNamespace
+
+    from folder_intelligence import organizer
+    from folder_intelligence.app_engine.organize_methods import OrganizeMethods
+    from folder_intelligence.app_engine.talk_methods import TalkMethods
+    from folder_intelligence.assistant import Assistant
+    from folder_intelligence.memory import create_memory
+    from folder_intelligence.organizing.talk_repository import TalkRepository
+
+    root = tmp_path / "Lavoro"
+    root.mkdir()
+    (root / "cv.pdf").write_text("x")
+    organize = OrganizeMethods(SimpleNamespace(assistant=Assistant(root, memory=create_memory("inmemory"), use_ai=False)))
+    organize.talks = TalkRepository(tmp_path / "organize.enc")
+    talk_id = organize.talks.start(root)
+    plan = organizer.Plan("organize", str(root), [organizer.Move(str(root / "cv.pdf"), str(root / "Personale/cv.pdf"), "Personale")])
+    prop_id = organize.talks.add_turn(talk_id, "sono i miei lavori", "Il CV va in Personale.", [{"name": "Personale"}], plan)
+    talks = TalkMethods(organize)
+
+    async def flow():
+        listed = (await talks.talks({}))["talks"][0]
+        assert (listed["first"], listed["proposals"]) == ("sono i miei lavori", 1)
+        talk = (await talks.talk({"path": str(root)}))["talk"]
+        assert [m["role"] for m in talk["messages"]] == ["user", "assistant"] and talk["proposals"][0]["moves"] == 1
+        proposal = await talks.reopen({"proposal": prop_id})
+        assert proposal["moves"] == 1 and proposal["reply"] == "Il CV va in Personale."
+        done = await organize.apply({"plan": proposal["plan"]})
+        assert done["moved"] == 1
+        assert organize.talks.get(talk_id)["proposals"][0]["applied"] == done["operation"]
+
+    asyncio.run(flow())
+    assert b"lavori" not in (tmp_path / "organize.enc").read_bytes()   # cifrato
