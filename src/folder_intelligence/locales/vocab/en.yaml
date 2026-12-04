@@ -881,3 +881,5 @@ versions:
   keywords:
   - versions
   - same name
+result_table:
+  money: [invoice, bill, receipt, payslip, "pay slip", "bank statement", expense, payment, amount]

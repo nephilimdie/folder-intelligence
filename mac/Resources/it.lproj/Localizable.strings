@@ -287,3 +287,7 @@
 "%lld files for “%@”." = "%lld file per «%@».";
 "%lld of them are in %@." = "%lld sono in %@.";
 "The newest is from %@." = "Il più recente è del %@.";
+
+/* Smart table of results */
+"All the files" = "Tutti i file";
+"Sort by %@" = "Ordina per %@";

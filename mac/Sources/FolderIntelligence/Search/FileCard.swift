@@ -4,6 +4,7 @@ import SwiftUI
 /// helps choosing. Click selects (the preview opens on the right), double click opens.
 struct FileCard: View {
     let hit: FileHit
+    var about: String?   // a short line about the file, from the engine
     let selected: Bool
     let select: () -> Void
     let open: () -> Void
@@ -24,6 +25,13 @@ struct FileCard: View {
                     .lineLimit(2)
                     .truncationMode(.middle)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                if let about, !about.isEmpty {
+                    Text(about)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Palette.muted)
+                        .lineLimit(3, reservesSpace: true)
+                        .padding(.bottom, 2)
+                }
                 HStack(spacing: 6) {
                     Text(hit.shortFolder).lineLimit(1).truncationMode(.head)
                     Spacer(minLength: 4)

@@ -61,8 +61,11 @@ class JobView:
 
             found = ResultSet.from_paths(job.title, [s["path"] for s in sources], job.ctx.intelligence.index,
                                          "sources")
+            from ..results.result_table import ResultTable
+
             return {"kind": "sources", "query": job.title, "total": len(found.hits),
-                    "items": [JobView.hit(h) for h in found.hits]}
+                    "items": [JobView.hit(h) for h in found.hits],
+                    "table": ResultTable.of(found.hits, job.ctx.intelligence.index, job.title)}
         if not job.result_data.get("open_results"):
             return None
         found = job.ctx.last_results
@@ -72,5 +75,8 @@ class JobView:
         matches = job.result_data.get("matches") or {}   # ricerca per foto: perché ogni immagine corrisponde
         items = [{**JobView.hit(h), **({"match": matches[h.path]} if h.path in matches else {})}
                  for h in hits[:MAX_ITEMS]]
+        from ..results.result_table import ResultTable
+
+        table = ResultTable.of(hits[:MAX_ITEMS], job.ctx.intelligence.index, found.query)
         return {"kind": "search", "id": found.id, "query": found.query, "root": found.root, "total": len(hits),
-                "summary": job.result_data.get("summary", ""), "items": items}
+                "summary": job.result_data.get("summary", ""), "items": items, "table": table}

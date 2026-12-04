@@ -103,11 +103,20 @@ struct SearchPage: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 3), alignment: .leading,
                       spacing: 16) {
                 ForEach(Array(hits.prefix(3).enumerated()), id: \.element.id) { index, hit in
-                    FileCard(hit: hit, selected: chosen == hit, select: { chosen = hit }, open: { FileActions.open(hit) },
+                    FileCard(hit: hit, about: store.turn?.job?.results?.table?.row(hit.path)?.about,
+                             selected: chosen == hit, select: { chosen = hit }, open: { FileActions.open(hit) },
                              preview: { preview(hits, index) }, findPhoto: findPhoto)
                 }
             }
-            if hits.count > 3 {
+            if let table = store.turn?.job?.results?.table, !table.rows.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(String(localized: "All the files"))
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Palette.muted)
+                    FileTableView(table: table, hits: hits, chosen: chosen, select: { chosen = $0 },
+                                  preview: { preview(hits, $0) }, findPhoto: findPhoto)
+                }
+            } else if hits.count > 3 {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "The others"))
                         .font(.system(size: 13, weight: .semibold))

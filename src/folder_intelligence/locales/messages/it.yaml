@@ -1008,3 +1008,17 @@ versions:
   no_documents_several_versions: Nessun documento con più versioni. ✅
   show_me_file_versions: mostrami le versioni dei file
   versions: versioni
+table:
+  kind: Tipo
+  issuer: Emittente
+  date: Data
+  amount: Importo
+  taken: Scattata
+  camera: Fotocamera
+  pixels: Dimensioni
+  duration: Durata
+  folder: Cartella
+  modified: Modificato
+  size: Peso
+  pages: Pagine
+  total: "Totale {amount}"

@@ -1104,3 +1104,5 @@ versions:
   keywords:
   - versioni
   - stesso nome
+result_table:
+  money: [fattur, bollett, scontrin, ricevut, "busta paga", "buste paga", cedolin, "estratto conto", "estratti conto", spese, pagament, importi]

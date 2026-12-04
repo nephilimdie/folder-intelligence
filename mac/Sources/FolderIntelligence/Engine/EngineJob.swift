@@ -22,6 +22,7 @@ struct EngineJob: Decodable, Identifiable {
         let total: Int
         let summary: String?
         let items: [FileHit]
+        let table: FileTable?   // the columns that suit these files, a line about each, the total
     }
 
     let id: String

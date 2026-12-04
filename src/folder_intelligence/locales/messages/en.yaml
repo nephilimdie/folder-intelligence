@@ -1008,3 +1008,17 @@ versions:
   no_documents_several_versions: No documents with several versions. ✅
   show_me_file_versions: show me the file versions
   versions: versions
+table:
+  kind: Type
+  issuer: Issuer
+  date: Date
+  amount: Amount
+  taken: Taken
+  camera: Camera
+  pixels: Size
+  duration: Length
+  folder: Folder
+  modified: Modified
+  size: Size
+  pages: Pages
+  total: "Total {amount}"
