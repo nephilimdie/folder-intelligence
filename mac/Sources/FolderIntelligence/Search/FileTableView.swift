@@ -10,6 +10,8 @@ struct FileTableView: View {
     let select: (FileHit) -> Void
     let preview: (Int) -> Void
     var findPhoto: ((FileHit) -> Void)?
+    /// Leaves this file's folder out of the search (a refinement of the same search).
+    var excludeFolder: ((FileHit) -> Void)?
 
     @State private var sortKey: String?
     @State private var ascending = false
@@ -71,6 +73,8 @@ struct FileTableView: View {
         }
         .buttonStyle(.plain)
         .help(String(localized: "Sort by \(label)"))
+        .accessibilityValue(Text(sortKey == key ? (ascending ? String(localized: "ascending")
+                                                              : String(localized: "descending")) : ""))
     }
 
     private func row(_ hit: FileHit, index: Int) -> some View {
@@ -113,6 +117,12 @@ struct FileTableView: View {
         .onDrag { NSItemProvider(contentsOf: hit.url) ?? NSItemProvider() }
         .contextMenu {
             FileMenu(hit: hit, open: { FileActions.open(hit) }, preview: { preview(index) }, findPhoto: findPhoto)
+            if let excludeFolder {
+                Divider()
+                Button(String(localized: "Leave Out the “\(hit.url.deletingLastPathComponent().lastPathComponent)” Folder")) {
+                    excludeFolder(hit)
+                }
+            }
         }
         .help(hit.path)
         .accessibilityElement(children: .combine)

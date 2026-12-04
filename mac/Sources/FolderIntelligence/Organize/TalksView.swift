@@ -7,6 +7,22 @@ struct TalksView: View {
     @State private var confirmDelete: TalkSummary?
 
     var body: some View {
+        if store.talks.isEmpty {
+            ContentUnavailableView {
+                Label(String(localized: "No conversations yet."), systemImage: "bubble.left.and.bubble.right")
+            } description: {
+                Text(String(localized: "When you ask the AI how to tidy a folder, the conversation and its proposals are kept here."))
+            } actions: {
+                Button(String(localized: "Tidy Up a Folder…")) { store.engine.openOrganize(.organize) }
+                    .buttonStyle(.borderedProminent)
+            }
+            .onAppear(perform: store.loadTalks)
+        } else {
+            list
+        }
+    }
+
+    private var list: some View {
         HStack(spacing: 0) {
             List(store.talks, selection: $store.selectedTalk) { talk in
                 VStack(alignment: .leading, spacing: 3) {

@@ -37,7 +37,10 @@ struct ThreadView: View {
             }
             if !thread.hits.isEmpty {
                 ResultsSection(hits: thread.hits, table: thread.table, chosen: $chosen, preview: preview,
-                               findPhoto: findPhoto)
+                               findPhoto: findPhoto, excludeFolder: { hit in
+                                   let folder = hit.url.deletingLastPathComponent().lastPathComponent
+                                   store.ask(String(localized: "exclude \(folder)"), refine: true)
+                               })
             }
         }
         .frame(maxWidth: 860, alignment: .leading)

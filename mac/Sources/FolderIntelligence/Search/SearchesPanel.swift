@@ -56,7 +56,7 @@ struct SearchesPanel: View {
         }
         .frame(width: 260)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Palette.chip.opacity(0.5))
+        .background(Palette.paper)
         .overlay(alignment: .leading) { Rectangle().fill(Palette.hairline).frame(width: 1) }
         .onAppear(perform: store.loadPastThreads)
     }

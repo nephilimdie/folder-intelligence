@@ -8,6 +8,7 @@ struct ResultsSection: View {
     @Binding var chosen: FileHit?
     let preview: ([FileHit], Int) -> Void
     let findPhoto: (FileHit) -> Void
+    var excludeFolder: ((FileHit) -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -16,7 +17,7 @@ struct ResultsSection: View {
                 ForEach(Array(hits.prefix(3).enumerated()), id: \.element.id) { index, hit in
                     FileCard(hit: hit, about: table?.row(hit.path)?.about, selected: chosen == hit,
                              select: { chosen = hit }, open: { FileActions.open(hit) },
-                             preview: { preview(hits, index) }, findPhoto: findPhoto)
+                             preview: { preview(hits, index) }, findPhoto: findPhoto, excludeFolder: excludeFolder)
                 }
             }
             if let table, !table.rows.isEmpty {
@@ -25,7 +26,7 @@ struct ResultsSection: View {
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Palette.muted)
                     FileTableView(table: table, hits: hits, chosen: chosen, select: { chosen = $0 },
-                                  preview: { preview(hits, $0) }, findPhoto: findPhoto)
+                                  preview: { preview(hits, $0) }, findPhoto: findPhoto, excludeFolder: excludeFolder)
                 }
             } else if hits.count > 3 {
                 VStack(alignment: .leading, spacing: 2) {

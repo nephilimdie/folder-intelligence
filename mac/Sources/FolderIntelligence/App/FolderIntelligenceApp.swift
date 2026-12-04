@@ -19,6 +19,7 @@ struct FolderIntelligenceApp: App {
         }
         .defaultSize(width: 1240, height: 800)
         .windowToolbarStyle(.unified)
+        .commands { AppCommands(main: delegate.main) }
         .defaultLaunchBehavior(.suppressed)
         Settings {
             SettingsView(store: delegate.store, preferences: delegate.preferences)

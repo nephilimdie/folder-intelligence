@@ -145,7 +145,7 @@ final class EngineClient {
         }
         guard let id = message["id"] as? Int, let reply = replies.removeValue(forKey: id) else { return }
         if let error = message["error"] as? [String: Any] {
-            reply(.failure(EngineError(message: error["message"] as? String ?? "?")))
+            reply(.failure(EngineError(message: EngineMessage.human(error["message"] as? String ?? "?"))))
         } else {
             reply(.success(message["result"] as? [String: Any] ?? [:]))
         }

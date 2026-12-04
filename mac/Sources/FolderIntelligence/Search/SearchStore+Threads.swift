@@ -71,6 +71,13 @@ extension SearchStore {
         start(fresh)
     }
 
+    /// The search before (step 1) or after (-1) the one on screen, in the column's order.
+    func openAdjacent(_ step: Int) {
+        guard let at = threads.firstIndex(where: { $0.id == currentThread }) ?? (step > 0 ? -1 : nil) else { return }
+        let next = at + step
+        if threads.indices.contains(next) { open(threads[next].id) }
+    }
+
     func forget(_ id: String) {
         threads.removeAll { $0.id == id }
         if currentThread == id { currentThread = nil }

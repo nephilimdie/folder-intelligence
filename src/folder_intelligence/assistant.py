@@ -120,7 +120,9 @@ class Assistant:
         """Scansione veloce (solo metadati), in cache per cartella."""
         root = self.resolve(path)
         if refresh or root not in self.scans:
-            self.status(_("assistant.scanning", root=root))
+            home = str(Path.home())
+            shown = "~" + str(root)[len(home):] if str(root).startswith(home) else str(root)
+            self.status(_("assistant.scanning", root=shown))
             scan = await run_blocking(scan_directory, root, False, self.progress, self.cancel)
             for f in scan.files:
                 rule = self.classifier.rules.classify(f.path)

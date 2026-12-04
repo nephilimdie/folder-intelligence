@@ -36,6 +36,18 @@ final class MainWindowController {
         }
     }
 
+    func newSearch() {
+        show(.search)
+        search.newSearch()
+        focusSearch()
+    }
+
+    /// The search page with the cursor in its field (the start field, or "refine").
+    func focusSearch() {
+        show(.search)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self.search.requestFocus() }
+    }
+
     func preview(_ files: [FileHit], index: Int) {
         guard files.indices.contains(index) else { return }
         quickLook.toggle(urls: files.map(\.url), index: index)

@@ -10,6 +10,7 @@ struct SearchPage: View {
     let findPhoto: (FileHit) -> Void
     @State private var draft = ""
     @State private var chosen: FileHit?
+    @FocusState private var resultsFocused: Bool
 
     var body: some View {
         HStack(spacing: 0) {
@@ -23,6 +24,13 @@ struct SearchPage: View {
                             Color.clear.frame(height: 1).id("end")
                         }
                         .onChange(of: thread.turns.count) { withAnimation { proxy.scrollTo("end") } }
+                        .focusable()
+                        .focusEffectDisabled()
+                        .focused($resultsFocused)
+                        .onKeyPress(.downArrow) { move(1, in: thread.hits) }
+                        .onKeyPress(.upArrow) { move(-1, in: thread.hits) }
+                        .onKeyPress(.space) { look(in: thread.hits) }
+                        .onKeyPress(.return) { chosen.map(FileActions.open); return chosen == nil ? .ignored : .handled }
                     }
                     refineField
                 } else {
@@ -41,13 +49,14 @@ struct SearchPage: View {
         .tint(AppSection.search.tint)
         .animation(.easeOut(duration: 0.2), value: chosen?.id)
         .onChange(of: store.currentThread) { chosen = nil }
+        .onChange(of: chosen) { _, file in if file != nil { resultsFocused = true } }
     }
 
     /// Talk to the AI about this search: "only the 2022 ones", "the most recent", "which is the
     /// highest?". Each question refines the same search.
     private var refineField: some View {
         AskField(text: $draft, prompt: String(localized: "Refine this search, or ask about these files…"),
-                 submit: refine)
+                 focusRequest: store.focusRequest, submit: refine)
             .frame(maxWidth: 640)
             .padding(.horizontal, 28)
             .padding(.top, 36)
@@ -65,10 +74,10 @@ struct SearchPage: View {
                 .font(.system(size: 34, weight: .bold))
                 .foregroundStyle(Palette.ink)
             AskField(text: $draft, prompt: String(localized: "Ask in your own words, or type a file name"), large: true,
-                     submit: newSearch)
+                     focusRequest: store.focusRequest, submit: newSearch)
                 .frame(maxWidth: 620)
             HStack(spacing: 8) {
-                ForEach(Self.examples, id: \.self) { example in
+                ForEach(SearchExamples.all, id: \.self) { example in
                     Button(example) { draft = example; newSearch() }
                         .buttonStyle(.bordered)
                         .controlSize(.regular)
@@ -79,9 +88,19 @@ struct SearchPage: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private static var examples: [String] {
-        [String(localized: "my most recent CV"), String(localized: "the invoices from March"),
-         String(localized: "photos from last summer")]
+
+    /// ↑ ↓ among the files found (the preview follows), space for Quick Look.
+    private func move(_ step: Int, in hits: [FileHit]) -> KeyPress.Result {
+        guard !hits.isEmpty else { return .ignored }
+        let at = chosen.flatMap { hits.firstIndex(of: $0) } ?? (step > 0 ? -1 : hits.count)
+        chosen = hits[min(max(at + step, 0), hits.count - 1)]
+        return .handled
+    }
+
+    private func look(in hits: [FileHit]) -> KeyPress.Result {
+        guard let chosen, let at = hits.firstIndex(of: chosen) else { return .ignored }
+        preview(hits, at)
+        return .handled
     }
 
     private func newSearch() {

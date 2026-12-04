@@ -5,7 +5,7 @@ from ..intents import Intent, normalize
 from pathlib import Path
 
 from .. import results
-from ..models import format_size
+from ..models import ScanResult, format_size
 from ..results import MAX_HITS
 from .. import vocab
 from .base import Command, CommandResult, Request
@@ -50,7 +50,12 @@ class SearchCommand(Command):
             return _("search.what_should_search_search_invoice_search")
         # cartella nominata ("cerca … in Documenti") → solo lì; altrimenti ovunque: tutte le cartelle
         # indicizzate + Spotlight nella home (la cartella di lavoro non fa da confine)
-        scan = await ctx.get_scan(intent.path)
+        # la cartella di lavoro si scansiona solo se è nominata o è già in memoria: una ricerca "ovunque"
+        # usa l'indice di tutto il Mac, e scansionare Download a ogni avvio costava minuti
+        here = ctx.resolve(intent.path)
+        indexed = ctx.intelligence.index.stats()["documents"] > 0   # senza indice il nome in cartella è tutto
+        scan = await ctx.get_scan(intent.path) if explicit or here in ctx.scans or not indexed \
+            else ScanResult(here, [], [])
         # "mio"/"aggiornato": più candidati, poi i tuoi e i più recenti in cima (il più nuovo non deve
         # restare fuori solo perché la parola compare meno volte che in un'email)
         wide = MAX_HITS * 4 if (wanted.recent or wanted.mine) else MAX_HITS

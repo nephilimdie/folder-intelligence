@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The menu bar icon: a tray with the number of files waiting to be put away, otherwise the folder
-/// (filled while the engine works). Being always on screen, it also hands the "open the window"
+/// The menu bar icon: a tray with the number of files waiting to be put away, otherwise the app's
+/// folder-and-magnifier (filled while the engine works). Being always on screen, it also hands the "open the window"
 /// action to the rest of the app.
 struct MenuBarIcon: View {
     @ObservedObject var store: SearchStore
@@ -16,7 +16,7 @@ struct MenuBarIcon: View {
                     Text("\(sorting.waitingCount)").monospacedDigit()
                 }
             } else {
-                Image(systemName: store.isWorking ? "folder.fill" : "folder")
+                Image(nsImage: MenuBarGlyph.image(working: store.isWorking))
             }
         }
         .accessibilityLabel(Text(sorting.waitingCount > 0

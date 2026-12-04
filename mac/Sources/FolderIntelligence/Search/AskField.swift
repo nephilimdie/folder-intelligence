@@ -5,6 +5,8 @@ struct AskField: View {
     @Binding var text: String
     var prompt: String
     var large = false
+    /// Changes when the app asks for the cursor here (⌘F).
+    var focusRequest = 0
     let submit: () -> Void
     @FocusState private var focused: Bool
 
@@ -36,5 +38,6 @@ struct AskField: View {
         .overlay { Capsule().strokeBorder(focused ? Color.accentColor.opacity(0.6) : Palette.cardEdge) }
         .shadow(color: .black.opacity(0.08), radius: 12, x: 0, y: 4)
         .onAppear { if large { focused = true } }
+        .onChange(of: focusRequest) { focused = true }
     }
 }

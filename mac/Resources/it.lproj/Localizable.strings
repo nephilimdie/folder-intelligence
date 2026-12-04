@@ -302,3 +302,27 @@
 "Your searches will gather here; they keep working while you start another one." = "Qui si raccolgono le tue ricerche; continuano a lavorare mentre ne inizi un'altra.";
 "Working…" = "Ci sto lavorando…";
 "%lld refinements" = "%lld raffinamenti";
+
+/* Critique fixes */
+"Name…" = "Dai un nome…";
+"Give this face a name" = "Dai un nome a questo volto";
+"New Search" = "Nuova ricerca";
+"Go to the Search Field" = "Vai al campo di ricerca";
+"Previous Search" = "Ricerca precedente";
+"Next Search" = "Ricerca successiva";
+"When you ask the AI how to tidy a folder, the conversation and its proposals are kept here." = "Quando chiedi all'AI come riordinare una cartella, qui restano la conversazione e le sue proposte.";
+"Tidy Up a Folder…" = "Riordina una cartella…";
+"The file is no longer there: it may have been moved or deleted. Search for it again." = "Il file non c'è più: forse è stato spostato o cancellato. Cercalo di nuovo.";
+"That folder is no longer there. Choose it again." = "Quella cartella non c'è più. Sceglila di nuovo.";
+"You can't move files into that folder. Choose another one." = "In quella cartella non si possono spostare file. Scegline un'altra.";
+"The file is already in that folder." = "Il file è già in quella cartella.";
+"Write something to search for." = "Scrivi cosa cercare.";
+"This proposal is no longer current. Ask for it again to see it up to date." = "Questa proposta non è più attuale. Chiedila di nuovo per vederla aggiornata.";
+"That change is no longer in the history." = "Quella modifica non è più nella cronologia.";
+"Write a name for this face." = "Scrivi un nome per questo volto.";
+"That face no longer belongs to this person. Reload the page." = "Quel volto non è più di questa persona. Ricarica la pagina.";
+"Choose a folder and tell the AI a few words about it." = "Scegli una cartella e scrivi all'AI due parole su cosa contiene.";
+"Leave Out the “%@” Folder" = "Escludi la cartella «%@»";
+"exclude %@" = "escludi %@";
+"ascending" = "crescente";
+"descending" = "decrescente";

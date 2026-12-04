@@ -9,6 +9,19 @@ struct PhotoSearchView: View {
     @State private var dropTargeted = false
 
     var body: some View {
+        Group {
+            if store.reference == nil && store.results.isEmpty && !store.isSearching {
+                dropZone.frame(maxWidth: 640, maxHeight: 420).padding(28)   // nothing yet: one place to start
+            } else {
+                columns
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onDrop(of: [.fileURL, .image], isTargeted: $dropTargeted, perform: dropped)
+        .onPasteCommand(of: [.fileURL, .image]) { providers in _ = dropped(providers) }
+    }
+
+    private var columns: some View {
         HStack(spacing: 0) {
             reference
                 .frame(width: 380)
@@ -17,8 +30,6 @@ struct PhotoSearchView: View {
             found
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .onDrop(of: [.fileURL, .image], isTargeted: $dropTargeted, perform: dropped)
-        .onPasteCommand(of: [.fileURL, .image]) { providers in _ = dropped(providers) }
     }
 
     // MARK: - The photo to search
@@ -68,6 +79,7 @@ struct PhotoSearchView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 260)
             Button(String(localized: "Choose a photo…"), action: choose)
+                .buttonStyle(.borderedProminent)
                 .controlSize(.large)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

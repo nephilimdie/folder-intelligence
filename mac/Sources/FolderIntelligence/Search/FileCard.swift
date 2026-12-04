@@ -10,6 +10,7 @@ struct FileCard: View {
     let open: () -> Void
     let preview: () -> Void
     var findPhoto: ((FileHit) -> Void)?
+    var excludeFolder: ((FileHit) -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -56,10 +57,19 @@ struct FileCard: View {
         .onTapGesture(count: 2, perform: open)
         .onTapGesture(perform: select)
         .onDrag { NSItemProvider(contentsOf: hit.url) ?? NSItemProvider() }
-        .contextMenu { FileMenu(hit: hit, open: open, preview: preview, findPhoto: findPhoto) }
+        .contextMenu {
+            FileMenu(hit: hit, open: open, preview: preview, findPhoto: findPhoto)
+            if let excludeFolder {
+                Divider()
+                Button(String(localized: "Leave Out the “\(hit.url.deletingLastPathComponent().lastPathComponent)” Folder")) {
+                    excludeFolder(hit)
+                }
+            }
+        }
         .help(hit.path)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityAction(named: Text(String(localized: "Open")), open)
+        .accessibilityAction(named: Text(String(localized: "Quick Look")), preview)
     }
 }

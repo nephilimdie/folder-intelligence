@@ -45,6 +45,7 @@ final class PhotosStore: ObservableObject {
     let contactsBook = ContactsBook()
 
     let engine: SearchStore
+    private var portraitTries: [String: Int] = [:]
     private var pasted: URL?
     private var subscriptions = Set<AnyCancellable>()
 
@@ -244,7 +245,16 @@ final class PhotosStore: ObservableObject {
         if let person { params["person"] = person } else if let group { params["group"] = group }
         engine.request("face", params) { [weak self] result in
             guard case .success(let reply) = result, let text = reply["jpeg"] as? String,
-                  let data = Data(base64Encoded: text), let image = NSImage(data: data) else { return }
+                  let data = Data(base64Encoded: text), let image = NSImage(data: data) else {
+                // not ready yet (engine starting, busy): forget the attempt so the portrait is asked again
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                    guard let self, (self.portraitTries[key] ?? 0) < 3, self.portraits[key]?.size == .zero else { return }
+                    self.portraitTries[key, default: 0] += 1
+                    self.portraits[key] = nil
+                    self.loadPortrait(person: person, group: group)
+                }
+                return
+            }
             self?.portraits[key] = image
         }
     }
