@@ -231,3 +231,33 @@ def test_ai_plan_keeps_files_already_inside_the_chosen_folder(tmp_path):
         p.write_text("x")
     plan = OrganizeAdvisor._plan([FileInfo(inside, 1, 0.0), FileInfo(loose, 1, 0.0)], root, {1: "Nextip", 2: "Nextip"})
     assert [m.src for m in plan.moves] == [str(loose)]   # niente appiattimento di BustePaga
+
+
+def test_ai_plan_never_moves_files_out_of_their_existing_folder(tmp_path):
+    from folder_intelligence.models import FileInfo
+    from folder_intelligence.organizing.organize_advisor import OrganizeAdvisor
+
+    root = tmp_path / "Lavoro"
+    (root / "Nextip" / "BustePaga").mkdir(parents=True)
+    payslip, cv = root / "Nextip" / "BustePaga" / "SB_01-2025.pdf", root / "cv.pdf"
+    for p in (payslip, cv):
+        p.write_text("x")
+    files = [FileInfo(payslip, 1, 0.0), FileInfo(cv, 1, 0.0)]
+    plan = OrganizeAdvisor._plan(files, root, {1: "2025", 2: "Personale"})
+    assert [m.src for m in plan.moves] == [str(cv)]   # la busta paga non esce da Nextip
+    inside = OrganizeAdvisor._plan(files, root, {1: "Nextip/Documenti"})
+    assert inside.moves[0].dst.endswith("Nextip/Documenti/SB_01-2025.pdf")
+
+
+def test_only_loose_files_are_reorganized_inside_their_own_folder(tmp_path):
+    from folder_intelligence.models import FileInfo
+    from folder_intelligence.organizing.loose_files import LooseFiles
+
+    root = tmp_path / "Lavoro"
+    paths = [root / "cv.pdf", root / "Nextip" / "nota.txt", root / "Nextip" / "BustePaga" / "2025" / "SB_01.pdf"]
+    for p in paths:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("x")
+    groups = LooseFiles.groups([FileInfo(p, 1, 0.0) for p in paths], root)
+    assert [(g.base.name, g.indexes) for g in groups] == [("Lavoro", [0]), ("Nextip", [1])]   # la busta paga è già a posto
+    assert groups[0].existing == ["Nextip"] and groups[1].existing == ["BustePaga", "BustePaga/2025"]
