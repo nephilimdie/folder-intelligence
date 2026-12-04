@@ -32,19 +32,30 @@ struct ArrivalCard: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
-            ThumbnailView(url: arrival.url, size: CGSize(width: 88, height: 88))
-                .frame(width: 44, height: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(arrival.url.lastPathComponent)
-                    .font(.system(size: 13.5, weight: .medium))
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                Text(origin)
-                    .font(.system(size: 12))
-                    .foregroundStyle(Palette.muted)
-                    .lineLimit(1)
+            Button { store.previewed = arrival.current } label: {
+                HStack(spacing: 12) {
+                    ThumbnailView(url: arrival.current, size: CGSize(width: 88, height: 88))
+                        .frame(width: 44, height: 44)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(arrival.url.lastPathComponent)
+                            .font(.system(size: 13.5, weight: .medium))
+                            .foregroundStyle(Palette.ink)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Text(origin)
+                            .font(.system(size: 12))
+                            .foregroundStyle(Palette.muted)
+                            .lineLimit(1)
+                    }
+                }
+                .padding(4)
+                .background(store.previewed == arrival.current ? Palette.lifted : .clear,
+                            in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .help(String(localized: "Preview"))
+            .onDrag { NSItemProvider(contentsOf: arrival.current) ?? NSItemProvider() }
             Spacer(minLength: 8)
             if !arrival.isDone {
                 Button { store.dismiss(arrival) } label: {

@@ -7,6 +7,7 @@ struct PhotoSearchView: View {
     let preview: ([FileHit], Int) -> Void
 
     @State private var dropTargeted = false
+    @State private var chosen: URL?
 
     var body: some View {
         Group {
@@ -29,7 +30,11 @@ struct PhotoSearchView: View {
                 .overlay(alignment: .trailing) { Rectangle().fill(Palette.hairline).frame(width: 1) }
             found
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if let chosen {
+                PreviewPane(url: chosen) { self.chosen = nil }
+            }
         }
+        .onChange(of: store.results) { chosen = nil }
     }
 
     // MARK: - The photo to search
@@ -107,7 +112,8 @@ struct PhotoSearchView: View {
                     Text(message).font(.system(size: 13)).foregroundStyle(Palette.muted)
                         .padding(.horizontal, 20).padding(.top, 16)
                 }
-                PhotoGrid(files: store.results, preview: preview, findPhoto: { store.load($0.url) })
+                PhotoGrid(files: store.results, preview: preview, findPhoto: { store.load($0.url) },
+                          onSelect: { chosen = $0.url })
             }
         } else {
             Text(store.message ?? String(localized: "The photos found will appear here."))

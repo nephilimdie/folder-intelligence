@@ -12,6 +12,9 @@ struct PhotoGrid: View {
     var owner: (current: String, people: [PersonItem], choose: (FileHit, PersonItem) -> Void,
                 other: (FileHit) -> Void)?
 
+    /// A click on a photo (the page shows it in its preview pane).
+    var onSelect: ((FileHit) -> Void)?
+
     @State private var selection: Int?
 
     var body: some View {
@@ -91,7 +94,7 @@ struct PhotoGrid: View {
         }
         .contentShape(Rectangle())
         .onTapGesture(count: 2) { FileActions.open(file) }
-        .onTapGesture { selection = index }
+        .onTapGesture { selection = index; onSelect?(file) }
         .onDrag { NSItemProvider(contentsOf: file.url) ?? NSItemProvider() }
         .contextMenu {
             FileMenu(hit: file, open: { FileActions.open(file) }, preview: { preview(files, index) }, findPhoto: findPhoto)

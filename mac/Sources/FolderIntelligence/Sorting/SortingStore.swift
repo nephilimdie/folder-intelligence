@@ -8,6 +8,8 @@ final class SortingStore: ObservableObject {
 
     @Published private(set) var arrivals: [Arrival] = []
     @Published private(set) var watched: [URL]
+    /// The file shown in the preview pane (clicked on the tray or in the arrivals pop-up).
+    @Published var previewed: URL?
     /// A proposal is ready for a file that arrived on its own: the app may tell you (window closed).
     var onProposal: (Arrival) -> Void = { _ in }
 

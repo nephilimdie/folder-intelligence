@@ -18,6 +18,7 @@ struct Talk: Decodable, Identifiable {
         let folders: [OrganizeProposal.Purpose]
         let applied: String?
         let moves: Int
+        let files: [HistoryMove.Pair]?   // the files it moves (the first ones)
     }
 
     let id: String

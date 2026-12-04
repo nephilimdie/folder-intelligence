@@ -47,6 +47,9 @@ struct TalksView: View {
             }
             Rectangle().fill(Palette.hairline).frame(width: 1)
             detail
+            if let url = store.previewed {
+                PreviewPane(url: url) { store.previewed = nil }
+            }
         }
         .onAppear(perform: store.loadTalks)
         .onChange(of: store.selectedTalk) { _, id in store.loadTalk(id) }
@@ -70,7 +73,8 @@ struct TalksView: View {
                     ForEach(Array(talk.messages.enumerated()), id: \.offset) { _, message in
                         TalkBubble(text: message.content, fromUser: message.fromUser)
                         if let proposal = talk.proposal(message.proposal) {
-                            TalkProposalCard(proposal: proposal) { store.reopen(proposal.id) }
+                            TalkProposalCard(proposal: proposal, previewed: store.previewed,
+                                             select: { store.previewed = $0 }) { store.reopen(proposal.id) }
                         }
                     }
                 }

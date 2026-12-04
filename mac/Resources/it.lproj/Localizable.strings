@@ -326,3 +326,4 @@
 "exclude %@" = "escludi %@";
 "ascending" = "crescente";
 "descending" = "decrescente";
+"The files (%lld)" = "I file (%lld)";

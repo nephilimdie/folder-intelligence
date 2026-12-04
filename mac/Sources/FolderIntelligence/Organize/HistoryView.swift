@@ -41,6 +41,9 @@ struct HistoryView: View {
             }
             Rectangle().fill(Palette.hairline).frame(width: 1)
             detail
+            if let url = store.previewed {
+                PreviewPane(url: url) { store.previewed = nil }
+            }
         }
         .onChange(of: store.selectedOperation) { _, id in store.loadMoves(id) }
         .confirmationDialog(String(localized: "Undo this change?"), isPresented: Binding(
@@ -65,13 +68,10 @@ struct HistoryView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 6) {
                         ForEach(store.moves) { move in
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(URL(fileURLWithPath: move.dst).lastPathComponent)
-                                    .font(.system(size: 12.5)).foregroundStyle(Palette.ink)
-                                    .strikethrough(move.restored)
-                                Text(short(move.src) + "  →  " + short(move.dst))
-                                    .font(.system(size: 11)).foregroundStyle(Palette.muted).lineLimit(1).truncationMode(.middle)
-                            }
+                            // where the file is now: back at its place if the change was undone
+                            let url = URL(fileURLWithPath: move.restored ? move.src : move.dst)
+                            PathRow(url: url, detail: short(move.src) + "  →  " + short(move.dst), struck: move.restored,
+                                    selected: store.previewed == url) { store.previewed = url }
                         }
                     }
                 }

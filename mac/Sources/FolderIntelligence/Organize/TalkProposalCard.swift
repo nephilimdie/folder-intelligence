@@ -4,6 +4,8 @@ import SwiftUI
 /// "Reopen" to see it again (before and after) and move what still needs moving.
 struct TalkProposalCard: View {
     let proposal: Talk.Proposal
+    let previewed: URL?
+    let select: (URL) -> Void
     let reopen: () -> Void
 
     var body: some View {
@@ -22,6 +24,21 @@ struct TalkProposalCard: View {
             if !proposal.folders.isEmpty {
                 Text(proposal.folders.map(\.name).joined(separator: " · "))
                     .font(.system(size: 12)).foregroundStyle(Palette.muted).lineLimit(3)
+            }
+            if let files = proposal.files, !files.isEmpty {
+                DisclosureGroup(String(localized: "The files (\(proposal.moves))")) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(files) { pair in
+                            // still where it was, or already moved
+                            let here = FileManager.default.fileExists(atPath: pair.src) ? pair.src : pair.dst
+                            let url = URL(fileURLWithPath: here)
+                            PathRow(url: url, detail: "→ " + FolderTrail.steps(of: URL(fileURLWithPath: pair.dst)
+                                .deletingLastPathComponent()).joined(separator: " › "),
+                                    selected: previewed == url) { select(url) }
+                        }
+                    }
+                }
+                .font(.system(size: 12.5))
             }
         }
         .padding(12)

@@ -8,6 +8,12 @@ struct ArrivalToast: View {
     let openPage: () -> Void
     let close: () -> Void
 
+    /// The file in the window's preview, on the Put Away page.
+    private func preview(_ arrival: Arrival) {
+        store.previewed = arrival.current
+        openPage()
+    }
+
     private var arrivals: [Arrival] {
         model.ids.compactMap { id in store.arrivals.first { $0.id == id } }
     }
@@ -48,8 +54,12 @@ struct ArrivalToast: View {
 
     private func row(_ arrival: Arrival) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            ThumbnailView(url: arrival.url, size: CGSize(width: 96, height: 112))
-                .frame(width: 44, height: 52)
+            Button { preview(arrival) } label: {
+                ThumbnailView(url: arrival.current, size: CGSize(width: 96, height: 112))
+                    .frame(width: 44, height: 52)
+            }
+            .buttonStyle(.plain)
+            .help(String(localized: "Preview"))
             VStack(alignment: .leading, spacing: 5) {
                 Text(arrival.url.lastPathComponent)
                     .font(.system(size: 13, weight: .semibold))

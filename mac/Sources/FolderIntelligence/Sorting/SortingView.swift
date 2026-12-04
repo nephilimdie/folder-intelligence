@@ -5,6 +5,16 @@ struct SortingView: View {
     @ObservedObject var store: SortingStore
 
     var body: some View {
+        HStack(spacing: 0) {
+            tray
+            if let url = store.previewed {
+                PreviewPane(url: url) { store.previewed = nil }
+            }
+        }
+        .background(Palette.paper)
+    }
+
+    private var tray: some View {
         VStack(spacing: 0) {
             DropZone(compact: !store.arrivals.isEmpty, choose: chooseFiles, dropped: store.add)
                 .padding(.horizontal, 16)

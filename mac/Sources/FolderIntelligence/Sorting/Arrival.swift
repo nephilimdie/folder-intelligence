@@ -24,6 +24,12 @@ struct Arrival: Identifiable, Equatable {
         return false
     }
 
+    /// Where the file is now: its new place once moved.
+    var current: URL {
+        if case .moved(let destination, _) = state { return destination }
+        return url
+    }
+
     var jobId: String? {
         if case .thinking(let job) = state { return job }
         return nil

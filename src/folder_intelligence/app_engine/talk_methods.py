@@ -9,6 +9,7 @@ from typing import Any, Awaitable, Callable
 from .. import organizer
 
 Method = Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]
+FILES_SHOWN = 60
 
 
 class TalkMethods:
@@ -34,7 +35,10 @@ class TalkMethods:
             talk = self.repository.get(str(params.get("id", "")))
         if talk is None:
             return {"talk": None}
-        proposals = [{k: v for k, v in p.items() if k != "moves"} | {"moves": len(p["moves"])}
+        proposals = [{k: v for k, v in p.items() if k != "moves"} | {
+                         "moves": len(p["moves"]),
+                         # the files it moves (the first ones), to look at them again with their preview
+                         "files": [{"src": m["src"], "dst": m["dst"]} for m in p["moves"][:FILES_SHOWN]]}
                      for p in talk["proposals"]]
         return {"talk": {**talk, "proposals": proposals}}
 

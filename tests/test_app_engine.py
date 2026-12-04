@@ -289,6 +289,7 @@ def test_talks_keep_conversation_and_proposals_and_reopen_one(tmp_path):
         assert (listed["first"], listed["proposals"]) == ("sono i miei lavori", 1)
         talk = (await talks.talk({"path": str(root)}))["talk"]
         assert [m["role"] for m in talk["messages"]] == ["user", "assistant"] and talk["proposals"][0]["moves"] == 1
+        assert talk["proposals"][0]["files"][0]["dst"].endswith("Personale/cv.pdf")
         proposal = await talks.reopen({"proposal": prop_id})
         assert proposal["moves"] == 1 and proposal["reply"] == "Il CV va in Personale."
         done = await organize.apply({"plan": proposal["plan"]})
