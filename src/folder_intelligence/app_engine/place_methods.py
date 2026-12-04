@@ -1,0 +1,70 @@
+"""Smistare un file appena arrivato: l'app chiede dove metterlo (un lavoro, con la proposta alla fine)
+e lo sposta solo quando scegli tu la cartella. Ogni spostamento va in cronologia e si annulla."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Awaitable, Callable
+
+from .. import organizer
+from ..i18n import _
+
+Method = Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]
+
+
+class PlaceMethods:
+    def __init__(self, server: Any) -> None:
+        self.server = server
+
+    def methods(self) -> dict[str, Method]:
+        return {"place_suggest": self.suggest, "place_apply": self.apply}
+
+    @property
+    def ctx(self):
+        return self.server.assistant
+
+    async def suggest(self, params: dict[str, Any]) -> dict[str, Any]:
+        path = Path(str(params.get("path", ""))).expanduser()
+        if not path.is_file():
+            raise ValueError("file not found")
+        ctx = self.ctx.fork()
+        return {"job": self.server.start_job(_("app.place_job", name=path.name), ctx,
+                                             lambda: self._suggest(ctx, path), command="place").id}
+
+    @staticmethod
+    async def _suggest(ctx: Any, path: Path):
+        from ..commands.base import CommandResult
+        from ..placing import PlacementAdvisor
+
+        index = ctx.intelligence.index
+        try:
+            doc = await ctx.intelligence.analyze(path, deep=False)   # passo veloce: testo ed embedding, subito
+        except Exception:   # solo su iCloud, illeggibile: si propone col solo nome
+            doc = None
+        choices = await PlacementAdvisor(ctx.ai, index).suggest(doc or {"path": str(path), "name": path.name})
+        text = (_("app.place_found", name=path.name, folder=choices[0].display) if choices
+                else _("app.place_nothing", name=path.name))
+        return CommandResult(text, {"placement": {"path": str(path), "name": path.name,
+                                                  "choices": [c.to_dict() for c in choices]}})
+
+    async def apply(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Sposta il file nella cartella scelta (creandola se è nuova); il nome resta, mai sovrascritto."""
+        from ..threads import run_blocking
+
+        src = Path(str(params.get("path", ""))).expanduser()
+        folder = Path(str(params.get("folder", ""))).expanduser()
+        if not src.is_file():
+            raise ValueError("file not found")
+        if not folder.is_absolute() or ".." in folder.parts or folder.is_file():
+            raise ValueError("folder not valid")
+        if folder == src.parent:
+            raise ValueError("the file is already there")
+        plan = organizer.Plan(kind="place", root=str(src.parent),
+                              moves=[organizer.Move(str(src), str(folder / src.name), folder.name)])
+        result = await run_blocking(organizer.apply_plan, plan, "app")
+        if result.failed:
+            raise ValueError(result.failed[0][1])
+        moved = result.done[0]
+        self.ctx.intelligence.index.move(moved.src, moved.dst)
+        self.ctx.invalidate()
+        return {"operation": result.operation_id, "path": moved.dst}

@@ -15,6 +15,12 @@ struct OrganizeProposal: Decodable {
         var id: String { src }
     }
 
+    /// A folder proposed by the AI, with what goes inside.
+    struct Purpose: Decodable, Hashable {
+        let name: String
+        let purpose: String?
+    }
+
     struct Destination: Decodable, Hashable, Identifiable {
         let folder: String
         let files: [Move]
@@ -29,4 +35,10 @@ struct OrganizeProposal: Decodable {
     let skipped: Int
     let before: [Before]
     let after: [Destination]
+    let reply: String?          // the AI's explanation, when the proposal is the AI's
+    let folders: [Purpose]?
+
+    func purpose(of folder: String) -> String? {
+        folders?.first { $0.name == folder }?.purpose
+    }
 }

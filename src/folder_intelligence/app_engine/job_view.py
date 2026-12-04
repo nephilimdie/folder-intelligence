@@ -18,6 +18,8 @@ class JobView:
         view = job.to_dict(with_result=False)
         if full and not job.active and job.result_data.get("proposal"):   # riordino con l'AI
             view["proposal"] = job.result_data["proposal"]
+        if full and not job.active and job.result_data.get("placement"):   # dove mettere un file arrivato
+            view["placement"] = job.result_data["placement"]
         if full and not job.active:
             view["text"] = JobView._text(job)
             results = JobView._results(job)

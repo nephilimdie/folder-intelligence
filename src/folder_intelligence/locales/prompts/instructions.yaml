@@ -85,10 +85,21 @@ ocr:
 organize:
   design: |-
     You help the user tidy up one folder on their Mac. They told you what the folder is for and how they want it.
-    Propose a clear, shallow structure that fits THEIR use: 3 to 15 folders, at most 2 levels ("Clients/Rossi"), names in $language, short and plain. Keep existing subfolders that already make sense. Base it ONLY on the files listed; never invent files or facts.
+    Propose a clear, shallow structure that fits THEIR use: 3 to 20 folders, at most 3 levels ("Clients/Rossi/2024"), names in $language, short and plain.
+    The user's words decide the structure: when they name groups (clients, projects, people, places, years), make ONE folder per group they named (e.g. "Clienti/Rossi", "Clienti/Bianchi"), and put things that belong to no group (their own office, admin) in their own folder. Organize by file type only if they ask for it. If they ask for a change, apply exactly that change to the previous proposal.
+    To split by year use the years the documents are about: the year written in the file name or description first, otherwise the date column; make one folder for each year that occurs.
+    Keep existing subfolders that already make sense. Base it ONLY on the files listed; never invent files or facts.
     Answer ONLY with JSON: {"reply": "<2-4 sentences in $language: the idea and what goes where>", "folders": [{"name": "<folder path>", "purpose": "<what goes inside, max 12 words, $language>"}]}
   assign: |-
-    Put each numbered file into ONE of these folders, using names, types, dates and descriptions:
+    Put each numbered file into ONE of these folders, using names, types, dates and descriptions (a client's or person's name in the file name means their folder; a year in the file name is the document's year):
     $folders
     Use "KEEP" when no folder fits or the file should stay where it is.
     Answer ONLY with JSON: {"assign": [{"i": <file number>, "folder": "<one folder from the list, or KEEP>"}]} with one entry for every file.
+
+place:
+  choose: |-
+    A new file arrived on the user's Mac. Choose the folder where it belongs.
+    The candidates are folders where the user already keeps similar files (with examples), plus the standard Mac folders.
+    Prefer a candidate that already holds files of the same client, project, person or kind. When none fits well you may propose ONE new subfolder inside a candidate or a standard folder, written as its full path starting with "~/", at most 2 new levels, name in $language.
+    Give up to 3 choices, best first, each with a short reason in $language (max 15 words) that names what the folder already holds.
+    Answer ONLY with JSON: {"choices": [{"folder": "<a candidate path or a new subfolder path>", "reason": "<why>"}]}

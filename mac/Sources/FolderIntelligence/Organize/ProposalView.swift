@@ -9,6 +9,9 @@ struct ProposalView: View {
     var body: some View {
         VStack(spacing: 0) {
             options
+            if store.folder != nil {
+                AIConversation(store: store)
+            }
             if store.working {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let proposal = store.proposal {

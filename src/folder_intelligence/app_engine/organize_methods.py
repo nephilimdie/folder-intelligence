@@ -14,7 +14,7 @@ from ..i18n import N_, _
 Method = Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]
 KEPT_PLANS = 5
 KIND_LABELS = {"organize": N_("app.history_organize"), "dedupe": N_("app.history_dedupe"),
-               "rename": N_("app.history_rename")}
+               "rename": N_("app.history_rename"), "place": N_("app.history_place")}
 
 
 class OrganizeMethods:

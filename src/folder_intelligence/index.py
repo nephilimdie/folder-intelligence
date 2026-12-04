@@ -251,6 +251,12 @@ class Index:
             r = c.execute("SELECT * FROM docs WHERE path=?", (str(path),)).fetchone()
         return self._row(r) if r else None
 
+    def embedding(self, path: Path | str) -> list[float] | None:
+        with self.conn() as c:
+            r = c.execute("SELECT embedding FROM docs WHERE path=?", (str(path),)).fetchone()
+        vec = unpack(r["embedding"]) if r else None
+        return list(vec) if vec is not None else None
+
     def fresh(self, path: Path, size: int, mtime: float) -> bool:
         with self.conn() as c:
             r = c.execute("SELECT size, mtime, error FROM docs WHERE path=?", (str(path),)).fetchone()

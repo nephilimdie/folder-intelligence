@@ -189,3 +189,14 @@ def test_ai_advisor_designs_folders_and_assigns_files(tmp_path):
         files, root, [{"role": "user", "content": "studio da commercialista"}]))
     assert reply == "Per cliente." and folders[0]["name"] == "Clienti/Rossi"
     assert [(m.src.split("/")[-1], m.reason) for m in plan.moves] == [("rossi_f24.pdf", "Clienti/Rossi")]
+
+
+def test_place_suggest_runs_as_a_job_with_the_proposal(sample_dir):
+    some = next(p for p in sample_dir.rglob("*") if p.is_file())
+    messages = _engine(sample_dir, [{"id": 1, "method": "place_suggest", "params": {"path": str(some)}},
+                                    {"id": 2, "method": "place_apply", "params": {"path": "/nope.txt", "folder": "/tmp"}}],
+                       wait=4)
+    by_id = {m["id"]: m for m in messages if "id" in m}
+    assert by_id[1]["result"]["job"] and "file not found" in by_id[2]["error"]["message"]
+    done = [m["job"] for m in messages if m.get("event") == "job_done"]
+    assert done and done[0]["placement"]["name"] == some.name and done[0]["text"]

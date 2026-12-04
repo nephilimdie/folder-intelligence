@@ -93,13 +93,15 @@ class OrganizeAdvisor:
                 f"Conversation so far:\n{talk}\n\nSample of the files:\n" + "\n".join(lines[::step][:OVERVIEW_FILES]))
 
     def _line(self, i: int, f: FileInfo, root: Path) -> str:
+        from .organize_planner import document_date
+
         doc = self.index.get(f.path) or {}
         about = (doc.get("title") or doc.get("description") or "")[:90].replace("\n", " ")
-        when = datetime.fromtimestamp(f.modified).strftime("%Y-%m")
+        when = document_date(self.index)(f).strftime("%Y-%m")   # la data del documento, se nota
         return f"{i}. {f.path.relative_to(root).as_posix()} | {f.category} | {when}" + (f" | {about}" if about else "")
 
     @staticmethod
     def _clean(name: str) -> str:
-        """Un nome di cartella sicuro: relativo, senza .. né barre iniziali, al massimo 2 livelli."""
+        """Un nome di cartella sicuro: relativo, senza .. né barre iniziali, al massimo 3 livelli."""
         parts = [p.strip() for p in str(name).replace("\\", "/").split("/") if p.strip() not in ("", ".", "..")]
-        return "/".join(p[:60] for p in parts[:2])
+        return "/".join(p[:60] for p in parts[:3])

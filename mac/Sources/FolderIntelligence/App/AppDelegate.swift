@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     lazy var panel = SearchPanelController(store: store)
     lazy var photos = PhotosWindowController(store: PhotosStore(engine: store))
     lazy var organize = OrganizeWindowController(store: OrganizeStore(engine: store))
+    lazy var sorting = SortingWindowController(store: SortingStore(engine: store))
 
     private let hotKey = HotKey()
     private let services = ServiceProvider()
@@ -47,6 +48,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.panel.hide()
             self?.organize.show(tab)
         }
+        store.openSorting = { [weak self] in
+            self?.panel.hide()
+            self?.sorting.show()
+        }
+        services.onPutAway = { [weak self] urls in self?.sorting.show(adding: urls) }
         services.onFiles = { [weak self] urls in
             guard let self, let first = urls.first else { return }
             if UTType(filenameExtension: first.pathExtension)?.conforms(to: .image) == true {
@@ -60,14 +66,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSUpdateDynamicServices()
 
         notifier.onOpen = { [weak self] in self?.panel.show() }
+        notifier.onArrival = { [weak self] id, move in
+            if move { self?.sorting.store.moveToFirstChoice(id) } else { self?.sorting.show() }
+        }
         notifier.setup()
+        watchArrivals()
         store.onJobFinished = { [weak self] job, seconds in
-            guard let self, !self.panel.isVisible, seconds >= Notifier.minimumSeconds else { return }
+            guard let self, job.placement == nil, !self.panel.isVisible, seconds >= Notifier.minimumSeconds
+            else { return }
             self.notifier.post(title: job.title, body: job.summaryLine)
         }
 
         store.start()
         showOnFirstLaunch()
+    }
+
+    /// New files in watched folders: a notification with the proposal (unless the tray is open), and
+    /// the Dock badge counts the files waiting for you.
+    private func watchArrivals() {
+        let tray = sorting.store
+        tray.onProposal = { [weak self] arrival in
+            guard let self, !self.sorting.isVisible, let first = arrival.choices.first else { return }
+            self.notifier.post(title: arrival.url.lastPathComponent,
+                               body: String(localized: "Put it in \(first.display)? \(first.reason)"), arrival: arrival.id)
+        }
+        tray.$arrivals
+            .map { arrivals in arrivals.filter { $0.state == .ready }.count }
+            .removeDuplicates()
+            .sink { count in NSApp.dockTile.badgeLabel = count > 0 ? "\(count)" : nil }
+            .store(in: &subscriptions)
+    }
+
+    /// Files dropped on the Dock icon (or opened with the app): onto the tray.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        sorting.show(adding: urls.filter(\.isFileURL))
     }
 
     /// The first time the app opens, the sheet appears so you see where it lives; afterwards only the
@@ -99,6 +131,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: String(localized: "Search Your Files…"), action: #selector(dockSearch), keyEquivalent: "")
         menu.addItem(withTitle: String(localized: "Search with a Photo…"), action: #selector(dockPhoto), keyEquivalent: "")
         menu.addItem(withTitle: String(localized: "People in Photos…"), action: #selector(dockPeople), keyEquivalent: "")
+        menu.addItem(withTitle: String(localized: "Put Files Away…"), action: #selector(dockSorting), keyEquivalent: "")
         menu.addItem(withTitle: String(localized: "Tidy Up Folders…"), action: #selector(dockOrganize), keyEquivalent: "")
         menu.items.forEach { $0.target = self }
         return menu
@@ -108,6 +141,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func dockPhoto() { photos.show(.search) }
     @objc private func dockPeople() { photos.show(.people) }
     @objc private func dockOrganize() { organize.show(.organize) }
+    @objc private func dockSorting() { sorting.show() }
 
     func applicationWillTerminate(_ notification: Notification) {
         store.stop()   // the engine saves the encrypted index before it exits

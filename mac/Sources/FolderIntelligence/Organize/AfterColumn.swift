@@ -7,7 +7,8 @@ struct AfterColumn: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(String(localized: "After")).font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.ink)
+            Text(proposal.method == "ai" ? String(localized: "After (AI proposal)") : String(localized: "After"))
+                .font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.ink)
             Text(proposal.moves == 0 ? String(localized: "Already tidy: nothing to move.")
                                      : String(localized: "Untick the files that should stay where they are."))
                 .font(.system(size: 12)).foregroundStyle(Palette.muted)
@@ -39,6 +40,9 @@ struct AfterColumn: View {
                                         .foregroundStyle(Palette.ink)
                                     Text("\(destination.files.count)").font(.system(size: 11.5, design: .monospaced))
                                         .foregroundStyle(Palette.muted)
+                                    if let purpose = proposal.purpose(of: destination.folder), !purpose.isEmpty {
+                                        Text(purpose).font(.system(size: 11.5)).foregroundStyle(Palette.muted).lineLimit(1)
+                                    }
                                 }
                             }
                             .toggleStyle(.checkbox)

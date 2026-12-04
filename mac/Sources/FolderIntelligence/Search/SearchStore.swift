@@ -29,6 +29,8 @@ final class SearchStore: ObservableObject {
     var openPhotos: (PhotosStore.Tab, URL?) -> Void = { _, _ in }
     /// Opens the "Tidy up" window (proposal or history).
     var openOrganize: (OrganizeStore.Tab) -> Void = { _ in }
+    /// Opens the tray that puts files away.
+    var openSorting: () -> Void = {}
     /// Other parts of the app (Photos and people) waiting for their own requests.
     var jobDoneListeners: [(EngineJob) -> Void] = []
 

@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 
 /// The "Tidy up" window: a proposal to look at before anything moves, and the history of every
 /// change with Undo. Talks to the engine through the search store's private channel.
@@ -21,11 +22,61 @@ final class OrganizeStore: ObservableObject {
     @Published private(set) var operations: [HistoryOperation] = []
     @Published var selectedOperation: HistoryOperation.ID?
     @Published private(set) var moves: [HistoryMove] = []
+    // talking with the AI about the folder
+    @Published private(set) var conversation: [(fromUser: Bool, text: String)] = []
+    @Published private(set) var aiJob: String?
+    @Published private(set) var aiProgress: EngineJob.Progress?
 
     private let engine: SearchStore
+    private var subscriptions = Set<AnyCancellable>()
 
     init(engine: SearchStore) {
         self.engine = engine
+        engine.jobDoneListeners.append { [weak self] job in self?.aiDone(job) }
+        engine.$jobs
+            .sink { [weak self] jobs in
+                guard let self, let id = self.aiJob else { return }
+                self.aiProgress = jobs.first { $0.id == id }?.progress ?? self.aiProgress
+            }
+            .store(in: &subscriptions)
+    }
+
+    // MARK: - Talking with the AI
+
+    /// What the folder is for, or what to change: the AI proposes; nothing moves.
+    func askAI(_ note: String) {
+        let text = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let folder, !text.isEmpty, aiJob == nil else { return }
+        conversation.append((true, text))
+        aiJob = "…"
+        aiProgress = nil
+        message = nil
+        engine.request("organize_ai", ["path": folder.path, "note": text, "recursive": recursive,
+                                       "reset": conversation.count == 1]) { [weak self] result in
+            switch result {
+            case .success(let reply): self?.aiJob = reply["job"] as? String
+            case .failure(let error):
+                self?.aiJob = nil
+                self?.conversation.append((false, error.message))
+            }
+        }
+    }
+
+    func stopAI() {
+        if let aiJob { engine.cancel(aiJob) }
+    }
+
+    private func aiDone(_ job: EngineJob) {
+        guard job.id == aiJob else { return }
+        aiJob = nil
+        aiProgress = nil
+        if let proposal = job.proposal {
+            self.proposal = proposal
+            excluded = []
+            conversation.append((false, proposal.reply ?? job.text ?? ""))
+        } else {
+            conversation.append((false, job.error ?? job.text ?? String(localized: "No proposal this time.")))
+        }
     }
 
     var toMove: Int { (proposal?.moves ?? 0) - excluded.count }
@@ -33,6 +84,7 @@ final class OrganizeStore: ObservableObject {
     // MARK: - Proposal
 
     func choose(_ url: URL) {
+        if url != folder { conversation = [] }   // a new folder: a new conversation
         folder = url
         propose()
     }

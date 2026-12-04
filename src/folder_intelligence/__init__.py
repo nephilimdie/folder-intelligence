@@ -1,3 +1,3 @@
 """folderIntelligence — trova duplicati e organizza cartelle con AI locale (Ollama)."""
 
-__version__ = "1.31.1"
+__version__ = "1.36.0"

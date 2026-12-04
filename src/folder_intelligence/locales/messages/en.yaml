@@ -97,6 +97,12 @@ app:
   history_organize: Tidy up
   history_dedupe: Duplicates to the Trash
   history_rename: Rename
+  history_place: Filing
+  place_job: "Where to put {name}"
+  place_similar: "{n} similar files are already here, like {names}"
+  place_standard: The Mac folder for this kind of file
+  place_found: "For {name} I suggest {folder}."
+  place_nothing: "I can't find a good place for {name}."
   organize_ai: Tidy up with AI
   organize_ai_off: "The AI model is off: turn it on in Settings to get proposals."
   background_saved: Updating saved searches

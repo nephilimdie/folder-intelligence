@@ -97,6 +97,12 @@ app:
   history_organize: Riordino
   history_dedupe: Duplicati nel Cestino
   history_rename: Rinomina
+  history_place: Smistamento
+  place_job: "Dove mettere {name}"
+  place_similar: "Qui ci sono già {n} file simili, come {names}"
+  place_standard: La cartella del Mac per questo tipo di file
+  place_found: "Per {name} propongo {folder}."
+  place_nothing: "Non trovo un posto adatto per {name}."
   organize_ai: Riordino con l'AI
   organize_ai_off: "Il modello AI è spento: attivalo nelle Impostazioni per farti proporre come riordinare."
   background_saved: Aggiorno le ricerche salvate

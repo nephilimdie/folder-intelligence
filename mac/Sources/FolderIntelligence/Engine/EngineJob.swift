@@ -33,6 +33,8 @@ struct EngineJob: Decodable, Identifiable {
     let results: Results?
     let needsConfirmation: Confirmation?
     let error: String?
+    let proposal: OrganizeProposal?   // tidy up with AI: the proposal to look at
+    let placement: FilePlacement?     // where to put a new file
 
     var isRunning: Bool { status == "running" }
 
