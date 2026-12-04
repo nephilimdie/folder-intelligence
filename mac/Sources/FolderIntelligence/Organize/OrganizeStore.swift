@@ -113,8 +113,8 @@ final class OrganizeStore: ObservableObject {
         if excluded.contains(move.src) { excluded.remove(move.src) } else { excluded.insert(move.src) }
     }
 
-    func toggle(_ destination: OrganizeProposal.Destination) {
-        let all = Set(destination.files.map(\.src))
+    /// A folder's tick: all its files move, or none.
+    func toggle(sources all: Set<String>) {
         if all.isSubset(of: excluded) { excluded.subtract(all) } else { excluded.formUnion(all) }
     }
 

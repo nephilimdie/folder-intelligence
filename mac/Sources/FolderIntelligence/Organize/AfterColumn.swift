@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// How it would be: each folder with the files it receives. Untick what should stay where it is.
+/// How it would be: the destination folders as a tree (subfolders inside their folder, new ones
+/// marked), each file with where it comes from, and how many stay put. Untick what should stay.
 struct AfterColumn: View {
     @ObservedObject var store: OrganizeStore
     let proposal: OrganizeProposal
@@ -13,42 +14,16 @@ struct AfterColumn: View {
                                      : String(localized: "Untick the files that should stay where they are."))
                 .font(.system(size: 12)).foregroundStyle(Palette.muted)
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 6) {
-                    ForEach(proposal.after) { destination in
-                        DisclosureGroup {
-                            ForEach(destination.files) { move in
-                                Toggle(isOn: Binding(get: { !store.excluded.contains(move.src) },
-                                                     set: { _ in store.toggle(move) })) {
-                                    HStack(spacing: 6) {
-                                        Text(move.name).font(.system(size: 12.5)).foregroundStyle(Palette.ink).lineLimit(1)
-                                            .truncationMode(.middle)
-                                        if !move.from.isEmpty {
-                                            Text(String(localized: "from \(move.from)"))
-                                                .font(.system(size: 11)).foregroundStyle(Palette.muted).lineLimit(1)
-                                        }
-                                    }
-                                }
-                                .toggleStyle(.checkbox)
-                                .padding(.leading, 6)
-                            }
-                        } label: {
-                            Toggle(isOn: Binding(get: { !Set(destination.files.map(\.src)).isSubset(of: store.excluded) },
-                                                 set: { _ in store.toggle(destination) })) {
-                                HStack(spacing: 8) {
-                                    Image(systemName: "folder.fill").foregroundStyle(Palette.muted)
-                                    Text(destination.folder).font(.system(size: 13, weight: .semibold))
-                                        .foregroundStyle(Palette.ink)
-                                    Text("\(destination.files.count)").font(.system(size: 11.5, design: .monospaced))
-                                        .foregroundStyle(Palette.muted)
-                                    if let purpose = proposal.purpose(of: destination.folder), !purpose.isEmpty {
-                                        Text(purpose).font(.system(size: 11.5)).foregroundStyle(Palette.muted).lineLimit(1)
-                                    }
-                                }
-                            }
-                            .toggleStyle(.checkbox)
-                        }
+                VStack(alignment: .leading, spacing: 4) {
+                    DestinationTreeContent(store: store, proposal: proposal, node: proposal.afterTree, depth: 0)
+                    if proposal.staying > 0 {
+                        Label(String(localized: "\(proposal.staying) files stay where they are, with their subfolders"),
+                              systemImage: "pin")
+                            .font(.system(size: 12)).foregroundStyle(Palette.muted)
+                            .padding(.top, 8)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.trailing, 8)
             }
         }

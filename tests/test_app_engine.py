@@ -200,3 +200,34 @@ def test_place_suggest_runs_as_a_job_with_the_proposal(sample_dir):
     assert by_id[1]["result"]["job"] and "file not found" in by_id[2]["error"]["message"]
     done = [m["job"] for m in messages if m.get("event") == "job_done"]
     assert done and done[0]["placement"]["name"] == some.name and done[0]["text"]
+
+
+def test_proposal_trees_show_subfolders_and_files(tmp_path):
+    from folder_intelligence import organizer
+    from folder_intelligence.app_engine.proposal_tree import ProposalTree
+
+    root = tmp_path / "Lavoro"
+    (root / "Nextip" / "BustePaga").mkdir(parents=True)
+    paths = [root / "Nextip" / "BustePaga" / "SB_01.pdf", root / "Nextip" / "nota.txt", root / "cv.pdf"]
+    before = ProposalTree.before(root, paths)
+    nextip = before["folders"][0]
+    assert (before["count"], nextip["name"], nextip["count"]) == (3, "Nextip", 2)
+    assert nextip["folders"][0]["path"] == "Nextip/BustePaga" and nextip["files"] == ["nota.txt"]
+    plan = organizer.Plan("organize", str(root), [organizer.Move(str(root / "cv.pdf"), str(root / "Personale/CV/cv.pdf"))])
+    after = ProposalTree.after(root, plan)
+    cv = after["folders"][0]["folders"][0]
+    assert cv["path"] == "Personale/CV" and cv["new"] and cv["files"][0]["from"] == ""
+
+
+def test_ai_plan_keeps_files_already_inside_the_chosen_folder(tmp_path):
+    from folder_intelligence.models import FileInfo
+    from folder_intelligence.organizing.organize_advisor import OrganizeAdvisor
+
+    root = tmp_path / "Lavoro"
+    (root / "Nextip" / "BustePaga").mkdir(parents=True)
+    inside = root / "Nextip" / "BustePaga" / "SB_01.pdf"
+    loose = root / "nextip_contratto.pdf"
+    for p in (inside, loose):
+        p.write_text("x")
+    plan = OrganizeAdvisor._plan([FileInfo(inside, 1, 0.0), FileInfo(loose, 1, 0.0)], root, {1: "Nextip", 2: "Nextip"})
+    assert [m.src for m in plan.moves] == [str(loose)]   # niente appiattimento di BustePaga

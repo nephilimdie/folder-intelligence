@@ -35,6 +35,9 @@ struct OrganizeProposal: Decodable {
     let skipped: Int
     let before: [Before]
     let after: [Destination]
+    let beforeTree: FolderNode
+    let afterTree: DestinationNode
+    let staying: Int            // files that stay where they are
     let reply: String?          // the AI's explanation, when the proposal is the AI's
     let folders: [Purpose]?
 

@@ -216,3 +216,8 @@
 "Where should “%@” go?" = "Dove va messo «%@»?";
 "Move to the Proposed Folder" = "Sposta nella cartella proposta";
 "Put it in %@? %@" = "Lo metto in %@? %@";
+
+/* Tidy up: trees */
+"and %lld more files" = "e altri %lld file";
+"from the main folder" = "dalla cartella principale";
+"%lld files stay where they are, with their subfolders" = "%lld file restano dove sono, con le loro sottocartelle";

@@ -72,8 +72,8 @@ class OrganizeAdvisor:
             if not folder:
                 continue
             target = root / folder
-            if f.path.parent == target:
-                continue
+            if target in f.path.parents:
+                continue   # è già dentro (anche in una sua sottocartella): non si appiattisce
             dst = organizer.unique_destination(target / f.name, reserved)
             reserved.add(dst)
             plan.moves.append(organizer.Move(str(f.path), str(dst), folder))

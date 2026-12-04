@@ -44,16 +44,23 @@ class OrganizeMethods:
             await self.ctx.ensure_classified(scan)
         files = scan.files if params.get("recursive") else [f for f in scan.files if f.path.parent == root]
         plan = OrganizePlanner(document_date(self.ctx.intelligence.index)).plan(files, root, method)
-        return self._proposal(root, method.value, files, plan)
+        return self._proposal(root, method.value, files, plan, everything=scan.files)
 
-    def _proposal(self, root: Path, method: str, files: list, plan: organizer.Plan, **extra: Any) -> dict[str, Any]:
+    def _proposal(self, root: Path, method: str, files: list, plan: organizer.Plan, everything: list | None = None,
+                  **extra: Any) -> dict[str, Any]:
+        """`everything`: tutti i file della cartella (anche nelle sottocartelle), per l'albero di com'è adesso."""
+        from .proposal_tree import ProposalTree
+
         plan_id = uuid.uuid4().hex[:8]
         self.plans[plan_id] = plan
         for old in list(self.plans)[:-KEPT_PLANS]:
             self.plans.pop(old)
         return {"plan": plan_id, "root": str(root), "method": method, "files": len(files),
                 "moves": len(plan.moves), "skipped": len(plan.skipped),
-                "before": self._before(root, [f.path for f in files]), "after": self._after(root, plan), **extra}
+                "before": self._before(root, [f.path for f in files]), "after": self._after(root, plan),
+                "before_tree": ProposalTree.before(root, [f.path for f in (everything or files)]),
+                "after_tree": ProposalTree.after(root, plan),
+                "staying": len(files) - len(plan.moves), **extra}
 
     async def ask_ai(self, params: dict[str, Any]) -> dict[str, Any]:
         """Tu spieghi a cosa serve la cartella (o cosa cambiare); l'AI propone. È un lavoro: avanzamento
@@ -85,7 +92,8 @@ class OrganizeMethods:
             files, root, talk, ctx.progress, ctx.cancel)
         talk.append({"role": "assistant",
                      "content": reply + " Folders: " + ", ".join(f["name"] for f in folders)})
-        return CommandResult(reply, {"proposal": self._proposal(root, "ai", files, plan, reply=reply, folders=folders)})
+        return CommandResult(reply, {"proposal": self._proposal(root, "ai", files, plan, everything=scan.files,
+                                                                reply=reply, folders=folders)})
 
     @staticmethod
     def _before(root: Path, paths: list[Path]) -> list[dict[str, Any]]:
