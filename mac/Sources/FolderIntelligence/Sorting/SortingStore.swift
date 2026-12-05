@@ -71,6 +71,7 @@ final class SortingStore: ObservableObject {
         arrivals[at].progress = nil
         if let placement = job.placement {
             arrivals[at].choices = placement.choices
+            arrivals[at].companions = placement.companions ?? []
             arrivals[at].state = .ready
             if arrivals[at].watchedFolder != nil { onProposal(arrivals[at]) }
         } else {
@@ -97,9 +98,20 @@ final class SortingStore: ObservableObject {
             case .success(let reply):
                 let path = reply["path"] as? String ?? folder.appendingPathComponent(arrival.url.lastPathComponent).path
                 self.arrivals[at].state = .moved(to: URL(fileURLWithPath: path), operation: reply["operation"] as? String)
+                self.followCompanions(of: arrival, into: folder)
             case .failure(let error):
                 self.arrivals[at].state = .failed(error.message)
             }
+        }
+    }
+
+    /// Front and back go together: once one side is moved, the other proposes the same folder first.
+    private func followCompanions(of moved: Arrival, into folder: URL) {
+        for at in arrivals.indices where arrivals[at].id != moved.id && arrivals[at].state == .ready {
+            let other = arrivals[at]
+            guard moved.companions.contains(other.url.path) || other.companions.contains(moved.url.path) else { continue }
+            let first = PlaceChoice.together(with: moved.url.lastPathComponent, in: folder)
+            arrivals[at].choices = [first] + other.choices.filter { $0.folder != folder.path }
         }
     }
 

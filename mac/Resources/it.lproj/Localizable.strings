@@ -327,3 +327,4 @@
 "ascending" = "crescente";
 "descending" = "decrescente";
 "The files (%lld)" = "I file (%lld)";
+"Together with %@, which you put here." = "Insieme a %@, che hai messo qui.";

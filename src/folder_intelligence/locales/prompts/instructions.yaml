@@ -60,7 +60,8 @@ fields:
     "fields": {"kind": "<one of: $kinds (id_document only for identity cards, passports and driving licences; tax_document for CUD, F24, 730 and tax returns)>", "date": "<YYYY-MM-DD or null>", "amount": <total amount as a number
     or null>, "currency": "<ISO code or null>", "issuer": "<the proper name of the company, bank or shop that
     issued it, exactly as written on the document (e.g. the name in the header), or null>",
-    "number": "<invoice/receipt/document number or null>"}
+    "number": "<invoice/receipt/document number or null>", "holder": "<the person the document belongs to
+    (the holder of an identity card or passport, the employee of a payslip), as written, or null>"}
 
 vision:
   photo: >-

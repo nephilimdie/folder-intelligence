@@ -1122,3 +1122,5 @@ versions:
 result_table:
   tax: [cud, "certificazione unica", f24, "730", "modello redditi", "dichiarazione dei redditi", "unico", isee]
   money: [fattur, bollett, scontrin, ricevut, "busta paga", "buste paga", cedolin, "estratto conto", "estratti conto", spese, pagament, importi]
+place:
+  sides: [fronte, retro, davanti, dietro, lato, pagina, pag, frontale, posteriore]

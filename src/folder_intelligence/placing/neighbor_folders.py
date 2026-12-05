@@ -25,7 +25,8 @@ class NeighborFolders:
         self.index = index
         self.home = home or Path.home()
 
-    def find(self, doc: dict[str, Any], limit: int = 8) -> list[tuple[Path, float, int, list[str]]]:
+    def find(self, doc: dict[str, Any], limit: int = 8,
+             related: list[str] | None = None) -> list[tuple[Path, float, int, list[str]]]:
         """[(cartella, punteggio 0..1, quanti file simili, alcuni esempi)] dalla più adatta."""
         path = Path(doc["path"])
         scores: dict[Path, float] = defaultdict(float)
@@ -46,9 +47,10 @@ class NeighborFolders:
         if terms:
             need = 2 if len(terms) >= 3 else 1
             add([(p, s) for p, s, _snip in self.index.fts(words, None, FTS_LIMIT, min_match=need)])
-        vector = self.index.embedding(path)
-        if vector:
-            add(self.index.semantic(vector, None, SEMANTIC_LIMIT, min_score=SEMANTIC_FLOOR))
+        for other in [str(path), *(related or [])]:   # anche il significato degli altri lati (il fronte)
+            vector = self.index.embedding(other)
+            if vector:
+                add(self.index.semantic(vector, None, SEMANTIC_LIMIT, min_score=SEMANTIC_FLOOR))
         if not scores:
             return []
         best = max(scores.values())

@@ -17,6 +17,7 @@ struct Arrival: Identifiable, Equatable {
     let watchedFolder: URL?
     var state: State = .waiting
     var choices: [PlaceChoice] = []
+    var companions: [String] = []
     var progress: EngineJob.Progress?
 
     var isDone: Bool {

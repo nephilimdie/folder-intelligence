@@ -82,3 +82,39 @@ def test_moving_the_file_goes_to_history_and_undoes(tmp_path, monkeypatch):
         assert (root / "nota.txt").exists()
 
     asyncio.run(flow())
+
+
+def test_front_and_back_of_a_document_are_companions(tmp_path):
+    from folder_intelligence.placing import CompanionFiles
+
+    for name in ("CI_Stefano_fronte.jpeg", "CI_Stefano_retro.jpeg", "CI_Gianni_fronte.png", "fattura.pdf"):
+        (tmp_path / name).write_text("x")
+    assert CompanionFiles.key("CI_Stefano_retro.jpeg") == "ci stefano"
+    assert [p.name for p in CompanionFiles.of(tmp_path / "CI_Stefano_retro.jpeg")] == ["CI_Stefano_fronte.jpeg"]
+    assert CompanionFiles.of(tmp_path / "fattura.pdf") == []
+
+
+def test_the_back_side_is_placed_with_what_the_front_says(tmp_path):
+    home, index = _home(tmp_path)
+    back = home / "Downloads" / "retro.jpeg"
+    back.write_text("x")
+    index.upsert({"path": str(back), "name": back.name, "ext": ".jpeg", "size": 1, "mtime": 0.0,
+                  "category": "immagini", "title": "", "description": "codice a barre", "text": ""})
+    front = index.get(home / "Downloads" / "F24_Rossi_marzo.pdf")
+    choices = asyncio.run(PlacementAdvisor(None, index, home).suggest(index.get(back), [front]))
+    assert choices[0].display == "~/Documents/Clienti/Rossi"
+
+
+def test_two_sides_are_the_same_document_when_the_ai_finds_the_same_number_or_holder():
+    from folder_intelligence.placing.document_match import DocumentMatch
+
+    front = {"text": "CARTA DI IDENTITÀ BASSETTO STEFANO CA7 0719RS",
+             "metadata": {"fields": {"kind": "id_document", "number": "CA7 0719RS", "holder": "Stefano Bassetto"}}}
+    back = {"text": "C<ITACA70719RS5<<<< BASSETTO<<STEFANO",
+            "metadata": {"fields": {"kind": "id_document", "holder": "BASSETTO STEFANO"}}}
+    other_card = {"text": "CA1 2345AB", "metadata": {"fields": {"kind": "id_document", "number": "CA12345AB",
+                                                                  "holder": "Gianni Rossi"}}}
+    invoice = {"text": "CA70719RS", "metadata": {"fields": {"kind": "invoice", "number": "CA70719RS"}}}
+    assert DocumentMatch.same(front, back)          # stesso numero (anche nella riga MRZ) e stesso titolare
+    assert not DocumentMatch.same(front, other_card)
+    assert not DocumentMatch.same(front, invoice)   # tipo diverso

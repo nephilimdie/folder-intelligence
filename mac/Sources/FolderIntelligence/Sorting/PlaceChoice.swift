@@ -11,5 +11,12 @@ struct PlaceChoice: Decodable, Identifiable, Equatable {
     let sameName: Bool
 
     var id: String { folder }
+
+    /// The folder its other side just went to, first.
+    static func together(with name: String, in folder: URL) -> PlaceChoice {
+        PlaceChoice(folder: folder.path, display: folder.path.replacingOccurrences(of: NSHomeDirectory(), with: "~"),
+                    reason: String(localized: "Together with \(name), which you put here."), new: false,
+                    similar: 0, samples: [name], sameName: false)
+    }
     var url: URL { URL(fileURLWithPath: folder, isDirectory: true) }
 }

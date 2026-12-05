@@ -37,15 +37,50 @@ class PlaceMethods:
         from ..placing import PlacementAdvisor
 
         index = ctx.intelligence.index
-        try:
-            doc = await ctx.intelligence.analyze(path, deep=False)   # passo veloce: testo ed embedding, subito
-        except Exception:   # solo su iCloud, illeggibile: si propone col solo nome
-            doc = None
-        choices = await PlacementAdvisor(ctx.ai, index).suggest(doc or {"path": str(path), "name": path.name})
+        # l'AI legge il documento (modello visivo per le foto): sa cos'è, di chi è, chi l'ha emesso
+        deep = ctx.ai is not None
+        if ctx.progress:
+            ctx.progress("read", 0, 1)
+        doc = await PlaceMethods._read(ctx, path, deep)
+        companions = await PlaceMethods._companions(ctx, path, doc, deep)
+        choices = await PlacementAdvisor(ctx.ai, index).suggest(doc or {"path": str(path), "name": path.name},
+                                                               companions)
         text = (_("app.place_found", name=path.name, folder=choices[0].display) if choices
                 else _("app.place_nothing", name=path.name))
         return CommandResult(text, {"placement": {"path": str(path), "name": path.name,
-                                                  "choices": [c.to_dict() for c in choices]}})
+                                                  "choices": [c.to_dict() for c in choices],
+                                                  "companions": [c["path"] for c in companions]}})
+
+    @staticmethod
+    async def _read(ctx: Any, path: Path, deep: bool) -> dict[str, Any] | None:
+        """Il file letto: con `deep` anche capito dall'AI (se finora era solo il passo veloce, lo rilegge)."""
+        try:
+            doc = await ctx.intelligence.analyze(path, deep=deep)
+            if deep and doc and not (doc.get("metadata") or {}).get("enriched", True):
+                doc = await ctx.intelligence.analyze(path, force=True, deep=True)
+            return doc
+        except Exception:   # solo su iCloud, illeggibile: si propone col solo nome
+            return None
+
+    @staticmethod
+    async def _companions(ctx: Any, path: Path, doc: dict[str, Any] | None, deep: bool) -> list[dict[str, Any]]:
+        """Gli altri lati dello stesso documento (fronte e retro, pagina 1 e 2): file arrivati insieme che
+        l'AI riconosce dello stesso tipo e con lo stesso numero o titolare; il nome uguale aiuta."""
+        from ..placing import CompanionFiles
+        from ..placing.document_match import DocumentMatch
+
+        from ..classifier import RuleClassifier
+
+        rules = RuleClassifier()
+        kind = rules.classify(path)["category"]
+        by_name = set(CompanionFiles.of(path))
+        nearby = [p for p in CompanionFiles.nearby(path) if p not in by_name and rules.classify(p)["category"] == kind]
+        found: list[dict[str, Any]] = []
+        for other in [*by_name, *nearby]:
+            other_doc = await PlaceMethods._read(ctx, other, deep)
+            if other_doc and (other in by_name or (doc and DocumentMatch.same(doc, other_doc))):
+                found.append(other_doc)
+        return found[:3]
 
     async def apply(self, params: dict[str, Any]) -> dict[str, Any]:
         """Sposta il file nella cartella scelta (creandola se è nuova); il nome resta, mai sovrascritto."""

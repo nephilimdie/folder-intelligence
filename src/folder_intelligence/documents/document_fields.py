@@ -23,11 +23,13 @@ class DocumentFields:
     currency: str | None = None      # ISO: EUR, USD…
     issuer: str | None = None        # chi l'ha emesso (banca, negozio, azienda)
     number: str | None = None        # numero di fattura, ricevuta, pratica…
+    holder: str | None = None        # a chi appartiene (il titolare di una carta d'identità, di una busta paga)
     extra: dict[str, str] = field(default_factory=dict)
 
     @property
     def empty(self) -> bool:
-        return self.kind is DocumentKind.OTHER and not any((self.date, self.amount, self.issuer, self.number))
+        return self.kind is DocumentKind.OTHER and not any((self.date, self.amount, self.issuer, self.number,
+                                                            self.holder))
 
     def search_terms(self) -> list[str]:
         """Parole da rendere cercabili (tag): emittente e numero non sempre sono nel testo letto."""
@@ -62,6 +64,7 @@ class DocumentFields:
             currency=(clean("currency") or currency or "").upper()[:3] or None,
             issuer=None if (clean("issuer") or "").lower() in _GENERIC_ISSUERS else clean("issuer"),
             number=clean("number"),
+            holder=clean("holder"),
             extra={str(k): str(v)[:120] for k, v in (data.get("extra") or {}).items()} if isinstance(
                 data.get("extra"), dict) else {},
         )

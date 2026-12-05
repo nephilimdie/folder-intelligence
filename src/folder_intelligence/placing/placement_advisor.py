@@ -26,7 +26,9 @@ class PlacementAdvisor:
         self.index = index
         self.home = home or Path.home()
 
-    async def suggest(self, doc: dict[str, Any]) -> list[Placement]:
+    async def suggest(self, doc: dict[str, Any], companions: list[dict[str, Any]] | None = None) -> list[Placement]:
+        """`companions`: gli altri lati dello stesso documento (fronte/retro): si decide guardando tutti."""
+        self._companions = companions or []
         choices = await self._choices(doc)
         for c in choices:
             c.same_name = (Path(c.folder) / Path(doc["path"]).name).exists()
@@ -35,7 +37,8 @@ class PlacementAdvisor:
     async def _choices(self, doc: dict[str, Any]) -> list[Placement]:
         here = Path(doc["path"]).parent
         known = [self._at(f, _("app.place_similar", n=n, names=", ".join(names[:3])), similar=n, samples=names)
-                 for f, _score, n, names in NeighborFolders(self.index, self.home).find(doc)]
+                 for f, _score, n, names in NeighborFolders(self.index, self.home).find(
+                     self._together(doc), related=[c["path"] for c in self._companions])]
         standard = self._standard(doc.get("category") or "")
         if standard is not None and all(p.folder != str(standard) for p in known):
             known.append(self._at(standard, _("app.place_standard")))
@@ -55,7 +58,10 @@ class PlacementAdvisor:
         lines = [f"- {p.display}" + (f" (already holds: {', '.join(p.samples)})" if p.samples else " (standard folder)")
                  for p in known]
         text = (doc.get("text") or "")[:EXCERPT].replace("\n", " ")
-        prompt = (f"File: {doc.get('name')}\nType: {doc.get('category') or ''} {doc.get('kind') or ''}\n"
+        together = "".join(f"Goes with: {c.get('name')} ({c.get('title') or ''}: {(c.get('description') or '')[:160]}); "
+                           "put them in the same folder\n" for c in self._companions)
+        doc = self._together(doc)
+        prompt = (together + f"File: {doc.get('name')}\nType: {doc.get('category') or ''} {doc.get('kind') or ''}\n"
                   f"Title: {doc.get('title') or ''}\nDescription: {doc.get('description') or ''}\n"
                   f"Date: {(doc.get('metadata') or {}).get('date') or ''}\nText: {text}\n\nCandidate folders:\n"
                   + "\n".join(lines))
@@ -74,6 +80,17 @@ class PlacementAdvisor:
                 out.append(self._at(new, reason, new=not new.is_dir()))
         seen: set[str] = set()
         return [p for p in out if not (p.folder in seen or seen.add(p.folder))]
+
+    def _together(self, doc: dict[str, Any]) -> dict[str, Any]:
+        """Il documento con titolo e descrizione dei suoi altri lati: il retro di una carta d'identità
+        da solo dice poco (un codice a barre), con il fronte dice cos'è."""
+        if not self._companions:
+            return doc
+        merged = dict(doc)
+        for key in ("title", "description"):
+            parts = [str(d.get(key) or "") for d in (doc, *self._companions)]
+            merged[key] = " ".join(p for p in parts if p)[:400]
+        return merged
 
     def _at(self, folder: Path, reason: str, **extra: Any) -> Placement:
         return Placement(str(folder), reason, display=Placement.shown(folder, self.home), **extra)

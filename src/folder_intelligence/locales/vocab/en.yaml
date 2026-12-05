@@ -893,3 +893,5 @@ versions:
 result_table:
   tax: ["tax return", "w-2", "p60", "tax certificate"]
   money: [invoice, bill, receipt, payslip, "pay slip", "bank statement", expense, payment, amount]
+place:
+  sides: [front, back, side, page, recto, verso]
