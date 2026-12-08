@@ -23,7 +23,15 @@ class SearchThreadRepository:
         return self._path or app_home() / "threads.enc"
 
     def list(self, limit: int = KEPT) -> list[dict[str, Any]]:
-        return sorted(self._load(), key=lambda t: t["updated"], reverse=True)[:limit]
+        """Le più recenti prima; la stessa ricerca fatta più volte (stesse domande) compare una volta sola."""
+        seen: set[tuple[str, ...]] = set()
+        out = []
+        for t in sorted(self._load(), key=lambda t: t["updated"], reverse=True):
+            asked = tuple(q.strip().lower() for q in t.get("questions") or [t.get("title", "")])
+            if asked not in seen:
+                seen.add(asked)
+                out.append(t)
+        return out[:limit]
 
     def record(self, thread: str, question: str, total: int | None) -> None:
         """Una domanda fatta in una ricerca (la prima le dà il titolo) e quanti file ha trovato."""

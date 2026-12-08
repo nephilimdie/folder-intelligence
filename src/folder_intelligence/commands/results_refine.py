@@ -50,4 +50,8 @@ class RefineResultsCommand(Command):
         n = len(rs.visible())
         head = (_("results_refine.files", query=rs.query, n=n, filters=desc) if desc
                 else _("results_refine.all_files", query=rs.query, n=n))
-        return results_reply(rs, head)
+        reply = results_reply(rs, head)
+        from .results_reply import app_answer
+
+        reply.data["reply"] = app_answer(rs, [])   # "5 file restano: 2019 · solo pdf."
+        return reply

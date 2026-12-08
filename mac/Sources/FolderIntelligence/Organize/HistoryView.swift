@@ -21,7 +21,7 @@ struct HistoryView: View {
                     HStack {
                         Text(op.label).font(.system(size: 13, weight: .semibold))
                         Spacer()
-                        Text(op.statusLabel).font(.system(size: 11)).foregroundStyle(.secondary)
+                        HistoryStatus(status: op.status, label: op.statusLabel)
                     }
                     Text(op.shortRoot).font(.system(size: 11.5)).foregroundStyle(.secondary).lineLimit(1)
                         .truncationMode(.head)

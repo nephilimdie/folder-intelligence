@@ -657,6 +657,17 @@ results_refine:
   files: '🔎 «{query}»: {n} files ({filters}).'
   filtersre_sorts_results_last_search: Filters or re-sorts the results of the last search (type, date, folder, order)
 results_reply:
+  app_rest_by_amount_one: "The other file follows by amount."
+  app_rest_by_date_one: "The other file follows by date."
+  app_expensive: "The most expensive is “{title}”: {amount}."
+  app_cheap: "The cheapest is “{title}”: {amount}."
+  app_recent: "The newest is “{title}”, from {date}."
+  app_old: "The oldest is “{title}”, from {date}."
+  app_rest_by_amount: "The other {n} files follow by amount."
+  app_rest_by_date: "The other {n} files follow by date."
+  app_filtered: "{n} files left: {filters}."
+  app_none: "No files left with {filters}. Try removing a filter."
+  app_no_amounts: "I don't know the amount of these {n} files, so I can't tell which costs more."
   highest: "The highest is {title}: {amount}."
   lowest: "The lowest is {title}: {amount}."
   if_have_newer_one_may_folder: 'If you have a newer one it may be in a folder not indexed yet (e.g. the Photos library or iCloud Drive): tell me where and I''ll look there.'

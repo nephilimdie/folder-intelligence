@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+NOT_PRICES = {"bank_statement", "payslip"}   # importi che non si confrontano con quelli pagati
+
 
 @dataclass
 class Hit:
@@ -19,6 +21,12 @@ class Hit:
     mtime: float = 0.0
     date: str | None = None          # data del documento (dall'AI o dal testo), se nota
     amount: float | None = None      # importo del documento (campi estratti), se noto
+    kind: str = ""                   # tipo di documento (invoice, bank_statement…), se noto
+
+    @property
+    def priced(self) -> bool:
+        """L'importo è un prezzo pagato? Il saldo di un estratto conto o un netto in busta paga no."""
+        return self.amount is not None and self.kind not in NOT_PRICES
 
     @property
     def name(self) -> str:

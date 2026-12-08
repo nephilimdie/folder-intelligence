@@ -44,7 +44,8 @@ class ResultSet:
             out.append(Hit(path=h.path, title=d.get("title") or Path(h.path).name, score=round(h.score, 4),
                            sources=list(dict.fromkeys(h.sources)), snippet=h.snippet,
                            description=d.get("description") or "", size=d.get("size") or 0,
-                           mtime=d.get("mtime") or 0.0, date=fields.date or meta.get("date"), amount=fields.amount))
+                           mtime=d.get("mtime") or 0.0, date=fields.date or meta.get("date"), amount=fields.amount,
+                           kind="" if fields.kind.value == "other" else fields.kind.value))
         return cls(query=query, root=str(root) if root else "", hits=out)
 
     @classmethod

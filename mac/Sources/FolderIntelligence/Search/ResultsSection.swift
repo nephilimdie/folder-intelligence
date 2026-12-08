@@ -12,14 +12,17 @@ struct ResultsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 3), alignment: .leading,
-                      spacing: 16) {
+            // the best three side by side, all as tall as the tallest: a two-line title never makes one stick out
+            HStack(alignment: .top, spacing: 16) {
                 ForEach(Array(hits.prefix(3).enumerated()), id: \.element.id) { index, hit in
                     FileCard(hit: hit, about: table?.row(hit.path)?.about, selected: chosen == hit,
                              select: { chosen = hit }, open: { FileActions.open(hit) },
                              preview: { preview(hits, index) }, findPhoto: findPhoto, excludeFolder: excludeFolder)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 }
+                ForEach(0..<max(0, 3 - hits.count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity) }
             }
+            .fixedSize(horizontal: false, vertical: true)
             if let table, !table.rows.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(String(localized: "All the files"))

@@ -95,8 +95,9 @@ class ResultTable:
 
     @staticmethod
     def _money(value: float) -> str:
-        whole = f"{value:,.2f}".replace(",", " ").replace(".", ",").replace(" ", ".")
-        return f"{whole} €"
+        from .money import money
+
+        return money(value)
 
     @staticmethod
     def _bytes(size: int) -> str:

@@ -8,6 +8,7 @@ from pathlib import Path
 from ..i18n import _
 from .constants import SORT_LABELS, TYPE_GROUPS
 from .hit import Hit
+from .money import money
 
 
 def in_folder(path: str, folder: str) -> bool:
@@ -19,7 +20,8 @@ def in_folder(path: str, folder: str) -> bool:
 
 
 def _money(value: float) -> str:
-    return f"{value:,.2f}".replace(",", "x").replace(".", ",").replace("x", ".").removesuffix(",00") + " €"
+    """Le soglie dei filtri sono cifre tonde: "sopra 100 €", non "100,00 €"."""
+    return money(value).replace(",00 €", " €")
 
 
 @dataclass
@@ -47,10 +49,13 @@ class Filters:
             hits = [h for h in hits if h.amount is not None and h.amount >= self.min_amount]
         if self.max_amount is not None:
             hits = [h for h in hits if h.amount is not None and h.amount <= self.max_amount]
+        # "la più cara": se tra i file ci sono prezzi pagati, saldi e stipendi vanno dopo (non sono prezzi)
+        prices = any(h.priced for h in hits)
+        last = (lambda h: h.amount is None or (prices and not h.priced))
         key = {"date": lambda h: -h.when.timestamp(), "date_asc": lambda h: h.when.timestamp(),
                "name": lambda h: h.name.lower(),
-               "amount": lambda h: (h.amount is None, -(h.amount or 0)),
-               "amount_asc": lambda h: (h.amount is None, h.amount or 0),
+               "amount": lambda h: (last(h), -(h.amount or 0)),
+               "amount_asc": lambda h: (last(h), h.amount or 0),
                "size": lambda h: -h.size}.get(self.sort)
         return sorted(hits, key=key) if key else list(hits)
 

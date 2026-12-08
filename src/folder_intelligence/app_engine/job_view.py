@@ -28,7 +28,9 @@ class JobView:
                 if results["kind"] == "sources":   # la risposta resta, le fonti diventano file da aprire
                     view["text"] = str(job.result_data.get("answer") or view["text"])
                 else:   # i file sono l'elenco: del testo resta il riepilogo, con le parole di chi ha chiesto
-                    view["text"] = _("search.app_found", n=results["total"], query=job.title)
+                    # una domanda di seguito ha la sua risposta ("La più cara è…"); una ricerca, il conteggio
+                    view["text"] = str(job.result_data.get("reply")
+                                       or _("search.app_found", n=results["total"], query=job.title))
         if job.confirmation:
             from ..cli import confirmation_options
 

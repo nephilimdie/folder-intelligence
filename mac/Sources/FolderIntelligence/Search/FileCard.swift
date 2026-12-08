@@ -33,6 +33,7 @@ struct FileCard: View {
                         .lineLimit(3, reservesSpace: true)
                         .padding(.bottom, 2)
                 }
+                Spacer(minLength: 0)   // where it is and the fact sit at the bottom of every card
                 HStack(spacing: 6) {
                     Text(hit.shortFolder).lineLimit(1).truncationMode(.head)
                     Spacer(minLength: 4)
@@ -45,6 +46,7 @@ struct FileCard: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
+            .frame(maxHeight: .infinity, alignment: .top)
         }
         .background(Palette.card)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))

@@ -24,7 +24,7 @@ def test_invoices_get_issuer_amount_and_a_total():
     row = table["rows"][0]
     assert row["path"] == "/d/f0.pdf"
     assert row["cells"]["amount"] == "84,20 €" and row["about"].startswith("Bolletta luce")
-    assert table["footer"]["amount"].endswith("1.363,30 €")
+    assert table["footer"]["amount"].endswith("1363,30 €")   # come le schede: il punto delle migliaia da 10.000
 
 
 def test_photos_get_when_and_camera_and_empty_columns_vanish():
