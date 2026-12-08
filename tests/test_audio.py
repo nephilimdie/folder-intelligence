@@ -38,3 +38,25 @@ def test_spoken_words_become_searchable_and_old_audio_is_requeued(tmp_path):
     assert AudioQueue.requeue(di.index) == 0                    # …e poi non più
     hits = asyncio.run(di.search("documenti processo tribunale", root=tmp_path))
     assert any(h.path == str(audio) for h in hits)
+
+
+class BrokenTranscriber(Transcriber):
+    name = "broken"
+
+    def available(self):
+        return True
+
+    def transcribe(self, path, max_seconds):
+        raise RuntimeError("no audio track")
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="serve ffmpeg")
+def test_a_file_that_cannot_be_transcribed_is_not_queued_again(tmp_path):
+    video = tmp_path / "muto.webm"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=64x64:d=1",
+                    str(video)], check=True)
+    di = DocumentIntelligence(None, index=Index(), use_vision=False)
+    di.transcriber, di._audio_requeued = BrokenTranscriber(), True
+    asyncio.run(di.analyze_many([video], deep=True))
+    assert di.index.get(video)["metadata"]["transcribed"] is False
+    assert AudioQueue.requeue(di.index) == 0                    # tried once: it stays out of the queue

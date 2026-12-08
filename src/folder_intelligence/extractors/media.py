@@ -59,6 +59,8 @@ class MediaExtractor(Extractor):
                 frame.unlink(missing_ok=True)
         if ctx.deep and ctx.transcriber is not None:
             transcript = await self._transcribe(path, ctx)
+            # tried and failed (no audio track, unreadable): marked, so it is not queued again forever
+            meta["transcribed"] = transcript is not None
             if transcript is not None:
                 meta.update(transcribed=True, spoken_language=transcript.language)
                 if not transcript.empty:

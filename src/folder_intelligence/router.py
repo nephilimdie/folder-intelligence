@@ -158,17 +158,25 @@ class Router:
         if rules.type in SHORTCUTS or pinned_question or (pending is not None and rules.type in ("confirm", "cancel")):
             return done(RoutePlan([rules], "shortcut"))
         if self.mode == "rules" or not await self._ai_ready():
-            return done(RoutePlan([rules], "rules"))
+            return done(RoutePlan([self._without_ai(rules, text)], "rules"))
 
         # 2) AI
         try:
             data = await asyncio.wait_for(self._ask_ai(text, ctx), ROUTER_TIMEOUT)
         except Exception as e:  # noqa: BLE001 - qualsiasi problema → regole
-            plan = RoutePlan([rules], "rules")
+            plan = RoutePlan([self._without_ai(rules, text)], "rules")
             plan.notes.append(_("router.ai_router_not_available_using_rules", error=e.__class__.__name__))
             return done(plan)
         plan = self.validate(data, rules, text)
         return done(plan)
+
+    def _without_ai(self, rules: Intent, text: str) -> Intent:
+        """The AI is set up but not answering (Ollama off, a timeout): the rules know only commands,
+        so any other sentence is still a search ("le fatture del 2019"), never a "didn't understand"."""
+        if self.ai and self.mode != "rules" and rules.type == "unknown" and text.strip() \
+                and self.registry.get("search") is not None:
+            return Intent("search", args={"query": text.strip()})
+        return rules
 
     _warming = False
 

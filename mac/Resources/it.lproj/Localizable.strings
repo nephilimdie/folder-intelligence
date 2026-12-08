@@ -302,6 +302,7 @@
 "Your searches will gather here; they keep working while you start another one." = "Qui si raccolgono le tue ricerche; continuano a lavorare mentre ne inizi un'altra.";
 "Working…" = "Ci sto lavorando…";
 "%lld refinements" = "%lld raffinamenti";
+"1 refinement" = "1 raffinamento";
 
 /* Critique fixes */
 "Name…" = "Dai un nome…";
@@ -328,3 +329,11 @@
 "descending" = "decrescente";
 "The files (%lld)" = "I file (%lld)";
 "Together with %@, which you put here." = "Insieme a %@, che hai messo qui.";
+
+/* The local AI (Ollama) state */
+"The local AI is off" = "L'AI locale è spenta";
+"Searches find only the words you type, without understanding the question." = "Le ricerche trovano solo le parole che scrivi, senza capire la domanda.";
+"Start Ollama" = "Avvia Ollama";
+"Starting Ollama…" = "Avvio Ollama…";
+"Without the local AI: I searched the words as you wrote them." = "Senza l'AI locale: ho cercato le parole così come le hai scritte.";
+"The local AI is slower than usual: it may be busy with another app. Your question stays in line." = "L'AI locale è più lenta del solito: forse è occupata da un'altra app. La tua domanda resta in coda.";

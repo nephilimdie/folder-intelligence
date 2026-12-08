@@ -79,3 +79,24 @@ def test_ai_models_are_listed_by_file_type_not_searched_as_text(tmp_path):
     names = [h.path.rsplit("/", 1)[-1] for h in a.last_results.visible()]
     assert names == ["unet.safetensors", "llm.gguf", "diffusion_pytorch_model.bin"]   # dal più pesante
     assert "app_settings" not in str(out) and "data.bin" not in str(out)
+
+
+def test_a_year_in_the_question_filters_the_files(tmp_path):
+    import os
+    from datetime import datetime
+
+    from folder_intelligence.commands.search import SearchCommand
+    from folder_intelligence.index import Index
+    from folder_intelligence.results import ResultSet
+
+    old, new = tmp_path / "fattura_a.pdf", tmp_path / "fattura_b.pdf"
+    for path, year in ((old, 2019), (new, 2023)):
+        path.write_text("fattura")
+        stamp = datetime(year, 6, 1).timestamp()
+        os.utime(path, (stamp, stamp))
+    found = ResultSet.from_paths("fatture", [str(old), str(new)], Index(), "test")
+    SearchCommand._date_from_question(found, "fatture del 2019")
+    assert [h.path for h in found.visible()] == [str(old)]
+    nothing = ResultSet.from_paths("fatture", [str(new)], Index(), "test")
+    SearchCommand._date_from_question(nothing, "fatture del 2019")   # none from then: keep what there is
+    assert [h.path for h in nothing.visible()] == [str(new)]

@@ -105,6 +105,7 @@ class SearchCommand(Command):
         # i risultati diventano un oggetto della sessione: riquadro, filtri a parole, Finder, salvataggio
         if hits:
             rs = results.ResultSet.from_search(query, scan.root if explicit else None, hits, ctx.intelligence.index)
+            self._date_from_question(rs, query)
             ctx.last_results = rs
             results.remember_query(query, rs.root, len(rs.hits))
             data["results"] = rs.to_dict()
@@ -112,6 +113,19 @@ class SearchCommand(Command):
             data["summary"] = _("search.files_results_f4_select",
                                 n=len(rs.hits), query=query, box=len(ctx.shared.get("result_sets", [])))
         return CommandResult("\n".join(lines), data)
+
+    @staticmethod
+    def _date_from_question(rs, query: str) -> None:
+        """"le fatture del 2019": the year in the question filters the files, as a refinement would
+        (unless no file is from then: better the closest files than an empty page)."""
+        from ..results.refiner import refine
+
+        asked = results.Filters()
+        if "date" not in refine(asked, query):
+            return
+        rs.filters.year, rs.filters.month = asked.year, asked.month
+        if not rs.visible():
+            rs.filters.year = rs.filters.month = None
 
     async def _list_type(self, ctx, wanted, scan) -> CommandResult:
         """Elenco dei file di un tipo, i più pesanti (modelli) o i più recenti prima, anche nel box."""

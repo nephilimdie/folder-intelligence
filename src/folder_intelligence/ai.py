@@ -91,6 +91,12 @@ class AIEngine:
         return s.why_unavailable(capability) if s else _("ai.no_engine_configured")
 
     # ------------------------------------------------------------ disponibilità
+    def forget_availability(self) -> None:
+        """La prossima verifica si rifà da capo (es. Ollama appena avviato), senza aspettare la cache."""
+        self._cache.clear()
+        for s in {id(s): s for s in self.strategies.values() if s}.values():
+            s.forget_models()
+
     async def _available(self, capability: str) -> bool:
         cached = self._cache.get(capability)
         if cached and time.monotonic() - cached[0] < AVAILABILITY_CACHE_SECONDS:

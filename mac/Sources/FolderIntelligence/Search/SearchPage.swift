@@ -21,9 +21,12 @@ struct SearchPage: View {
                             ThreadView(thread: thread, store: store, chosen: $chosen, preview: preview,
                                        findPhoto: findPhoto)
                                 .padding(.bottom, 110)
-                            Color.clear.frame(height: 1).id("end")
                         }
-                        .onChange(of: thread.turns.count) { withAnimation { proxy.scrollTo("end") } }
+                        .onChange(of: thread.turns.count) {
+                            // the new question and its answer at the top, not the bottom of the table
+                            guard let last = thread.turns.last?.id, thread.turns.count > 1 else { return }
+                            withAnimation { proxy.scrollTo(last, anchor: .top) }
+                        }
                         .focusable()
                         .focusEffectDisabled()
                         .focused($resultsFocused)

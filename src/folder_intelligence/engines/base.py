@@ -77,6 +77,9 @@ class EngineStrategy(ABC):
         """True se il motore può svolgere ora questa capacità (modello presente, servizio attivo…)."""
         return False
 
+    def forget_models(self) -> None:
+        """Dimentica l'elenco dei modelli in cache: la prossima verifica lo rilegge."""
+
     def why_unavailable(self, capability: str = TEXT) -> str:
         """Suggerimento per l'utente quando `available` è False."""
         return _("base.not_available", engine=self.label or self.name, capability=capability)

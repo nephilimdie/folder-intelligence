@@ -47,6 +47,9 @@ class OllamaEngine(EngineStrategy):
             self._models_at = time.monotonic()
         return self._models
 
+    def forget_models(self) -> None:
+        self._models = None
+
     async def has(self, model: str | None) -> bool:
         if not model:
             return False

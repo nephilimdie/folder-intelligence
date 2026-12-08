@@ -10,6 +10,8 @@ struct Turn {
     var progress: EngineJob.Progress?
     var done = false
     var error: String?
+    /// Asked while the local model was off: answered by plain word search.
+    var withoutAI = false
 
     var hits: [FileHit] { job?.results?.items ?? [] }
     var text: String? { error ?? job?.text }

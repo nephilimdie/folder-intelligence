@@ -20,15 +20,18 @@ struct ThreadView: View {
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(Array(thread.turns.enumerated()), id: \.element.id) { index, turn in
-                if index > 0 {
-                    Label(turn.question, systemImage: "arrow.turn.down.right")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Palette.ink)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(tint.opacity(0.10), in: Capsule())
+                VStack(alignment: .leading, spacing: 18) {
+                    if index > 0 {
+                        Label(turn.question, systemImage: "arrow.turn.down.right")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(Palette.ink)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(tint.opacity(0.10), in: Capsule())
+                    }
+                    answer(turn)
                 }
-                answer(turn)
+                .id(turn.id)   // a new refinement scrolls here: its question and answer, the files below
             }
             if !thread.pending.isEmpty {
                 Text(String(localized: "Then: \(thread.pending.joined(separator: " · "))"))
@@ -57,11 +60,18 @@ struct ThreadView: View {
                 AnswerProse(text: turn.id == thread.turns.first?.id ? summary(turn, text) : Self.plain(text), tint: tint)
             }
         }
+        if turn.done && turn.withoutAI {
+            Label(String(localized: "Without the local AI: I searched the words as you wrote them."),
+                  systemImage: "bolt.slash")
+                .font(.system(size: 12.5))
+                .foregroundStyle(Palette.muted)
+        }
         if !turn.done {
             HStack(spacing: 12) {
                 WorkProgress(progress: turn.progress).frame(maxWidth: 520)
                 Button(String(localized: "Stop")) { store.cancel(turn.jobId) }.controlSize(.small)
             }
+            SlowAnswerNote(startedAt: turn.startedAt)
         }
         if turn.id == thread.last?.id, let question = turn.confirmation {
             ConfirmBar(question: question, answer: store.answer)

@@ -43,6 +43,10 @@ class EngineServer:
             "quick": self.quick, "warm": self.warm, "models": self.models, "set_model": self.set_model,
             "shutdown": self.shutdown,
         }
+        from .ai_watch import AIWatch
+
+        self.ai_watch = AIWatch(assistant.ai, lambda state: self.channel.event("ai", **state))
+        self._methods["ai_status"] = lambda params: self.ai_watch.check(fresh=bool(params.get("fresh")))
         from .background_progress import BackgroundProgress
         from .organize_methods import OrganizeMethods
         from .people_methods import PeopleMethods
@@ -82,12 +86,13 @@ class EngineServer:
         # il modello AI (≈10 GB) si carica solo quando apri il pannello: vedi warm()
         idle = asyncio.ensure_future(self.idle.run_forever())
         yielding = asyncio.ensure_future(self._yield_to_chat())
+        watching = asyncio.ensure_future(self.ai_watch.run_forever())   # il modello locale: pronto o spento
         try:
             while line := await reader.readline():
                 asyncio.ensure_future(self._dispatch(line))
         finally:   # l'app si è chiusa (o ha chiuso il canale): finiamo e salviamo
             self.jobs.cancel_all()
-            for task in (idle, yielding):
+            for task in (idle, yielding, watching):
                 task.cancel()
         return 0
 

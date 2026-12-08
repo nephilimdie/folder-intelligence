@@ -146,3 +146,9 @@ def test_finder_tags_and_saves_proposed_by_the_ai_need_confirmation():
     assert [bool(s.args.get("_confirm")) for s in plan.steps] == [False, True, True]
     asked = route(FakeAI({"steps": [{"command": "results_to_finder", "args": {}}]}), "metti i risultati nel Finder")
     assert [s.type for s in asked.steps] == ["results_to_finder"] and not asked.steps[0].args.get("_confirm")
+
+
+def test_without_the_ai_a_plain_sentence_is_still_a_search():
+    for ai in (FakeAI(available=False), FakeAI(fail=True)):   # Ollama off, or the AI times out
+        plan = route(ai, "le fatture del 2019")
+        assert [(s.type, s.args.get("query")) for s in plan.steps] == [("search", "le fatture del 2019")]

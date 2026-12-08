@@ -19,6 +19,8 @@ final class SearchStore: ObservableObject {
     @Published private(set) var jobs: [EngineJob] = []
     @Published private(set) var idlePhase = ""
     @Published private(set) var background: BackgroundWork?
+    /// The local model: ready, or off with a way to start it.
+    lazy var localAI = LocalAI { [weak self] method, params, reply in self?.request(method, params, reply: reply) }
     /// Why background work is not running ("battery", "busy", "chat-active", "off"), when it is not.
     @Published private(set) var idleReason = ""
     @Published private(set) var notice: String?
@@ -157,6 +159,8 @@ final class SearchStore: ObservableObject {
     /// The question leaves for the engine with its search's id: the engine answers in that search's session.
     private func send(_ asked: Turn) {
         let thread = threads.first { $0.turns.contains { $0.id == asked.id } }?.id ?? ""
+        let withoutAI = localAI.isOff
+        update(asked.id) { $0.withoutAI = withoutAI }
         engine.request("ask", ["text": asked.question, "thread": thread]) { [weak self] result in
             guard let self else { return }
             switch result {
@@ -217,12 +221,15 @@ final class SearchStore: ObservableObject {
         case "job_done":
             guard let job = JSONBridge.decode(EngineJob.self, from: body["job"]) else { return }
             if let asked = turn(ofJob: job.id) {
-                update(asked.id) { $0.job = job; $0.done = true; $0.progress = nil }
+                let withoutAI = localAI.isOff   // the state may arrive after the question left
+                update(asked.id) { $0.job = job; $0.done = true; $0.progress = nil; $0.withoutAI = $0.withoutAI || withoutAI }
                 if asked.id == turn?.id && showsTurn && !(job.results?.items.isEmpty ?? true) { selection = 0 }
                 threadFinished(job.id)
             }
             onJobFinished(job, job.elapsedS ?? 0)
             jobDoneListeners.forEach { $0(job) }
+        case "ai":
+            localAI.update(body)
         case "notice":
             show(notice: body["text"] as? String)
         default:

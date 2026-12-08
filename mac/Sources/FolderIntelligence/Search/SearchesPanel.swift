@@ -86,7 +86,8 @@ struct SearchesPanel: View {
         if thread.isWorking { return String(localized: "Working…") }
         let refinements = thread.turns.count - 1
         let files = thread.total.map { String(localized: "\($0) files") }
-        let refined = refinements > 0 ? String(localized: "\(refinements) refinements") : nil
+        let refined = refinements == 1 ? String(localized: "1 refinement")
+            : refinements > 1 ? String(localized: "\(refinements) refinements") : nil
         return [files, refined].compactMap { $0 }.joined(separator: " · ")
     }
 
