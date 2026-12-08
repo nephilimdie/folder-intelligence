@@ -2,6 +2,9 @@ import AppKit
 
 /// A progress bar on the app's Dock icon while the engine works in the background, like the Finder
 /// does when it copies files. It disappears when the work is done.
+///
+/// The view stays on the tile once it has shown a bar: removing it (contentView = nil) leaves the
+/// Dock showing the last picture drawn, a bar stuck for good. It redraws the plain icon instead.
 final class DockProgress: NSView {
     private var fraction: Double?
 
@@ -9,9 +12,12 @@ final class DockProgress: NSView {
         guard fraction != self.fraction else { return }
         self.fraction = fraction
         let tile = NSApp.dockTile
+        if tile.contentView !== self {
+            guard fraction != nil else { return }   // nothing drawn yet: the Dock shows the icon
+            tile.contentView = self
+        }
         frame = NSRect(origin: .zero, size: tile.size)
         needsDisplay = true
-        tile.contentView = fraction == nil ? nil : self
         tile.display()
     }
 
