@@ -1,6 +1,7 @@
 import Foundation
 
-/// A change made to your files (tidy up, rename, duplicates to the Trash), as kept in the log.
+/// A change made to your files (tidy up, rename, duplicates to the Trash) or to your contacts, as
+/// kept in the log.
 struct HistoryOperation: Decodable, Identifiable, Hashable {
     let id: String
     let ts: String
@@ -22,6 +23,9 @@ struct HistoryOperation: Decodable, Identifiable, Hashable {
             return parser.date(from: String(ts.prefix(19)))
         }()
     }
+
+    /// A change to the Mac's Contacts (merge, fix, photo, import) rather than to files.
+    var isContacts: Bool { kind.hasPrefix("contacts_") }
 
     var shortRoot: String {
         let home = NSHomeDirectory()

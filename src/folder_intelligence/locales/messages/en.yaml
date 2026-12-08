@@ -98,6 +98,10 @@ app:
   history_dedupe: Duplicates to the Trash
   history_rename: Rename
   history_place: Filing
+  history_contacts_merge: Contacts merged
+  history_contacts_fix: Contacts fixed
+  history_contacts_photo: Contact photo
+  history_contacts_import: Contacts imported
   place_job: "Where to put {name}"
   place_similar: "{n} similar files are already here, like {names}"
   place_standard: The Mac folder for this kind of file

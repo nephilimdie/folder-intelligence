@@ -112,6 +112,8 @@ struct PeopleView: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Palette.ink)
                 }
+                ContactSourcesView(book: store.contactsBook, refresh: store.loadContacts)
+                    .padding(.top, 8)
                 HStack(spacing: 12) {
                     Button(String(localized: "Turn off")) { store.enableFaces(false) }
                     Button(String(localized: "Delete face data…"), role: .destructive) { confirmForget = true }

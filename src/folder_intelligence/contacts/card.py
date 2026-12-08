@@ -1,0 +1,45 @@
+"""Un contatto della rubrica con i dati che servono a riordinarla (DTO): nome, telefoni, email."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+
+from .contact import normalize_name
+
+
+@dataclass(frozen=True)
+class Card:
+    id: str
+    given: str = ""
+    family: str = ""
+    nickname: str = ""
+    org: str = ""
+    phones: tuple[str, ...] = field(default_factory=tuple)
+    emails: tuple[str, ...] = field(default_factory=tuple)
+    has_image: bool = False
+
+    @property
+    def person_name(self) -> str:
+        return " ".join(p for p in (self.given.strip(), self.family.strip()) if p)
+
+    @property
+    def name(self) -> str:
+        """Come lo mostra Contatti: nome e cognome, o il soprannome, o l'azienda."""
+        return self.person_name or self.nickname.strip() or self.org.strip()
+
+    @property
+    def name_key(self) -> str:
+        """"Rossi Mario" e "mario rossi" danno la stessa chiave (parole in ordine alfabetico)."""
+        return " ".join(sorted(normalize_name(self.person_name).split()))
+
+    @property
+    def is_empty(self) -> bool:
+        return not self.name and not self.phones and not self.emails
+
+    def with_changes(self, **changes) -> "Card":
+        return replace(self, **changes)
+
+    def to_dict(self) -> dict:
+        return {"id": self.id, "name": self.name, "given": self.given, "family": self.family,
+                "nickname": self.nickname, "org": self.org, "phones": list(self.phones),
+                "emails": list(self.emails), "has_image": self.has_image}

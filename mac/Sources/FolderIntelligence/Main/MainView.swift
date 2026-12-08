@@ -34,6 +34,8 @@ struct MainView: View {
         case .people:
             SectionPage(section: .people) { PeopleView(store: photos, preview: preview) }
                 .onAppear(perform: photos.refreshPeople)
+        case .contacts:
+            ContactsPage(store: photos.addressBook, photos: photos)
         case .sorting:
             SectionPage(section: .sorting) { SortingView(store: sorting) }
         case .organize:

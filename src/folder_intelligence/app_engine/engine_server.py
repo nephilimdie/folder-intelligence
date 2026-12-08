@@ -57,6 +57,13 @@ class EngineServer:
 
         self._methods.update(PhotoMethods(self).methods())
         self._methods.update(PeopleMethods(self).methods())
+        from .contacts_methods import ContactsMethods
+
+        self._methods.update(ContactsMethods(self).methods())
+        from .address_book_methods import AddressBookMethods
+
+        self.address_book = AddressBookMethods(self)
+        self._methods.update(self.address_book.methods())
         organize = OrganizeMethods(self)
         self._methods.update(organize.methods())
         from .talk_methods import TalkMethods

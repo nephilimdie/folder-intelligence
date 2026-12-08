@@ -42,7 +42,14 @@ final class PhotosStore: ObservableObject {
     @Published var contacts: [ContactItem] = []
     @Published var contactsDenied = false
     @Published var personFaces: [(face: Int, image: NSImage)] = []
-    let contactsBook = ContactsBook()
+    /// The Mac's Contacts and the imported ones (a Google export), suggested while naming a face.
+    lazy var contactsBook = ContactsBook { [weak self] method, params, reply in
+        self?.engine.request(method, params, reply: reply)
+    }
+    /// The Contacts page; after a change the names offered in People are read again.
+    lazy var addressBook = AddressBookStore(request: { [weak self] method, params, reply in
+        self?.engine.request(method, params, reply: reply)
+    }, changed: { [weak self] in self?.loadContacts() })
 
     let engine: SearchStore
     private var portraitTries: [String: Int] = [:]

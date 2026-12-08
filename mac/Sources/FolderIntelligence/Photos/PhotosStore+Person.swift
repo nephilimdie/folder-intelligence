@@ -6,7 +6,7 @@ extension PhotosStore {
     func loadContacts() {
         contactsBook.load { [weak self] found in
             guard let self else { return }
-            if let found { self.contacts = found } else { self.contactsDenied = true }
+            if let found { self.contacts = found; self.contactsDenied = false } else { self.contactsDenied = true }
         }
     }
 

@@ -14,7 +14,9 @@ from ..i18n import N_, _
 Method = Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]
 KEPT_PLANS = 5
 KIND_LABELS = {"organize": N_("app.history_organize"), "dedupe": N_("app.history_dedupe"),
-               "rename": N_("app.history_rename"), "place": N_("app.history_place")}
+               "rename": N_("app.history_rename"), "place": N_("app.history_place"),
+               "contacts_merge": N_("app.history_contacts_merge"), "contacts_fix": N_("app.history_contacts_fix"),
+               "contacts_photo": N_("app.history_contacts_photo"), "contacts_import": N_("app.history_contacts_import")}
 
 
 class OrganizeMethods:
@@ -147,8 +149,14 @@ class OrganizeMethods:
                           for m in op.moves]}
 
     async def undo(self, params: dict[str, Any]) -> dict[str, Any]:
-        """Rimette i file dov'erano (anche un'operazione vecchia, non solo l'ultima)."""
+        """Rimette i file dov'erano (anche un'operazione vecchia, non solo l'ultima); una modifica
+        alla rubrica rimette i contatti com'erano."""
         from ..threads import run_blocking
+
+        op = audit.find_operation(str(params.get("id", "")))
+        if op is not None and op.kind.startswith("contacts_"):
+            restored = await run_blocking(self.server.address_book.service.undo, op.id)
+            return {"restored": restored, "warnings": [], "failed": []}
 
         result = await run_blocking(organizer.undo_operation, str(params.get("id", "")), "app")
         if result is None:

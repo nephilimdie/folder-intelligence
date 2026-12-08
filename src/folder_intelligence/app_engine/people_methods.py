@@ -4,7 +4,6 @@ Il riconoscimento dei volti si accende solo quando lo chiedi; tutto resta su que
 from __future__ import annotations
 
 import base64
-from pathlib import Path
 from typing import Any, Awaitable, Callable
 
 from .job_view import JobView
@@ -173,22 +172,7 @@ class PeopleMethods:
 
     @staticmethod
     def _portrait(sample: tuple[str, list[float]]) -> str | None:
-        import cv2
+        from ..people.face_portrait import face_jpeg
 
-        from ..people.face_box import FaceBox
-        from ..photo_search.signature_reader import SignatureReader
-
-        path, box = sample
-        img = SignatureReader().load(Path(path), 1600)
-        if img is None:
-            return None
-        x0, y0, x1, y1 = FaceBox.from_list(box).pixels(img.shape[1], img.shape[0])
-        face = img[y0:y1, x0:x1]
-        if face.size == 0:
-            return None
-        side = max(face.shape[:2])
-        if side > PORTRAIT_SIDE:
-            face = cv2.resize(face, (round(face.shape[1] * PORTRAIT_SIDE / side), round(face.shape[0] * PORTRAIT_SIDE / side)),
-                              interpolation=cv2.INTER_AREA)
-        ok, buf = cv2.imencode(".jpg", face, [cv2.IMWRITE_JPEG_QUALITY, 85])
-        return base64.b64encode(buf.tobytes()).decode() if ok else None
+        data = face_jpeg(sample, PORTRAIT_SIDE)
+        return base64.b64encode(data).decode() if data else None
