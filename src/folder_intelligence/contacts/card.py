@@ -36,6 +36,17 @@ class Card:
     def is_empty(self) -> bool:
         return not self.name and not self.phones and not self.emails
 
+    @property
+    def label(self) -> str:
+        """Come chiamarlo in Cronologia anche senza nome: il primo numero o la prima email."""
+        return self.name or next(iter(self.phones + self.emails), "") or "—"
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "Card":
+        return cls(id=d["id"], given=d.get("given", ""), family=d.get("family", ""), nickname=d.get("nickname", ""),
+                   org=d.get("org", ""), phones=tuple(d.get("phones", ())), emails=tuple(d.get("emails", ())),
+                   has_image=bool(d.get("has_image")))
+
     def with_changes(self, **changes) -> "Card":
         return replace(self, **changes)
 

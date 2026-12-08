@@ -73,7 +73,7 @@ struct HistoryView: View {
                     LazyVStack(alignment: .leading, spacing: 6) {
                         ForEach(store.moves) { move in
                             if op.isContacts {   // a contact as it was → as it became
-                                ContactChangeRow(before: move.src, after: move.dst, undone: move.restored)
+                                ContactChangeRow(before: move.src, after: move.dst, changes: move.changes ?? [], undone: move.restored)
                             } else {   // where the file is now: back at its place if the change was undone
                                 let url = URL(fileURLWithPath: move.restored ? move.src : move.dst)
                                 PathRow(url: url, detail: short(move.src) + "  →  " + short(move.dst), struck: move.restored,

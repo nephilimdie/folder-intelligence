@@ -1,7 +1,7 @@
 """Una rubrica in memoria al posto dei Contatti del Mac, per i test."""
 
+import base64
 import json
-from dataclasses import asdict
 
 from folder_intelligence.contacts.card import Card
 
@@ -41,13 +41,26 @@ class FakeAddressBook:
         self.absorbed.append((keep_id, list(other_ids)))
 
     def snapshot(self, ids):
-        return json.dumps([asdict(self.items[i]) for i in ids if i in self.items]).encode()
+        return json.dumps([self._item(self.items[i]) for i in ids if i in self.items]).encode()
+
+    def snapshot_all(self):
+        return self.snapshot(list(self.items))
 
     def restore(self, snapshot):
-        saved = [Card(**{**d, "phones": tuple(d["phones"]), "emails": tuple(d["emails"])}) for d in json.loads(snapshot)]
-        for card in saved:   # still there: back in place; deleted: made again with its id
-            self.items[card.id] = card
-        return len(saved)
+        """Like the Mac: still there → back in place; deleted → made again with a new id."""
+        created = []
+        for item in json.loads(snapshot):
+            card = Card.from_dict(item["card"])
+            if card.id in self.items:
+                self.items[card.id] = card
+            else:
+                created.append(self.add(card))
+        return created
+
+    @staticmethod
+    def _item(card):
+        vcard = base64.b64encode(f"BEGIN:VCARD\nFN:{card.name}\nEND:VCARD\n".encode()).decode()
+        return {"card": card.to_dict(), "container": None, "vcard": vcard, "image": None}
 
     def export_vcard(self):
         return b"".join(b"BEGIN:VCARD\nFN:" + c.name.encode() + b"\nEND:VCARD\n" for c in self.cards())

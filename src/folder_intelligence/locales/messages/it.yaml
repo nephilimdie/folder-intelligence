@@ -102,6 +102,7 @@ app:
   history_contacts_fix: Contatti sistemati
   history_contacts_photo: Foto di un contatto
   history_contacts_import: Contatti importati
+  history_contacts_restore: Contatti ripristinati da una copia
   place_job: "Dove mettere {name}"
   place_similar: "Qui ci sono già {n} file simili, come {names}"
   place_standard: La cartella del Mac per questo tipo di file

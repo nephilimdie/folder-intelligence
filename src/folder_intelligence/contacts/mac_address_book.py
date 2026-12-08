@@ -34,9 +34,12 @@ class MacAddressBook:
         self.store = Contacts.CNContactStore.alloc().init()
 
     # ------------------------------------------------------------ lettura
+    def status(self) -> int:
+        """0 non ancora chiesto, 1 limitato dal sistema, 2 negato, 3 consentito."""
+        return int(self.cn.CNContactStore.authorizationStatusForEntityType_(self.cn.CNEntityTypeContacts))
+
     def available(self) -> bool:
-        status = self.cn.CNContactStore.authorizationStatusForEntityType_(self.cn.CNEntityTypeContacts)
-        return status == self.cn.CNAuthorizationStatusAuthorized
+        return self.status() == self.cn.CNAuthorizationStatusAuthorized
 
     def cards(self) -> list[Card]:
         found: list[Card] = []
@@ -114,22 +117,44 @@ class MacAddressBook:
         self._save(request)
 
     def snapshot(self, ids: list[str]) -> bytes:
+        contacts = [self._fetch(i, [*self._keys(), *self._vcard_keys()]) for i in ids]
+        return self._pack([c for c in contacts if c is not None])
+
+    def snapshot_all(self) -> bytes:
+        contacts: list = []
+        request = self.cn.CNContactFetchRequest.alloc().initWithKeysToFetch_([*self._keys(), *self._vcard_keys()])
+        self.store.enumerateContactsWithFetchRequest_error_usingBlock_(request, None, lambda c, _s: contacts.append(c))
+        return self._pack(contacts)
+
+    def _pack(self, contacts: list) -> bytes:
+        containers = self._containers()
         saved = []
-        for card_id in ids:
-            contact = self._fetch(card_id, [*self._keys(), *self._vcard_keys()])
-            if contact is None:
-                continue
+        for contact in contacts:
             data, _err = self.cn.CNContactVCardSerialization.dataWithContacts_error_([contact], None)
             image = contact.imageData()
-            saved.append({"card": self._card(contact).to_dict(), "container": self._container(card_id),
+            card_id = str(contact.identifier())
+            saved.append({"card": self._card(contact).to_dict(),
+                          "container": containers.get(card_id) or self._container(card_id),
                           "vcard": base64.b64encode(bytes(data or b"")).decode(),
                           "image": base64.b64encode(bytes(image)).decode() if image else None})
         return json.dumps(saved).encode()
 
-    def restore(self, snapshot: bytes) -> int:
+    def _containers(self) -> dict[str, str]:
+        """Contatto → account (iCloud, Google, sul Mac), letto una volta per tutta la rubrica."""
+        out: dict[str, str] = {}
+        found, _err = self.store.containersMatchingPredicate_error_(None, None)
+        for container in found or []:
+            cid = str(container.identifier())
+            predicate = self.cn.CNContact.predicateForContactsInContainerWithIdentifier_(cid)
+            members, _e = self.store.unifiedContactsMatchingPredicate_keysToFetch_error_(
+                predicate, [self.cn.CNContactIdentifierKey], None)
+            out.update({str(m.identifier()): cid for m in members or []})
+        return out
+
+    def restore(self, snapshot: bytes) -> list[str]:
         from Foundation import NSData
 
-        restored = 0
+        created: list[str] = []
         for item in json.loads(snapshot):
             d = item["card"]
             card = Card(id=d["id"], given=d["given"], family=d["family"], nickname=d["nickname"], org=d["org"],
@@ -153,8 +178,9 @@ class MacAddressBook:
                 request = self.cn.CNSaveRequest.alloc().init()
                 request.addContact_toContainerWithIdentifier_(contact, item.get("container"))
             self._save(request)
-            restored += 1
-        return restored
+            if str(contact.identifier()) != card.id:
+                created.append(str(contact.identifier()))
+        return created
 
     def export_vcard(self) -> bytes:
         contacts: list = []

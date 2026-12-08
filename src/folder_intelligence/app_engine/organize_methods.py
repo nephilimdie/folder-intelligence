@@ -16,7 +16,8 @@ KEPT_PLANS = 5
 KIND_LABELS = {"organize": N_("app.history_organize"), "dedupe": N_("app.history_dedupe"),
                "rename": N_("app.history_rename"), "place": N_("app.history_place"),
                "contacts_merge": N_("app.history_contacts_merge"), "contacts_fix": N_("app.history_contacts_fix"),
-               "contacts_photo": N_("app.history_contacts_photo"), "contacts_import": N_("app.history_contacts_import")}
+               "contacts_photo": N_("app.history_contacts_photo"), "contacts_import": N_("app.history_contacts_import"),
+               "contacts_restore": N_("app.history_contacts_restore")}
 
 
 class OrganizeMethods:
@@ -145,7 +146,8 @@ class OrganizeMethods:
         if op is None:
             raise ValueError("operation not found")
         restored = {r.get("from") for u in op.undos for r in u.get("restored", [])}
-        return {"moves": [{"src": m.get("src"), "dst": m.get("dst"), "restored": m.get("dst") in restored}
+        return {"moves": [{"src": m.get("src"), "dst": m.get("dst"), "restored": m.get("dst") in restored,
+                           "changes": m.get("changes", [])}
                           for m in op.moves]}
 
     async def undo(self, params: dict[str, Any]) -> dict[str, Any]:

@@ -4,22 +4,33 @@ import SwiftUI
 struct ContactChangeRow: View {
     let before: String
     let after: String
+    var changes: [ContactFieldChange] = []
     let undone: Bool
 
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "person.crop.circle").foregroundStyle(Palette.muted)
-            Text(before).foregroundStyle(Palette.ink)
-            if !after.isEmpty && after != before {
-                Image(systemName: "arrow.right").font(.system(size: 10)).foregroundStyle(Palette.muted)
-                Text(after).foregroundStyle(Palette.ink)
-            } else if after.isEmpty {
-                Text(String(localized: "deleted")).foregroundStyle(Palette.muted)
+        VStack(alignment: .leading, spacing: 3) {
+            names
+            ForEach(changes, id: \.self) { change in
+                Text(change.text)
+                    .font(.system(size: 12)).foregroundStyle(Palette.muted)
+                    .padding(.leading, 24)
+                    .lineLimit(2)
             }
         }
-        .font(.system(size: 13))
         .strikethrough(undone)
         .padding(.vertical, 3)
         .accessibilityElement(children: .combine)
+    }
+
+    private var names: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "person.crop.circle").foregroundStyle(Palette.muted)
+            Text(before.isEmpty ? after : before).foregroundStyle(Palette.ink)
+            if !after.isEmpty && !before.isEmpty && after != before {
+                Image(systemName: "arrow.right").font(.system(size: 10)).foregroundStyle(Palette.muted)
+                Text(after).foregroundStyle(Palette.ink)
+            }
+        }
+        .font(.system(size: 13))
     }
 }

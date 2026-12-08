@@ -8,11 +8,13 @@ from typing import Any
 
 from .address_book import AddressBook
 from .card import Card
+from .card_diff import CardDiff
 from .contact_changes import ContactChanges
 from .duplicate_finder import find_duplicates
 from .fixes import find_fixes, fix_card
 from .ignored_duplicates import IgnoredDuplicates
 from .import_plan import plan_import
+from .restore_plan import plan_restore
 from .vcard_reader import read_vcard_cards
 
 PHOTO_SIDE = 512
@@ -29,9 +31,10 @@ class AddressBookService:
     # ------------------------------------------------------------ cosa c'è da fare
     def scan(self) -> dict[str, Any]:
         if not self.book.available():
-            return {"available": False}
+            return {"available": False, "status": getattr(self.book, "status", lambda: None)()}
+        self.changes.backups.ensure_today()
         cards = self.book.cards()
-        return {"available": True, "total": len(cards),
+        return {"available": True, "total": len(cards), "cards": [c.to_dict() for c in cards],
                 "duplicates": [g.to_dict() for g in find_duplicates(cards, self.ignored.keys())],
                 "fixes": [f.to_dict() for f in find_fixes(cards)],
                 "photos": self.photo_proposals(cards)}
@@ -61,8 +64,12 @@ class AddressBookService:
                 self.book.delete(others)
             return []
 
-        lines = [(" + ".join(c.name or "—" for c in g.cards), g.merged.name) for g in groups]
-        return self.changes.apply("merge", lines, [i for g in groups for i in g.ids], change)
+        diffs = []
+        for g in groups:
+            kept = next(c for c in g.cards if c.id == g.merged.id)
+            diffs.append(CardDiff(kept, g.merged))
+            diffs += [CardDiff(c, None, merged_into=g.merged.label) for c in g.cards if c.id != g.merged.id]
+        return self.changes.apply("merge", diffs, [i for g in groups for i in g.ids], change)
 
     def ignore(self, key: str) -> None:
         self.ignored.add(key)
@@ -81,8 +88,7 @@ class AddressBookService:
                     self.book.update(r)
             return []
 
-        lines = [(c.name or ", ".join(c.phones + c.emails) or "—", r.name if r else "") for c, r in results]
-        return self.changes.apply("fix", lines, [c.id for c, _r in results], change)
+        return self.changes.apply("fix", [CardDiff(c, r) for c, r in results], [c.id for c, _r in results], change)
 
     def set_photo(self, person_id: int) -> str:
         from ..people.face_portrait import face_jpeg
@@ -97,7 +103,9 @@ class AddressBookService:
             self.book.set_image(person.contact, jpeg)
             return []
 
-        return self.changes.apply("photo", [(person.name, person.name)], [person.contact], change)
+        card = next((c for c in self.book.cards() if c.id == person.contact), None)
+        diffs = [CardDiff(card, card.with_changes(has_image=True))] if card else []
+        return self.changes.apply("photo", diffs, [person.contact], change)
 
     def import_plan(self, file: Path) -> list[dict[str, Any]]:
         return [s.to_dict() for s in plan_import(self._read(file), self.book.cards())]
@@ -113,8 +121,33 @@ class AddressBookService:
                 self.book.update(s.result)
             return [self.book.add(s.card) for s in steps if s.target is None]
 
-        lines = [(s.card.name, s.result.name) for s in steps]
-        return self.changes.apply("import", lines, [s.target.id for s in updated], change)
+        diffs = [CardDiff(s.target, s.result) for s in steps]
+        return self.changes.apply("import", diffs, [s.target.id for s in updated], change)
+
+    # ------------------------------------------------------------ copie complete
+    def backups(self) -> list[dict[str, Any]]:
+        return self.changes.backups.list()
+
+    def restore_plan(self, name: str) -> dict[str, Any]:
+        return plan_restore(self.changes.backups.load(name), self.book.cards()).to_dict()
+
+    def restore_backup(self, name: str) -> str | None:
+        """Rimette la rubrica com'era nella copia (senza eliminare chi è arrivato dopo); annullabile."""
+        import json
+
+        plan = plan_restore(self.changes.backups.load(name), self.book.cards())
+        if not plan.items:
+            return None
+        return self.changes.apply("restore", plan.diffs(), [i["card"]["id"] for i in plan.changed],
+                                  lambda: self.book.restore(json.dumps(plan.items).encode()))
+
+    def export_backup(self, name: str, file: Path) -> int:
+        """Una copia come file .vcf, da aprire con Contatti anche senza questa app."""
+        import base64
+
+        items = self.changes.backups.load(name)
+        file.write_bytes(b"".join(base64.b64decode(i["vcard"]) for i in items))
+        return len(items)
 
     def undo(self, op_id: str) -> int:
         return self.changes.undo(op_id)

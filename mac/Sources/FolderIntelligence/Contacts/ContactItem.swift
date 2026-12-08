@@ -7,6 +7,8 @@ struct ContactItem: Identifiable, Hashable {
     let name: String
     let image: NSImage?
     var source: String?
+    /// Numbers and emails: they tell apart two people with the same name, and can be searched.
+    var details: [String] = []
 
     static func == (a: ContactItem, b: ContactItem) -> Bool { a.id == b.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }

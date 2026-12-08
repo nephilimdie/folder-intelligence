@@ -9,7 +9,7 @@ struct ContactPicker: View {
     @State private var search = ""
 
     private var shown: [ContactItem] {
-        search.isEmpty ? Array(store.contacts.prefix(40)) : store.contactsBook.matches(search, limit: 40)
+        search.isEmpty ? store.contacts : store.contactsBook.matches(search, limit: 200)
     }
 
     var body: some View {
@@ -22,10 +22,10 @@ struct ContactPicker: View {
                     NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Contacts")!)
                 }
             } else {
-                TextField(String(localized: "Search contacts"), text: $search)
+                TextField(String(localized: "Search name, number or email"), text: $search)
                     .textFieldStyle(.roundedBorder)
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 2) {
+                    LazyVStack(alignment: .leading, spacing: 2) {   // every contact, not only the first ones
                         ForEach(shown) { contact in
                             Button {
                                 store.link(person, to: contact)
@@ -35,7 +35,9 @@ struct ContactPicker: View {
                         }
                     }
                 }
-                .frame(height: 220)
+                .frame(height: 260)
+                Text(String(localized: "\(shown.count) contacts"))
+                    .font(.system(size: 11)).monospacedDigit().foregroundStyle(Palette.muted)
                 if person.contact {
                     Button(String(localized: "Unlink contact"), role: .destructive) {
                         store.link(person, to: nil)

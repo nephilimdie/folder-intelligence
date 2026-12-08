@@ -69,12 +69,18 @@ final class ContactsBook: ObservableObject {
         }
     }
 
-    /// Contacts whose name contains every word typed, best matches first.
+    /// Contacts whose name (or number, or email) contains every word typed, best matches first.
     func matches(_ text: String, limit: Int = 4) -> [ContactItem] {
         let words = Self.fold(text).split(separator: " ")
         guard !words.isEmpty else { return [] }
+        let digits = text.filter(\.isNumber)
         return contacts
-            .filter { contact in let name = Self.fold(contact.name); return words.allSatisfy { name.contains($0) } }
+            .filter { contact in
+                let name = Self.fold(contact.name)
+                return words.allSatisfy { name.contains($0) }
+                    || contact.details.contains { Self.fold($0).contains(Self.fold(text)) }
+                    || (digits.count >= 3 && contact.details.contains { $0.filter(\.isNumber).contains(digits) })
+            }
             .sorted { Self.fold($0.name).hasPrefix(words[0]) && !Self.fold($1.name).hasPrefix(words[0]) }
             .prefix(limit)
             .map { $0 }
@@ -90,10 +96,13 @@ final class ContactsBook: ObservableObject {
         merge()
     }
 
+    /// Every contact of the Mac (two "Marco" are two people); an imported one only when the Mac
+    /// has nobody with that name.
     private func merge() {
+        let onMac = Set((mac ?? []).map { Self.fold($0.name) })
         var seen = Set<String>()
-        contacts = ((mac ?? []) + imported)
-            .filter { seen.insert(Self.fold($0.name)).inserted }
+        let extra = imported.filter { !onMac.contains(Self.fold($0.name)) && seen.insert(Self.fold($0.name)).inserted }
+        contacts = ((mac ?? []) + extra)
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 

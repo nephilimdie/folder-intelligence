@@ -7,8 +7,9 @@ struct BookScan: Decodable {
     var duplicates: [DuplicateGroupItem] = []
     var fixes: [CardFixItem] = []
     var photos: [ContactPhotoProposal] = []
+    var cards: [BookCard] = []
 
-    enum CodingKeys: String, CodingKey { case available, total, duplicates, fixes, photos }
+    enum CodingKeys: String, CodingKey { case available, total, duplicates, fixes, photos, cards }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -17,6 +18,7 @@ struct BookScan: Decodable {
         duplicates = try c.decodeIfPresent([DuplicateGroupItem].self, forKey: .duplicates) ?? []
         fixes = try c.decodeIfPresent([CardFixItem].self, forKey: .fixes) ?? []
         photos = try c.decodeIfPresent([ContactPhotoProposal].self, forKey: .photos) ?? []
+        cards = try c.decodeIfPresent([BookCard].self, forKey: .cards) ?? []
     }
 
     var toDo: Int { duplicates.count + fixes.count + photos.count }

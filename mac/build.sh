@@ -26,7 +26,14 @@ for s in 16 32 128 256 512; do
 done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 
-codesign --force --sign - --timestamp=none "$APP"
+# A local signing certificate keeps the same identity across builds, so macOS remembers the
+# permissions (Contacts, Photos…); without it the app is signed ad hoc and asks again every build.
+IDENTITY="Folder Intelligence Local Signing"
+if security find-identity -p codesigning 2>/dev/null | grep -q "$IDENTITY"; then
+  codesign --force --sign "$IDENTITY" --timestamp=none "$APP"
+else
+  codesign --force --sign - --timestamp=none "$APP"
+fi
 echo "Built: $APP (engine: $ENGINE)"
 [ -x "$ENGINE" ] || echo "Warning: engine not found at $ENGINE (create the .venv first)"
 

@@ -14,8 +14,11 @@ final class AddressBookStore: ObservableObject {
     /// The last change, with what it did: "3 contacts merged" · Undo.
     @Published private(set) var lastChange: (operation: String, text: String)?
     @Published private(set) var error: String?
+    @Published private(set) var backups: [BackupItem] = []
+    @Published private(set) var restorePlan: (backup: String, plan: RestorePlanItem)?
     private let request: Request
     private let changed: () -> Void
+    private var retries = 0
 
     init(request: @escaping Request, changed: @escaping () -> Void = {}) {
         self.request = request
@@ -100,6 +103,37 @@ final class AddressBookStore: ObservableObject {
         }
     }
 
+    func loadBackups() {
+        request("book_backups", [:]) { [weak self] result in
+            guard case .success(let reply) = result else { return }
+            self?.backups = JSONBridge.decode([BackupItem].self, from: reply["backups"]) ?? []
+        }
+    }
+
+    /// What putting this copy back would do; nothing changes yet.
+    func planRestore(_ backup: BackupItem) {
+        restorePlan = nil
+        request("book_restore_plan", ["name": backup.name]) { [weak self] result in
+            switch result {
+            case .success(let reply):
+                if let plan = JSONBridge.decode(RestorePlanItem.self, from: reply) { self?.restorePlan = (backup.name, plan) }
+            case .failure(let failure):
+                self?.error = failure.message
+            }
+        }
+    }
+
+    func restore(_ backup: BackupItem) {
+        change("book_restore", ["name": backup.name], String(localized: "Contacts put back as on \(backup.day)"))
+        restorePlan = nil
+    }
+
+    func exportBackup(_ backup: BackupItem, to url: URL) {
+        request("book_backup_export", ["name": backup.name, "path": url.path]) { [weak self] result in
+            if case .failure(let failure) = result { self?.error = failure.message }
+        }
+    }
+
     /// A copy of the whole address book you keep: a .vcf that Contacts can read back.
     func export(to url: URL) {
         request("book_export", ["path": url.path]) { [weak self] result in
@@ -125,7 +159,15 @@ final class AddressBookStore: ObservableObject {
     private func apply(_ result: Result<[String: Any], EngineClient.EngineError>) {
         switch result {
         case .success(let reply):
-            if let found = JSONBridge.decode(BookScan.self, from: reply) { scan = found }
+            guard let found = JSONBridge.decode(BookScan.self, from: reply) else { return }
+            // the engine, just started, can see the permission late: the app has it, so read again
+            if !found.available, CNContactStore.authorizationStatus(for: .contacts) == .authorized, retries < 5 {
+                retries += 1
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.refresh() }
+                return
+            }
+            retries = 0
+            scan = found
         case .failure(let failure):
             error = failure.message
         }

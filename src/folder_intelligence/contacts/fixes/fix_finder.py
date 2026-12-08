@@ -6,11 +6,12 @@ from ..card import Card
 from .card_fix import CardFix
 from .empty_card import EmptyCard
 from .extra_spaces import ExtraSpaces
+from .garbled_name import GarbledName
 from .missing_prefix import MissingPrefix
 from .no_name import NoName
 from .shouting_name import ShoutingName
 
-FIX_RULES = (EmptyCard(), NoName(), ExtraSpaces(), ShoutingName(), MissingPrefix())
+FIX_RULES = (EmptyCard(), NoName(), GarbledName(), ExtraSpaces(), ShoutingName(), MissingPrefix())
 
 
 def find_fixes(cards: list[Card], rules=FIX_RULES) -> list[CardFix]:

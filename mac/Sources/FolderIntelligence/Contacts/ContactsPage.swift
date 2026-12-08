@@ -8,15 +8,18 @@ struct ContactsPage: View {
     let photos: PhotosStore
 
     @State private var confirmMergeAll = false
-    @AppStorage("contactsTab") private var tab = ContactsTab.duplicates
+    /// The chosen kind lives with the page; `-FIContactsTab fixes` only picks the first one.
+    @State private var tab = ContactsTab(rawValue: UserDefaults.standard.string(forKey: "FIContactsTab") ?? "")
+        ?? .all
     @State private var shownGroups = 50
+    @State private var showBackups = UserDefaults.standard.bool(forKey: "FIContactsBackups")
     private let faceColumns = [GridItem(.adaptive(minimum: 130, maximum: 160), spacing: 14)]
 
     var body: some View {
         SectionPage(section: .contacts) {
             HStack(spacing: 8) {
                 Button(String(localized: "Import from Google…"), action: chooseImport)
-                Button(String(localized: "Save a Copy…"), action: chooseExport)
+                Button(String(localized: "Backups…")) { showBackups = true }
             }
             .disabled(store.scan?.available != true || store.working)
         } content: {
@@ -24,6 +27,7 @@ struct ContactsPage: View {
         }
         .onAppear(perform: store.refresh)
         .overlay(alignment: .bottom) { lastChange }
+        .sheet(isPresented: $showBackups) { BackupsSheet(store: store) }
     }
 
     @ViewBuilder private var content: some View {
@@ -33,13 +37,15 @@ struct ContactsPage: View {
                       action: String(localized: "Allow Access"), perform: store.allowAccess)
         } else if let scan = store.scan {
             VStack(spacing: 0) {
-                if scan.toDo > 0 {
-                    ContactsTabBar(tab: $tab, scan: scan)
-                        .padding(.top, 14)
+                ContactsTabBar(tab: $tab, scan: scan)
+                    .padding(.top, 14)
+                if tab == .all {
+                    AllContactsView(cards: scan.cards)
+                } else {
+                    ScrollView { list(scan).padding(24) }
+                        .defaultScrollAnchor(.top)
+                        .id(tab)   // each kind starts from the top
                 }
-                ScrollView { list(scan).padding(24) }
-                    .defaultScrollAnchor(.top)
-                    .id(tab)   // each kind starts from the top
             }
         } else {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -61,12 +67,13 @@ struct ContactsPage: View {
             }
             if scan.toDo > 0 {
                 switch tab {
+                case .all: EmptyView()
                 case .duplicates: duplicates(scan.duplicates)
                 case .fixes: fixes(scan.fixes)
                 case .photos: faces(scan.photos)
                 }
             }
-            Text(String(localized: "\(scan.total) contacts on this Mac, Google and iCloud accounts included. Before the first change of the day a full copy is kept, encrypted."))
+            Text(String(localized: "Every day a full copy of the address book is kept, encrypted, for 30 days: see Backups."))
                 .font(.system(size: 11.5)).foregroundStyle(Palette.faint)
         }
         .frame(maxWidth: 820, alignment: .leading)
@@ -175,12 +182,5 @@ struct ContactsPage: View {
         panel.allowedContentTypes = [.vCard]
         panel.message = String(localized: "In Google Contacts choose Export, then vCard. Choose that file here.")
         if panel.runModal() == .OK, let url = panel.url { store.planImport(url) }
-    }
-
-    private func chooseExport() {
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.vCard]
-        panel.nameFieldStringValue = String(localized: "Contacts") + ".vcf"
-        if panel.runModal() == .OK, let url = panel.url { store.export(to: url) }
     }
 }

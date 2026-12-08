@@ -17,6 +17,9 @@ struct ContactRow: View {
             .frame(width: 22, height: 22)
             .clipShape(Circle())
             Text(contact.name).font(.system(size: 12.5)).foregroundStyle(Palette.ink).lineLimit(1)
+            if let first = contact.details.first {   // tells apart two people with the same name
+                Text(first).font(.system(size: 11)).foregroundStyle(Palette.muted).lineLimit(1)
+            }
             Spacer(minLength: 0)
         }
         .contentShape(Rectangle())

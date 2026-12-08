@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The three kinds of work on the Contacts page, each with its count; the chosen one is lit.
+/// Every contact and the three kinds of work on the Contacts page, each with its count; the
+/// chosen one is lit.
 struct ContactsTabBar: View {
     @Binding var tab: ContactsTab
     let scan: BookScan

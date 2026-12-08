@@ -36,9 +36,13 @@ class AddressBook(Protocol):
         """Copia dei contatti indicati (dati, foto, account), per poterli rimettere com'erano."""
         ...
 
-    def restore(self, snapshot: bytes) -> int:
+    def snapshot_all(self) -> bytes:
+        """La copia completa della rubrica, nello stesso formato di `snapshot`."""
+        ...
+
+    def restore(self, snapshot: bytes) -> list[str]:
         """Rimette i contatti di una copia: chi c'è ancora torna com'era, chi è stato eliminato
-        viene ricreato nel suo account. Restituisce quanti contatti sono tornati."""
+        viene ricreato nel suo account. Restituisce gli id dei contatti ricreati."""
         ...
 
     def export_vcard(self) -> bytes:

@@ -4,6 +4,7 @@ import pytest
 
 from folder_intelligence.contacts.address_book_service import AddressBookService
 from folder_intelligence.contacts.card import Card
+from folder_intelligence.contacts.card_diff import CardDiff
 from folder_intelligence.contacts.contact_changes import ContactChanges
 from folder_intelligence.contacts.duplicate_finder import find_duplicates
 from folder_intelligence.contacts.fixes import find_fixes
@@ -49,6 +50,8 @@ def test_fixes_found_for_empty_nameless_shouting_and_prefixless():
     assert kinds == {("prefix", "a"), ("empty", "g"), ("no_name", "h"), ("prefix", "h"), ("caps", "i")}
     caps = next(f for f in find_fixes([Card("i", "LUCA", "D'AMICO")]) if f.kind == "caps")
     assert caps.after.name == "Luca D'Amico"
+    [garbled] = find_fixes([Card("n", "≈ûebnem", "Kurtulu≈ü Kƒ±van√ß")])
+    assert garbled.kind == "garbled" and garbled.after.name == "Şebnem Kurtuluş Kıvanç"
     assert not find_fixes([Card("j", "Diego", "it"), Card("k", "ido", "Lapidot"), Card("m", "nefertiti876")])
     assert find_fixes([Card("l", "mario", "rossi")])[0].after.name == "Mario Rossi"
 
@@ -58,7 +61,7 @@ def test_merging_all_doubles_is_one_change_undone_at_once(service):
 
     keys = [g.key for g in find_duplicates(service.book.cards())]
     op = service.merge(keys)
-    assert len(service.book.cards()) == 7 and len(audit.find_operation(op).moves) == 2
+    assert len(service.book.cards()) == 7 and len(audit.find_operation(op).moves) == 4   # one line per contact
     service.undo(op)
     assert len(service.book.cards()) == 9
 
@@ -69,7 +72,7 @@ def test_a_merge_goes_to_history_and_undo_puts_both_back(service):
     op = service.merge([find_duplicates(service.book.cards())[0].key])
     names = sorted(c.name for c in service.book.cards())
     assert names.count("Mario Rossi") == 1 and "Rossi Mario" not in names
-    assert (service.changes.folder / f"{op}.enc").exists() and any(service.changes.folder.glob("rubrica-*.enc"))
+    assert (service.changes.folder / f"{op}.enc").exists() and len(service.backups()) == 1
     assert audit.find_operation(op).kind == "contacts_merge"
     assert service.book.absorbed == [("b", ["a"])]           # addresses, birthday… of "a" go to "b" first
     assert service.undo(op) == 2
@@ -88,7 +91,8 @@ def test_chosen_fixes_are_applied_and_undone(service):
     op = service.fix(["g", "i", "a"], ["empty", "caps"])          # "a" has nothing of these kinds
     assert "g" not in service.book.items and service.book.items["i"].name == "Luca D'Amico"
     service.undo(op)
-    assert service.book.items["i"].name == "LUCA D'AMICO" and "g" in service.book.items   # same ids: in place
+    assert service.book.items["i"].name == "LUCA D'AMICO"                   # still there: back in place
+    assert sum(1 for c in service.book.cards() if c.is_empty) == 1          # deleted: made again
 
 
 def test_a_google_export_completes_who_is_there_and_adds_who_is_not(service, tmp_path):
@@ -116,7 +120,41 @@ def test_a_change_stopped_halfway_is_still_in_history_and_undoable(service):
         raise RuntimeError("contacts not saved")
 
     with pytest.raises(RuntimeError):
-        service.changes.apply("fix", [("LUCA D'AMICO", "Luca D'Amico")], ["i"], broken)
+        card = service.book.items["i"]
+        service.changes.apply("fix", [CardDiff(card, card.with_changes(given="Luca"))], ["i"], broken)
     [op] = [o for o in audit.operations() if o.kind == "contacts_fix"]
     service.undo(op.id)
     assert service.book.items["i"].given == "LUCA"
+
+
+def test_history_says_what_changed_in_each_contact(service):
+    from folder_intelligence import audit
+
+    op = service.merge([find_duplicates(service.book.cards())[0].key])
+    moves = audit.find_operation(op).moves
+    kept = next(m for m in moves if m["dst"])
+    assert {"field": "email", "op": "added", "new": "mario@example.com"} not in kept["changes"]   # "b" had it
+    assert {"field": "contact", "op": "merged", "new": "Mario Rossi"} in \
+        next(m for m in moves if not m["dst"])["changes"]
+    op = service.fix(["i"], ["caps"])
+    [move] = audit.find_operation(op).moves
+    assert move["changes"] == [{"field": "name", "op": "changed", "old": "LUCA D'AMICO", "new": "Luca D'Amico"}]
+
+
+def test_a_daily_copy_brings_back_deleted_and_changed_contacts_but_keeps_new_ones(service, tmp_path):
+    service.scan()                                            # today's copy, before any change
+    [copy] = service.backups()
+    assert copy["contacts"] == 9
+    service.fix(["g", "i"], ["empty", "caps"])                # one deleted, one changed
+    service.book.add(Card("", "Nuovo", "Arrivato"))
+    plan = service.restore_plan(copy["name"])
+    assert [c["id"] for c in plan["back"]] == ["g"] and [c["after"]["id"] for c in plan["changed"]] == ["i"]
+    assert plan["added_since"] == 1
+    op = service.restore_backup(copy["name"])
+    names = [c.name for c in service.book.cards()]
+    assert "LUCA D'AMICO" in names and "Nuovo Arrivato" in names and len(names) == 10
+    assert not service.restore_plan(copy["name"])["back"]    # nothing made twice
+    service.undo(op)
+    assert "Luca D'Amico" in [c.name for c in service.book.cards()]
+    vcf = tmp_path / "copia.vcf"
+    assert service.export_backup(copy["name"], vcf) == 9 and vcf.read_text().count("BEGIN:VCARD") == 9

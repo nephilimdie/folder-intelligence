@@ -1,7 +1,7 @@
 """I Contatti del Mac (iCloud, e Google/Exchange se aggiunti in Impostazioni › Account Internet).
 
 Al primo uso macOS chiede il permesso; se lo neghi la fonte è vuota. Si leggono solo nome,
-cognome e soprannome."""
+cognome, soprannome e azienda (per i contatti che hanno solo quella)."""
 
 from __future__ import annotations
 
@@ -34,13 +34,13 @@ class AppleContacts:
         if not done.wait(ACCESS_TIMEOUT) or not granted[0]:
             return []
         keys = [Contacts.CNContactGivenNameKey, Contacts.CNContactFamilyNameKey, Contacts.CNContactNicknameKey,
-                Contacts.CNContactIdentifierKey]
+                Contacts.CNContactOrganizationNameKey, Contacts.CNContactIdentifierKey]
         request = Contacts.CNContactFetchRequest.alloc().initWithKeysToFetch_(keys)
         found: list[Contact] = []
 
         def collect(contact, _stop) -> None:
             full = " ".join(p for p in (str(contact.givenName()), str(contact.familyName())) if p).strip()
-            name = full or str(contact.nickname() or "")
+            name = full or str(contact.nickname() or "") or str(contact.organizationName() or "")
             if name:
                 found.append(Contact(name=name, id=str(contact.identifier()), source="apple"))
 
