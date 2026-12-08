@@ -70,20 +70,20 @@ struct PeopleView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
                 FaceAnalysisStatus(store: store)
-                if !store.groups.isEmpty {
-                    section(String(localized: "Who is it?"),
-                            String(localized: "Type a name and press ↵. Names of your contacts are linked to them."))
-                    LazyVGrid(columns: columns, spacing: 18) {
-                        ForEach(store.groups) { GroupCard(store: store, group: $0) }
-                    }
-                }
                 if !store.people.isEmpty {
-                    section(String(localized: "People"), String(localized: "Click someone to see their photos."))
+                    section(String(localized: "With a name"), String(localized: "Click someone to see their photos."))
                     LazyVGrid(columns: columns, spacing: 18) {
                         ForEach(store.people) { person in
                             Button { store.show(person) } label: { card(person) }
                                 .buttonStyle(.plain)
                         }
+                    }
+                }
+                if !store.groups.isEmpty {
+                    section(String(localized: "Who is it?"),
+                            String(localized: "Point at a face and choose Name…, or click it to see its photos."))
+                    LazyVGrid(columns: columns, spacing: 18) {
+                        ForEach(store.groups) { GroupCard(store: store, group: $0) }
                     }
                 }
                 if store.groups.isEmpty && store.people.isEmpty && store.pending == 0 && store.analysisJob == nil {

@@ -337,3 +337,9 @@
 "Starting Ollama…" = "Avvio Ollama…";
 "Without the local AI: I searched the words as you wrote them." = "Senza l'AI locale: ho cercato le parole così come le hai scritte.";
 "The local AI is slower than usual: it may be busy with another app. Your question stays in line." = "L'AI locale è più lenta del solito: forse è occupata da un'altra app. La tua domanda resta in coda.";
+"Point at a face and choose Name…, or click it to see its photos." = "Passa sopra un volto e scegli «Dai un nome…», oppure cliccalo per vedere le sue foto.";
+"With a name" = "Con un nome";
+"No conversations yet" = "Ancora nessuna conversazione";
+"Nothing to sort" = "Niente da smistare";
+"New files from the watched folders below arrive here. You can also drop one." = "Qui arrivano i file nuovi delle cartelle sorvegliate, qui sotto. Puoi anche trascinarne uno.";
+"Choose files…" = "Scegli dei file…";

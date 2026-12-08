@@ -12,7 +12,7 @@ struct PhotoSearchView: View {
     var body: some View {
         Group {
             if store.reference == nil && store.results.isEmpty && !store.isSearching {
-                dropZone.frame(maxWidth: 640, maxHeight: 420).padding(28)   // nothing yet: one place to start
+                dropZone   // nothing yet: one place to start, the whole page takes the drop
             } else {
                 columns
             }
@@ -71,29 +71,9 @@ struct PhotoSearchView: View {
     }
 
     private var dropZone: some View {
-        VStack(spacing: 14) {
-            Image(systemName: "photo.on.rectangle.angled")
-                .font(.system(size: 34, weight: .light))
-                .foregroundStyle(Palette.muted)
-            Text(String(localized: "Drop a photo here"))
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Palette.ink)
-            Text(String(localized: "Or paste one with ⌘V. You will find where it is, its copies and crops, and the photos it was cut from."))
-                .font(.system(size: 12.5))
-                .foregroundStyle(Palette.muted)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 260)
-            Button(String(localized: "Choose a photo…"), action: choose)
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(dropTargeted ? Palette.ink : Palette.hairline,
-                              style: StrokeStyle(lineWidth: dropTargeted ? 2 : 1, dash: [6, 5]))
-                .padding(20)
-        }
+        EmptyPage(title: String(localized: "Drop a photo here"), symbol: "photo.on.rectangle.angled",
+                  message: String(localized: "Or paste one with ⌘V. You will find where it is, its copies and crops, and the photos it was cut from."),
+                  action: String(localized: "Choose a photo…"), perform: choose, targeted: dropTargeted)
     }
 
     // MARK: - What was found

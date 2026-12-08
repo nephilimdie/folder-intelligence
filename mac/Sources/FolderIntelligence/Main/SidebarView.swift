@@ -5,7 +5,6 @@ import SwiftUI
 struct SidebarView: View {
     @ObservedObject var navigator: Navigator
     @ObservedObject var search: SearchStore
-    @ObservedObject var photos: PhotosStore
     @ObservedObject var sorting: SortingStore
     @ObservedObject var organize: OrganizeStore
 
@@ -34,7 +33,6 @@ struct SidebarView: View {
 
     private func count(_ section: AppSection) -> Int {
         switch section {
-        case .people: photos.people.count
         case .sorting: sorting.waitingCount
         case .talks: organize.talks.count
         default: 0

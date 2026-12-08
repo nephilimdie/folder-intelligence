@@ -4,6 +4,7 @@ import SwiftUI
 /// should stay; then move. Nothing moves before "Move", and every move can be undone.
 struct ProposalView: View {
     @ObservedObject var store: OrganizeStore
+    @State private var folderTargeted = false
     @State private var confirming = false
 
     var body: some View {
@@ -26,19 +27,12 @@ struct ProposalView: View {
                 }
                 applyBar(proposal)
             } else {
-                ContentUnavailableView {
-                    Label(String(localized: "Choose a folder to tidy up"), systemImage: "folder.badge.gearshape")
-                } description: {
-                    Text(String(localized: "You will see how it would be tidied before anything moves."))
-                } actions: {
-                    Button(String(localized: "Choose folder…"), action: choose)
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                EmptyPage(title: String(localized: "Choose a folder to tidy up"), symbol: "folder.badge.gearshape",
+                          message: String(localized: "You will see how it would be tidied before anything moves."),
+                          action: String(localized: "Choose folder…"), perform: choose, targeted: folderTargeted)
             }
         }
-        .onDrop(of: [.fileURL], isTargeted: nil) { providers in
+        .onDrop(of: [.fileURL], isTargeted: $folderTargeted) { providers in
             _ = providers.first?.loadObject(ofClass: URL.self) { url, _ in
                 guard let url, url.hasDirectoryPath else { return }
                 DispatchQueue.main.async { store.choose(url) }

@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// The tray: drop zone on top, the files with their proposals, the watched folders at the bottom.
+/// The tray: the files with their proposals (a drop strip on top), or an empty page that takes the
+/// drop; the watched folders at the bottom.
 struct SortingView: View {
     @ObservedObject var store: SortingStore
+    @State private var trayTargeted = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -16,11 +18,11 @@ struct SortingView: View {
 
     private var tray: some View {
         VStack(spacing: 0) {
-            DropZone(compact: !store.arrivals.isEmpty, choose: chooseFiles, dropped: store.add)
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-                .padding(.bottom, 12)
             if !store.arrivals.isEmpty {
+                DropZone(choose: chooseFiles, dropped: store.add)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+                    .padding(.bottom, 12)
                 Rectangle().fill(Palette.hairline).frame(height: 1)
                 ScrollView {
                     LazyVStack(spacing: 0) {
@@ -39,8 +41,15 @@ struct SortingView: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 6)
                 }
-            } else {
-                Spacer(minLength: 0)
+            } else {   // nothing on the tray: the empty page every section uses, and all of it takes the drop
+                EmptyPage(title: String(localized: "Nothing to sort"), symbol: "tray.and.arrow.down",
+                          message: String(localized: "New files from the watched folders below arrive here. You can also drop one."),
+                          action: String(localized: "Choose files…"), perform: chooseFiles, targeted: trayTargeted)
+                    .dropDestination(for: URL.self) { urls, _ in
+                        let files = urls.filter(\.isFileURL)
+                        store.add(files)
+                        return !files.isEmpty
+                    } isTargeted: { trayTargeted = $0 }
             }
             Rectangle().fill(Palette.hairline).frame(height: 1)
             WatchedFoldersBar(store: store)

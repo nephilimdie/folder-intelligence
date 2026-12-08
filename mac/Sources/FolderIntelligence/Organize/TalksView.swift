@@ -8,14 +8,9 @@ struct TalksView: View {
 
     var body: some View {
         if store.talks.isEmpty {
-            ContentUnavailableView {
-                Label(String(localized: "No conversations yet."), systemImage: "bubble.left.and.bubble.right")
-            } description: {
-                Text(String(localized: "When you ask the AI how to tidy a folder, the conversation and its proposals are kept here."))
-            } actions: {
-                Button(String(localized: "Tidy Up a Folder…")) { store.engine.openOrganize(.organize) }
-                    .buttonStyle(.borderedProminent)
-            }
+            EmptyPage(title: String(localized: "No conversations yet"), symbol: "bubble.left.and.bubble.right",
+                      message: String(localized: "When you ask the AI how to tidy a folder, the conversation and its proposals are kept here."),
+                      action: String(localized: "Tidy Up a Folder…"), perform: { store.engine.openOrganize(.organize) })
             .onAppear(perform: store.loadTalks)
         } else {
             list

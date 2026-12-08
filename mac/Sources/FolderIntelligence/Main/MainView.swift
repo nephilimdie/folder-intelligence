@@ -11,7 +11,7 @@ struct MainView: View {
 
     var body: some View {
         NavigationSplitView {
-            SidebarView(navigator: navigator, search: search, photos: photos, sorting: sorting, organize: organize)
+            SidebarView(navigator: navigator, search: search, sorting: sorting, organize: organize)
         } detail: {
             page
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
